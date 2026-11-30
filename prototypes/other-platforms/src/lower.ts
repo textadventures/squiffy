@@ -418,13 +418,13 @@ function v6Value(rhs: string, numbersOnly = false): Expr {
 // Simple HTML that has a Markdown equivalent
 const MARKDOWN_TAGS: Record<string, [string, string]> = {
     b: ["**", "**"], strong: ["**", "**"], i: ["_", "_"], em: ["_", "_"],
-    br: ["  \n", ""], p: ["\n\n", "\n\n"], hr: ["\n\n---\n\n", ""],
+    p: ["\n\n", "\n\n"], hr: ["\n\n---\n\n", ""],
     h1: ["\n\n# ", "\n\n"], h2: ["\n\n## ", "\n\n"], h3: ["\n\n### ", "\n\n"],
     h4: ["\n\n#### ", "\n\n"], h5: ["\n\n##### ", "\n\n"], h6: ["\n\n###### ", "\n\n"],
 };
 
 const DROPPED_TAGS: Record<string, string> = {
-    img: "an image", audio: "a sound", video: "a video", iframe: "an embedded page",
+    audio: "a sound", video: "a video", iframe: "an embedded page",
     a: "a link to a web page", script: "JavaScript", style: "CSS",
 };
 
@@ -433,19 +433,44 @@ const DROPPED_TAGS: Record<string, string> = {
 // (a <span class>, a <div style>), but keeps the text inside them.
 function html(text: string): Node[] {
     const nodes: Node[] = [];
+    // A <style> or <script>'s contents aren't shown
+    const hidden = /<(style|script)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
+    const hiddenMatches = [...text.matchAll(hidden)];
+    if (hiddenMatches.length) {
+        let last = 0;
+        for (const m of hiddenMatches) {
+            nodes.push(...html(text.substring(last, m.index)));
+            nodes.push({ k: "dropped", what: DROPPED_TAGS[m[1].toLowerCase()], source: m[0].substring(0, 60) });
+            last = m.index! + m[0].length;
+        }
+        nodes.push(...html(text.substring(last)));
+        return nodes;
+    }
     const tag = /<(\/?)([a-zA-Z][\w-]*)\b([^>]*)>/g;
     let last = 0;
     for (const m of text.matchAll(tag)) {
         if (m.index! > last) nodes.push({ k: "text", markdown: text.substring(last, m.index) });
         last = m.index! + m[0].length;
-        const attributes = Object.fromEntries([...m[3].matchAll(/([\w-]+)\s*=\s*"([^"]*)"/g)].map(a => [a[1], a[2]]));
+        const attributes = Object.fromEntries([...m[3].matchAll(/([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)].map(a => [a[1].toLowerCase(), a[2] ?? a[3] ?? a[4]]));
         const tagName = m[2].toLowerCase();
         const closing = m[1] == "/";
-        if (tagName in MARKDOWN_TAGS) {
+        if (tagName == "br") {
+            nodes.push({ k: "break" });
+        }
+        else if (tagName == "img") {
+            nodes.push({ k: "image", src: attributes.src ?? "", ...(attributes.alt ? { alt: attributes.alt } : {}) });
+        }
+        else if (tagName in MARKDOWN_TAGS) {
             nodes.push({ k: "text", markdown: MARKDOWN_TAGS[tagName][closing ? 1 : 0] });
         }
-        else if (tagName == "input" && attributes["data-attribute"]) {
-            nodes.push({ k: "input", attribute: attributes["data-attribute"], ...(attributes.placeholder ? { placeholder: attributes.placeholder } : {}) });
+        else if (tagName == "input" && (attributes["data-attribute"] || attributes.id) && !/^(button|submit|checkbox|radio|hidden)$/i.test(attributes.type ?? "")) {
+            const to = attributes["data-section"] !== undefined ? { section: attributes["data-section"] }
+                : attributes["data-passage"] !== undefined ? { passage: attributes["data-passage"] } : undefined;
+            nodes.push({
+                k: "input", attribute: attributes["data-attribute"] || attributes.id,
+                ...(attributes.placeholder ? { placeholder: attributes.placeholder } : {}),
+                ...(to ? { to } : {}),
+            });
         }
         else if (!closing) {
             nodes.push({ k: "dropped", what: DROPPED_TAGS[tagName] ?? `HTML <${tagName}>`, source: m[0] });
@@ -540,6 +565,7 @@ export function lower(compiled: CompileSuccess): Story {
     const sections: Section[] = Object.entries(story.sections).map(([name, section]) => ({
         ...lowerPassage(lowerer, name, section),
         passages: Object.entries(section.passages ?? {}).map(([passageName, passage]) => lowerPassage(lowerer, passageName, passage)),
+        passageCount: section.passageCount ?? 0,
     }));
     return { start: story.start, sections, notes };
 }

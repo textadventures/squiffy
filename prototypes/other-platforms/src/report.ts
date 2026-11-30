@@ -45,6 +45,7 @@ class Walker {
     node(node: Node) {
         switch (node.k) {
             case "text":
+            case "break":
             case "clear":
             case "content":
                 return;
@@ -53,6 +54,9 @@ class Walker {
                 return this.nodes(node.content);
             case "restart":
                 return this.nodes(node.text);
+            case "image":
+                this.problems.push({ kind: "dropped", what: "an image", source: node.src });
+                return;
             case "style":
                 this.problems.push({ kind: "dropped", what: `a style (${node.classes.join(" ")}): its text is kept`, source: node.classes.join(" ") });
                 return this.nodes(node.body);

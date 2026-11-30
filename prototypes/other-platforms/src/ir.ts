@@ -33,6 +33,10 @@ export type Node =
     // Markdown, with any HTML in it already taken out
     | { k: "text"; markdown: string }
     | { k: "show"; expr: Expr }
+    // A line break (<br>), which in Markdown could change what the next line means
+    | { k: "break" }
+    // <img>: a target shows it if it can, or its description
+    | { k: "image"; src: string; alt?: string }
     | { k: "link"; to: "section" | "passage"; target: string; text: Node[]; set: Setter[] }
     | { k: "if"; branches: { test: Expr; body: Node[] }[]; else: Node[] }
     | { k: "each"; over: Expr; body: Node[]; else: Node[] }
@@ -52,8 +56,9 @@ export type Node =
     // {{#style "shudder"}}: text with a CSS class, which may be a built-in effect such as shudder,
     // flicker or sway. A target shows the text, and plays the effect if it can.
     | { k: "style"; classes: string[]; body: Node[] }
-    // <input data-attribute="name">: line input
-    | { k: "input"; attribute: string; placeholder?: string }
+    // <input data-attribute="name">: line input. With data-section or data-passage, pressing
+    // Enter in it goes there, as a link does.
+    | { k: "input"; attribute: string; placeholder?: string; to?: { section: string } | { passage: string } }
     // {{#animate}}: a target plays it if it can, or shows the text as it is
     | { k: "animate"; name: string; params: Record<string, Expr>; body: Node[] }
     // Something a target can leave out and still tell the story, such as a sound or a CSS class
@@ -76,6 +81,8 @@ export interface Passage {
 
 export interface Section extends Passage {
     passages: Passage[];
+    // How many passages count towards @last: those that aren't @1, @last and the like
+    passageCount: number;
 }
 
 export interface Story {
