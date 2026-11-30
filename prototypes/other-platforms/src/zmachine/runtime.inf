@@ -679,13 +679,22 @@ Constant LK_NOWHERE 4;
     LkCount = k;
 ];
 
-[ LkAdd kind name setr;
+! hide: the link is on a line of its own, so it's only shown in the list of choices, and the
+! spacing around it is as if it weren't there
+Global LkHide;
+Global LkSaveStart; Global LkSaveLine; Global LkSaveNL; Global LkSaveSp; Global LkSaveDone;
+
+[ LkAdd kind name setr hide;
     if (LkCount >= MAXLK) LkCompact();
     if (LkCount >= MAXLK) return 0;
     LkCount++;
     LkKind->LkCount = kind; LkName-->LkCount = name; LkSet-->LkCount = setr; LkOff->LkCount = 0;
     LkText-->LkCount = 0;
-    Fl();
+    LkHide = hide;
+    ! For comparing transcripts with the interpreter, which shows every link in the text
+    #Ifdef TESTING; LkHide = 0; #Endif;
+    if (LkHide) { LkSaveStart = AtStart; LkSaveLine = AtLine; LkSaveNL = PendNL; LkSaveSp = PendSp; LkSaveDone = LineDone; }
+    else Fl();
     Capturing++;
     @output_stream 3 LkBuf;
     return LkCount;
@@ -698,13 +707,18 @@ Constant LK_NOWHERE 4;
     first = 2; last = LkBuf-->0 + 2;
     while (first < last && LkBuf->first == ' ' or 10 or 13) first++;
     while (last > first && LkBuf->(last - 1) == ' ' or 10 or 13) last--;
-    ! A space at the start of the link's text goes before its bracket
-    if (first > 2) print " ";
     B2-->0 = last - first;
     for (i = first : i < last : i++) B2->(i - first + 2) = LkBuf->i;
     LkText-->n = MkDStr(B2);
-    print "["; St(2); PrintV(LkText-->n); St(0); print "]";
-    AtLine = 0;
+    if (LkHide) {
+        AtStart = LkSaveStart; AtLine = LkSaveLine; PendNL = LkSaveNL; PendSp = LkSaveSp; LineDone = LkSaveDone;
+    }
+    else {
+        ! A space at the start of the link's text goes before its bracket
+        if (first > 2) print " ";
+        print "["; St(2); PrintV(LkText-->n); St(0); print "]";
+        AtLine = 0;
+    }
     ! The same link as one that can still be chosen, such as a @repeat passage's links shown
     ! again, is that one, so the list doesn't fill up with copies. Not for a passage link that
     ! can only be chosen once: each copy of that can be chosen once.
@@ -744,7 +758,7 @@ Constant LK_NOWHERE 4;
         for (n = 1 : n <= LkCount : n++) if (LkOff->n == 0) break;
         if (n > LkCount) {
             Pa();
-            n = LkAdd(InGoKind, InGoName, 0); W("Continue", 0); LkEnd(n);
+            n = LkAdd(InGoKind, InGoName, 0, 1); W("Continue", 0); LkEnd(n);
         }
         InGoKind = 0;
     }
@@ -754,7 +768,7 @@ Global HintShown;
 
 [ Hint k;
     if (k <= 9) print "(Press 1"; else print "(Type a number from 1";
-    if (k > 1) print " to ", k;
+    if (k == 2) print " or 2"; else if (k > 2) print " to ", k;
     print ", or S to save, R to restore or Q to quit.)^";
     HintShown = 1;
 ];
@@ -762,7 +776,10 @@ Global HintShown;
 ! The choices, and the player's: returns the link chosen
 [ Prompt n k i c r;
     for (n = 1 : n <= LkCount : n++) if (LkOff->n == 0) { k++; MenuMap-->k = n; }
-    new_line; new_line;
+    ! A blank line before the list, counting the line the player's Enter made after a text box
+    Pa();
+    if (~~AtStart) for (i = LineDone : i < PendNL : i++) new_line;
+    PendNL = 0; PendSp = 0; LineDone = 0; AtLine = 1;
     if (k == 0) {
         St(4); print "The end."; St(0); print " Press a key to play again.";
         @read_char 1 -> c;

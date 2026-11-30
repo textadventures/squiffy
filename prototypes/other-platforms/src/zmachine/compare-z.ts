@@ -6,6 +6,7 @@
 
 import { spawn, type ChildProcessWithoutNullStreams } from "child_process";
 import * as fs from "fs";
+import * as path from "path";
 import { compile } from "squiffy-compiler";
 import { findStory } from "squiffy-compiler/node";
 import { compileSettings } from "../../../../cli/dist/file-packager.js";
@@ -25,7 +26,8 @@ const normalise = (text: string) => [...text].map(c => TYPOGRAPHIC[c] ?? c).join
 // can't be clicked yet, so they're taken out of both
 const unbracket = (text: string) => text.replace(/\[([^\]]*)\]/g, "$1");
 
-// The interpreter's text as the Z-machine shows it: no text boxes or images
+// The interpreter's text as the Z-machine shows it: no text boxes or images. (A testing build
+// shows the links at the end of the text, which a story build leaves for the list of choices.)
 const fromInterpreter = (text: string) => normalise(unbracket(text.replace(/\[(text box for|image:) [^\]]*\]/g, "")));
 
 // The Z-machine's text without the choice the player made before it (which dfrotz shows after
@@ -41,7 +43,8 @@ class Frotz {
 
     constructor(z5: string) {
         // A tall screen, as dfrotz can add blank lines where a screenful ends
-        this.proc = spawn("dfrotz", ["-m", "-q", "-w", "2000", "-h", "5000", z5]);
+        // In the story's build folder, so that a SAVE the comparison makes by mistake goes there
+        this.proc = spawn("dfrotz", ["-m", "-q", "-w", "2000", "-h", "5000", z5], { cwd: path.dirname(z5) });
         this.proc.stdout.on("data", d => this.output += d.toString());
         this.proc.on("exit", () => this.exited = true);
         this.proc.stdin.on("error", () => {});

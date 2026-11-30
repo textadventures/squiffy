@@ -234,9 +234,24 @@ class Emitter {
 
     // ---- Text ----
 
-    nodes(nodes: Node[], ctx: Context): string[] {
-        return nodes.flatMap(node => this.node(node, ctx));
+    // top: a section or passage's whole text, where the start and end are the start and end of
+    // a line. In an {{#if}}'s text and the like, they may be in the middle of one.
+    nodes(nodes: Node[], ctx: Context, top = false): string[] {
+        const atEnd = top ? linksAtEnd(nodes) : new Set<number>();
+        return nodes.flatMap((node, i) => {
+            this.ownLine = atEnd.has(i) && node.k != "format";
+            // A link in a style, such as *[[Leave]]*, is the format node's one node
+            if (atEnd.has(i) && node.k == "format") this.hideStyledLink = true;
+            return this.node(node, ctx);
+        });
     }
+
+    // Whether the link being written is one of the links on lines of their own at the end of a
+    // section or passage's text, which the list of choices comes straight after, so it's only
+    // shown there. A link on its own line with more text after it is part of what's being said,
+    // and stays.
+    private ownLine = false;
+    private hideStyledLink = false;
 
     node(node: Node, ctx: Context): string[] {
         switch (node.k) {
@@ -259,13 +274,15 @@ class Emitter {
             case "format":
                 return [`FPush(${styleBits(node.style)});`, ...this.nodes(node.body, ctx), "FPop();"];
             case "link": {
+                const hide = this.ownLine || this.hideStyledLink ? 1 : 0;
+                this.hideStyledLink = false;
                 const setr = node.set.length ? this.newRoutine("L", "", node.set.map(s => this.setter(s, null))) : "0";
-                const add = node.target === "" ? "LkAdd(LK_NOWHERE, 0, 0)"
-                    : `LkAdd(${node.to == "section" ? "LK_SECTION" : "LK_PASSAGE"}, ${this.name(node.target)}, ${setr})`;
+                const add = node.target === "" ? `LkAdd(LK_NOWHERE, 0, 0, ${hide})`
+                    : `LkAdd(${node.to == "section" ? "LK_SECTION" : "LK_PASSAGE"}, ${this.name(node.target)}, ${setr}, ${hide})`;
                 return [`lk = ${add};`, ...this.nodes(node.text, ctx), "LkEnd(lk);"];
             }
             case "restart":
-                return ["lk = LkAdd(LK_RESTART, 0, 0);", ...this.nodes(node.text, ctx), "LkEnd(lk);"];
+                return [`lk = LkAdd(LK_RESTART, 0, 0, ${this.ownLine ? 1 : 0});`, ...this.nodes(node.text, ctx), "LkEnd(lk);"];
             case "input": {
                 const out = [`AskIn(${this.attr(node.attribute)}, ${node.placeholder ? informString(node.placeholder) : "0"});`];
                 if (node.to) {
@@ -342,7 +359,7 @@ class Emitter {
     passageRoutines(p: Passage): [string, string] {
         for (const note of p.notes) if (note.k == "unsupported") throw new NotSupported(`${note.what}: ${note.reason}`);
         const st = this.newRoutine("St", "", p.setters.map(s => this.setter(s, null)));
-        const tx = this.newRoutine("Tx", "", this.nodes(p.text, null));
+        const tx = this.newRoutine("Tx", "", this.nodes(p.text, null, true));
         return [st, tx];
     }
 
@@ -422,13 +439,45 @@ class Emitter {
     }
 }
 
+// Whether nodes[i] has a line break, or the start or end of the text, on each side, ignoring spaces
+function onOwnLine(nodes: Node[], i: number, top: boolean): boolean {
+    const isSpace = (n: Node) => n.k == "text" && !n.text.trim();
+    const isBreak = (n: Node | undefined, edge: boolean) => n === undefined ? edge : n.k == "para" || n.k == "break" || n.k == "item";
+    let before = i - 1;
+    while (before >= 0 && isSpace(nodes[before])) before--;
+    let after = i + 1;
+    while (after < nodes.length && isSpace(nodes[after])) after++;
+    const prev = before >= 0 ? nodes[before] : undefined;
+    const next = after < nodes.length ? nodes[after] : undefined;
+    // A list item's text is the item, so a link that's all of one stays in the text
+    return prev?.k != "item" && isBreak(prev, top) && (next === undefined ? top : next.k == "para" || next.k == "break");
+}
+
+// The links on lines of their own at the end of the text, with nothing after them but spaces and
+// line breaks
+function linksAtEnd(nodes: Node[]): Set<number> {
+    const result = new Set<number>();
+    for (let i = nodes.length - 1; i >= 0; i--) {
+        const n = nodes[i];
+        if ((n.k == "text" && !n.text.trim()) || n.k == "para" || n.k == "break" || n.k == "dropped") continue;
+        const isLink = n.k == "link" || n.k == "restart" || (n.k == "format" && n.body.length == 1 && n.body[0].k == "link");
+        if (isLink && onOwnLine(nodes, i, true)) {
+            result.add(i);
+            continue;
+        }
+        break;
+    }
+    return result;
+}
+
 function indent(lines: string[] | string, levels = 1): string {
     const pad = "    ".repeat(levels);
     return (Array.isArray(lines) ? lines : [lines]).join("\n").split("\n").map(line => line ? pad + line : line).join("\n");
 }
 
-// testing: typewriter text is shown at once, for comparing transcripts (dfrotz shows the line
-// so far again each time it waits for a key)
+// testing: typewriter text is shown at once (dfrotz shows the line so far again each time it
+// waits for a key), and links at the end of the text are shown in it too, as the interpreter
+// shows them, for comparing transcripts
 export function emitInform(story: Story, testing = false): string {
     characters = new Characters();
     const source = (testing ? "Constant TESTING;\n" : "") + new Emitter(story).emit();

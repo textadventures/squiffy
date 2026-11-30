@@ -279,15 +279,13 @@ npx tsx prototypes/other-platforms/src/zmachine/compare-z-corpus.ts <folder> <sc
 - **No Inform library.** Squiffy has no parser, so a story is a bare `Main` and a small runtime (`runtime.inf`, about 750 lines of Inform 6), plus a routine for each section and passage's setters and text (`emit.ts`). Coffee Shop is a 60 KB `.z5`; the corpus stories average 52 KB.
 - **Values** are handles into a heap of cells: null, true and false, numbers (16-bit), text (a string in the story file, or text the player typed, or made by `+` or `upper`, in a pool), lists and objects. A mark-and-sweep collector runs between turns, with the attributes as its roots. Attribute names, section and passage names, and constants are numbered when the story is built.
 - **Text** is the form's styled runs: a `print` for each, with `@set_text_style` for bold, italic and fixed-width. A small layer holds back spaces and line breaks until there's text after them, so they collapse as they do on the web.
-- **Links** are shown where they are in the text, in [brackets] and bold, so it's clear how much of the text is the link. After the text comes a list of the links that can be chosen now, numbered from 1 each time:
+- **Links** in the text are shown where they are, in [brackets] and bold, so it's clear how much of the text is the link. After the text comes a list of the links that can be chosen now, numbered from 1 each time. The links on lines of their own at the end of a section or passage's text, with nothing after them, are only shown in the list, as it comes straight after them:
 
   ```
   Carla gives you the tour in four minutes flat: the till, the grinder,
   the cupboard where the oat milk hides, and the [espresso machine].
   ...
-  [The woman with the laptop]
-
-  [The man by the window]
+  You've got time to talk properly to one of them before the rush.
 
   1. espresso machine
   2. The woman with the laptop
@@ -295,7 +293,21 @@ npx tsx prototypes/other-platforms/src/zmachine/compare-z-corpus.ts <folder> <sc
   >
   ```
 
-  The player presses the number (one key, for up to 9 choices; with more, they type it and press Enter), or S, R or Q to save, restore or quit, which the first list explains. The list is only ever what can be chosen now: a passage link that's been used, or a link in a section the player has left, isn't in it, and one that's still waiting from earlier in the section is. So there are no old numbers to remember. (The first version numbered the links in the text itself, "the espresso machine [1]", from 1 in each section, which didn't show how much of the text was the link, and left numbers on the screen that sometimes worked and sometimes didn't.)
+  A link on its own line with more text after it is part of what's being said, so it stays in the text, as does one in a sentence or a list item:
+
+  ```
+  The door is locked.
+
+  [Knock]
+
+  If nobody answers, you could try the window.
+
+  1. Knock
+  2. Try the window
+  3. Go home
+  ```
+
+  The player presses the number (one key, for up to 9 choices; with more, they type it and press Enter), or S, R or Q to save, restore or quit, which the first list explains. The list is only ever what can be chosen now: a passage link that's been used, or a link in a section the player has left, isn't in it, and one that's still waiting from earlier in the section is. So there are no old numbers to remember. (The first version numbered the links in the text itself, "the espresso machine [1]", from 1 in each section, which didn't show how much of the text was the link, and left numbers on the screen that sometimes worked and sometimes didn't.) Which links are at the end is worked out when the story is built, in the section or passage's own text (a link in a style, such as `*[[Leave]]*` or a heading, counts): a link at the end of an `{{#if}}` inside it stays in the text.
 - **Text boxes** ask for their text where they are, with the placeholder as the prompt. The Z-machine gives typed text in lower case, so each word gets a capital letter, as names usually have.
 - **Sections and passages** follow the interpreter's rules: the master section and `[]` passages, `[@after]`, `@1` to `@last`, `turns`, `previous`, visits, `{{goto}}`, `{{clear}}` (`@erase_window`), `{{#once}}`, `{{embed}}` with parameters and `{{content}}`, and `{{restart}}` (`@restart`).
 - **Animations**: `{{#animate "typewriter"}}` writes its text to a memory stream, then shows two characters every tenth of a second, with timed input, if the interpreter can time input (the header says), and a key shows the rest. `{{#animate "continue"}}` shows its text and " [more]" and waits for a key. Other animations, `{{#style}}`'s effects and transitions show their text as it is, for now: the upper-window effects in "Animations and transitions" above are still to do.
@@ -313,7 +325,7 @@ npx tsx prototypes/other-platforms/src/zmachine/compare-z-corpus.ts <folder> <sc
 | Stopped | 2 |
 | Didn't build | 1 |
 
-(With the first version's numbered links, it was 182.) Of those that differed, in that run and the one before it:
+(With the first version's numbered links, it was 182. The comparison builds with `TESTING`, which shows typewriter text at once and keeps the links at the end of the text in it, as the interpreter shows them, so it compares the story's text and behaviour; which links are left out was checked by eye.) Of those that differed, in that run and the ones before it:
 
 - **5 use characters the Z-machine can't show**: it has room for 97 characters beyond ASCII, 69 of which are accented Latin letters, so Cyrillic, Japanese, emoji and the like become "?". A story in another alphabet would need a font and table of its own (Ozmoo has some).
 - **The rest were mostly the comparison's own**: square brackets in the author's text (which it strips from links), and `dfrotz` wrapping lines after hyphens. Others were bugs since fixed: `~` came out as `"` (Inform's `@{7E}` isn't a tilde; `@@126` is, but reads any digits after it as part of the number, which also made Inform crash on a backslash before a digit, `@@9271`, in one story), and a text box with no placeholder prompted with `>`, like the choice prompt. In one, `[[ go home]]`, the Z-machine shows "or go home" as the browser does, where `--play` (and so the interpreter) trims the link's text to "or[go home]".
