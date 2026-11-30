@@ -371,3 +371,45 @@ Coffee Shop and the demo play on a C64 in VICE as in Frotz: the text wrapped to 
 **SAVE and RESTORE work**, through Ozmoo's own screens: S asks for a save disk in drive 8 (a blank `.d64`, made with `c1541 -format "saves,01" d64 saves.d64`, attached in VICE), a slot and a comment, then for the story disk back, and R the same. A game saved in "Outside" and restored after starting again was back in "Outside", with its one choice. As Ozmoo clears the screen for these, the runtime now says "Saved." or "Restored." afterwards and shows the list of choices again (before, a restore left a bare `>`).
 
 The checks were driven through VICE's remote monitor (`x64sc -remotemonitor`), typing with `keybuf` and taking screenshots with `screenshot`. They were run in warp mode, so the typewriter's speed on a real C64 hasn't been seen yet: it depends on Ozmoo saying in the header that it can time input, and otherwise the text appears at once.
+
+## What we learned, and what's next
+
+Steps 1 to 5 are step 4 of the plan in "Where to start": this section is what they found, and where this could go from here.
+
+### What we learned
+
+- **Most stories don't need a browser.** 84% of 11,510 Squiffy 5 stories lower completely to the intermediate form (73% in group 0, 11% in group 1). Most of the rest use JavaScript, `{{#if}}` with more than one value, or HTML that depends on the page.
+- **Rendering text at compile time is the key idea.** Markdown and HTML become styled runs when the story is compiled, so a target never needs a Markdown parser or a DOM. That's why the Z-machine runtime is only about 800 lines of Inform.
+- **Squiffy's semantics are now written down.** The interpreter plays 990 of 1,000 stories as the runtime does. Turns, visits, `@last`, once-only passages, "continue" links, and broken or empty links were defined only by the runtime's code before. Now `interpreter.ts` is a reference that any new target can be tested against, as `compare-z.ts` does.
+- **Old hardware is enough.** Coffee Shop fits on a C64 in about 22 KB of dynamic memory, with save and restore working. 185 of 200 corpus stories play on the Z-machine as in the interpreter.
+- **Text needs its own design for links.** Links shown in brackets, a list of the choices available now numbered afresh each turn, and no list repeating links that stand alone at the end: none of this came from the web version. Each non-web target will need decisions like these, made for it, and they're worth making with authors in mind, since an author may write differently for a target.
+
+### What's next
+
+The aim would be one thing that ships: **"Export for Z-machine" in the editor and the CLI**. It's the target this branch has proven, and through Ozmoo it reaches the C64, C128, Plus/4, MEGA65 and Commander X16 as well as every other Z-machine interpreter. In order:
+
+1. **Move the core into the compiler.** `ir.ts`, `lower.ts`, `render-text.ts` and the portability report (`report.ts`) would become a real module (`squiffy-compiler/ir`, say), with proper tests, and `interpreter.ts` beside them as the oracle that targets are tested against. Every target depends on this, so it comes first. This is also the point to design the intermediate form properly, with #667 and Quest Viva 7 in mind (see "Open questions" above): it's still the shape steps 1 to 3 grew into. `render-text.ts` uses jsdom, which the compiler would need to do without in the browser (a `DOMParser` there, or an HTML parser that needs neither).
+2. **Show portability while people write.** `--check` and the editor could say "this story can be exported for the Z-machine", or "can't, because of the JavaScript in section X". A `targets` list in `squiffy.json` could turn those warnings on, so only authors who want a target see them.
+3. **A Z-code emitter in TypeScript, in place of Inform.** The editor runs in a browser and can't call Inform, and people exporting a story shouldn't need to install anything. An emitter in TypeScript, writing Z-code directly, could make the `.z5` in the browser: the runtime as a fixed block of Z-code, and each story's tables and routines after it. It's worth starting only once steps 1 and 2 are done, as the runtime's design is still changing, and it's cheap to change in Inform. `runtime.inf` is then its specification, and `compare-z.ts` its test.
+
+Loose ends, none of them urgent:
+
+- **Characters outside Latin-1** become "?", which caused most of the remaining corpus differences. Ozmoo has fonts for some other alphabets.
+- **The typewriter at a C64's real speed** hasn't been seen: the checks in VICE all ran in warp mode.
+- **Two corpus stories stopped** (one ran out of text pool showing a `data:` image's address, one kept asking for input), and **one didn't build** (an Inform error).
+- **16-bit limits** (whole numbers up to 32767, a small heap) are only reported when building. The portability check could say so first.
+
+Other targets, each another backend over the same intermediate form, and cheap once step 1 is done:
+
+- **Game engines** (#667): the form as JSON, with a small runtime in C# or GDScript, tested against `interpreter.ts` as the Z-machine was.
+- **Ebooks and paper**: for stories with no state (group 0), or by expanding every state (see above).
+- **Quest Viva 7**, if its language and this form can share backends.
+
+### Picking this up again
+
+Everything is in `prototypes/other-platforms/`, run with `npx tsx` from the repository root after `npm run build`, as in the steps above. The Z-machine steps need `brew install inform6 frotz` (for `inform` and `dfrotz`), and the C64 one VICE, acme, exomizer and a clone of Ozmoo. The Squiffy 5 corpus the totals came from is private and kept out of the repository: only its totals are here. `demo/` is a story using most of what the Z-machine runtime does, and the quickest thing to try after a change:
+
+```bash
+npx tsx prototypes/other-platforms/src/zmachine/compare-z.ts prototypes/other-platforms/demo /tmp/z --runs 5
+npx tsx prototypes/other-platforms/src/zmachine/compare-z.ts examples/coffeeshop /tmp/z --runs 10
+```
