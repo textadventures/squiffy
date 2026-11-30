@@ -104,6 +104,68 @@ So the plan for this branch:
 
 Open questions:
 
-- How to represent text: Markdown and HTML as they are, or structured runs with styles. A Z-machine wants runs; a web runtime wants HTML. The form probably needs runs, with the web runtime rendering them.
+- How to represent text: Markdown and HTML as they are, or structured runs with styles. A Z-machine wants runs; a web runtime wants HTML. The form probably needs runs, with the web runtime rendering them. (Step 1 keeps Markdown in its text nodes for now: see below.)
 - What `{{#each}}` over objects, string attributes and string operations look like on a 16-bit machine.
 - Whether the form is something Quest Viva 7's language could express, or vice versa.
+
+## Step 1: lowering, and the portability check
+
+`src/ir.ts` is a first draft of the intermediate form, and `src/lower.ts` lowers the compiler's output into it. `src/report.ts` puts each section and passage in a group and lists what's in the way.
+
+```bash
+# The report for a story folder or .squiffy file (or several)
+npx tsx prototypes/other-platforms/src/cli.ts examples/coffeeshop examples/gameshow
+
+# The intermediate form, as JSON
+npx tsx prototypes/other-platforms/src/cli.ts examples/coffeeshop --json
+
+# Totals over a folder of Squiffy 5 .squiffy files, converted to Squiffy 7's syntax first
+npx tsx prototypes/other-platforms/src/corpus.ts <folder>
+```
+
+It needs the compiler and the CLI built (it uses `cli/dist/file-packager.js` to compile a story as the CLI does), and imports the compiler's helper list and the runtime's setter parser from their source.
+
+### What the form has
+
+- **Expressions**: literals, attributes with paths (`hero.hp`), `this` and `@index` inside `{{#each}}`, and calls to helpers that only work out a value (`add`, `gt`, `and`, `cond`, `random`, `lookup`, `__object`...).
+- **Setters**: `=`, `+=` and the rest, `:=` (text), flags, and `{{append}}`/`{{prepend}}`/`{{remove}}`, with a target path that can have worked-out indexes (`inventory[i].name`). Both Squiffy 7's rules (with a `squiffy.json`) and Squiffy 6's.
+- **Text nodes**: Markdown text, `show`, links (to a section or passage, with setters), `if`/`else if`/`else` chains, `each`, `with`, `once`, `set`, `clear`, `goto`, `embed` (with parameters and wrapped `content`), `restart`, `style` (a CSS class, which may be a built-in effect such as `shudder`), `input` (line input, from `<input data-attribute>`), `animate`.
+- **Left out** (`dropped`): things a target can lose and still tell the story: sounds, music, CSS classes, images, panels, `{{live}}`'s updating (it shows the value as it is), and HTML other than simple tags (`<b>`, `<i>`, `<br>`, `<p>`, headings), which become Markdown.
+- **Can't be lowered** (`unsupported`): JavaScript, `{{#label}}`/`{{#replace}}`, `{{#every}}`, `{{rotate}}`/`{{sequence}}`, `{{saves}}`, `{{settings}}`, setters with `{{...}}` in them, and helpers from a story's own JavaScript.
+
+### Results
+
+**The examples.** `coffeeshop` lowers completely (group 1): it loses its CSS classes, its panel and two `shudder` effects. `gameshow`, which shows off as much as it can, has 8 of its 40 sections and passages in group 2: two `{{#every}}` timers, `{{#label}}`/`{{#replace}}` (a countdown clock and a rotating answer), `{{saves}}`, `{{settings}}`, one section's JavaScript, a `{{live}}` that shows a passage, and a link whose setters have `{{...}}` in them.
+
+**11,510 real Squiffy 5 stories** (the distinct ones with 15 lines or more from the retired online editor, converted to Squiffy 7's syntax, with Squiffy 6's setter rules):
+
+| | Stories | Sections and passages |
+|---|---|---|
+| Group 0: text and links | 8,468 (73.6%) | 213,418 (77.3%) |
+| Group 1: attributes and conditions too | 1,232 (10.7%) | 47,896 (17.3%) |
+| Group 2: something the form can't express | 1,810 (15.7%) | 14,936 (5.4%) |
+
+So **84% of real stories lower completely**, and three quarters need no VM at all: they could become a gamebook or an EPUB with no expanding of states.
+
+What puts stories in group 2:
+
+| Problem | Stories | Stories with only this problem |
+|---|---|---|
+| JavaScript | 1,419 | 1,137 |
+| `{{rotate}}` | 317 | 121 |
+| `{{#label}}` / `{{#replace}}` | about 300 | 14 |
+| `{{sequence}}` | 199 | 68 |
+| everything else | 25 | 3 |
+
+So JavaScript is nearly the whole of it. Of the 1,419 stories with JavaScript, **518 use only simple JavaScript**: `squiffy.set()`, `squiffy.get()`, `squiffy.story.go()`, variables, `if`, and `Math.random()`/`Math.floor()`. A JavaScript parser (acorn) could lower that subset into setters, conditions and gotos, which would bring most of those stories into group 1. The rest use the DOM, jQuery, timers or more of the API.
+
+`{{rotate}}` and `{{sequence}}` (links that change their own text, a choice the player cycles through) would fit a numbered-choice target well, and would bring about 190 more stories in.
+
+What's most often left out: images (13.5% of stories), links to web pages (3.9%), and then presentational HTML (`<center>`, `<div>`, `<font>`, `<span>`, tables), with `<input>`/`<textarea>`/`<button>` used by JavaScript in about 2%.
+
+### What step 1 found about the form
+
+- **Lowering the compiler's output works.** No compiler changes were needed: Handlebars' parser, the compiler's infix rewriting and the runtime's setter parser do it.
+- **Text is still Markdown.** Each text node is a Markdown fragment between two Handlebars nodes, so Markdown can be split across them (`**{{name}}**` is three nodes). A target either evaluates a section's text and then parses the Markdown, as the runtime does, or the form needs styled runs, worked out at compile time with placeholders for the dynamic parts. A Z-machine wants the second; it's the next decision.
+- **Some helpers aren't values.** `{{rotate}}` and `{{sequence}}` looked like value helpers but are links with state; `{{restart}}`, `{{saves}}` and `{{settings}}` are links too. The form will want a general "link that does something" node.
+- **Squiffy 6's setter rules are loose.** Anything after `@set` that isn't an assignment sets a flag named by the whole text, so a sentence written after `@set` by mistake is a flag called "you find a lamp". The form copies that, as the runtime does.
