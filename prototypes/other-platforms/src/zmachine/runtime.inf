@@ -1,0 +1,734 @@
+! Squiffy's runtime for the Z-machine (version 5), with no Inform library: what the story code
+! that emit.ts writes calls. It follows the prototype's interpreter (../interpreter.ts), which
+! follows Squiffy's own runtime.
+!
+! The story code defines these before this file: MASTER (the master section's number, or -1),
+! NUM_SECTIONS, NUM_PASSAGES, NUM_NAMES, NUM_ATTRS, NUM_CONSTS, NUM_ONCE, START_NAME, A_TURNS,
+! A_PREVIOUS, A_PREVIOUS_SECTION, N_EMPTY, N_AFTER, N_LAST, MAX_TURN; and after it, the tables
+! (SecName, SecSt, SecTx, SecClear, SecCount, PasSec, PasName, PasSt, PasTx, PasClear,
+! PasRepeat, SecOfName, NameStr, TurnName) and InitStory, which makes the constants.
+
+! ---- Values ----
+!
+! A value is a handle: the number of a cell in the heap. 0 is null, 1 is false and 2 is true.
+! A cell has a type (HT), a value (HV), a next cell (HN) and a key (HK):
+!   number: HV is the number (16 bits, signed)
+!   text:   HV is a packed string in the story file
+!   typed text (from the player, or made by joining or upper): HV is where it is in Pool, HN its length
+!   list:   HV is its first item cell, an item cell has the item in HV and the next one in HN
+!   object: HV is its first pair cell, a pair cell has the key in HK, the value in HV, the next in HN
+! Cells from the constants on are never collected. The rest are collected between turns, from
+! the attributes.
+
+Constant T_NULL 1;
+Constant T_BOOL 2;
+Constant T_INT 3;
+Constant T_STR 4;
+Constant T_DSTR 5;
+Constant T_LIST 6;
+Constant T_OBJ 7;
+Constant T_ITEM 8;
+Constant T_PAIR 9;
+
+Constant HEAP_SIZE 3500;
+Array HT -> HEAP_SIZE;
+Array HV --> HEAP_SIZE;
+Array HN --> HEAP_SIZE;
+Array HK --> HEAP_SIZE;
+Global FreeList;
+Global HeapTop;
+Global Permanent;
+
+Constant POOL_SIZE 6000;
+Array Pool -> POOL_SIZE;
+Global PoolTop;
+
+! Memory streams, for turning a value into text: a word for the length, then the characters
+Array B1 buffer 1200;
+Array B2 buffer 1200;
+Array B3 buffer 3000;
+Array B4 buffer 1200;
+
+Array Attr --> NUM_ATTRS;
+Array Kh --> NUM_CONSTS;
+Array NameH --> NUM_NAMES;
+Array Visits --> NUM_NAMES;
+Array LastVisit --> NUM_NAMES;
+Array OnceF -> NUM_ONCE;
+
+[ Alloc t h;
+    if (FreeList) { h = FreeList; FreeList = HN-->h; }
+    else if (HeapTop < HEAP_SIZE) { h = HeapTop; HeapTop++; }
+    else { print "^[The story has run out of memory.]^"; @quit; }
+    HT->h = t; HV-->h = 0; HN-->h = 0; HK-->h = 0;
+    return h;
+];
+
+[ Type h; return HT->h & $7F; ];
+
+[ MkInt n h; h = Alloc(T_INT); HV-->h = n; return h; ];
+[ MkStr s h; h = Alloc(T_STR); HV-->h = s; return h; ];
+[ MkBool c; if (c) return 2; return 1; ];
+[ MkList; return Alloc(T_LIST); ];
+[ MkObj; return Alloc(T_OBJ); ];
+
+! Typed text from a memory stream's buffer
+[ MkDStr buf n h i;
+    n = buf-->0;
+    if (PoolTop + n > POOL_SIZE) { print "^[The story has run out of memory for text.]^"; @quit; }
+    h = Alloc(T_DSTR); HV-->h = PoolTop; HN-->h = n;
+    for (i = 0 : i < n : i++) Pool->(PoolTop + i) = buf->(i + 2);
+    PoolTop = PoolTop + n;
+    return h;
+];
+
+[ Mark h t;
+    while (h >= Permanent) {
+        if (HT->h & $80) return;
+        HT->h = HT->h | $80;
+        t = HT->h & $7F;
+        switch (t) {
+            T_LIST, T_OBJ: h = HV-->h;
+            T_ITEM: Mark(HV-->h); h = HN-->h;
+            T_PAIR: Mark(HK-->h); Mark(HV-->h); h = HN-->h;
+            default: return;
+        }
+    }
+];
+
+[ Collect i;
+    for (i = 0 : i < NUM_ATTRS : i++) Mark(Attr-->i);
+    FreeList = 0;
+    for (i = HeapTop - 1 : i >= Permanent : i--) {
+        if (HT->i & $80) HT->i = HT->i & $7F;
+        else { HT->i = 0; HN-->i = FreeList; FreeList = i; }
+    }
+];
+
+! ---- Values as text ----
+
+[ PrintV h t c i;
+    t = Type(h);
+    switch (t) {
+        T_BOOL: if (h == 2) print "true"; else print "false";
+        T_INT: print HV-->h;
+        T_STR: print (string) HV-->h;
+        T_DSTR: for (i = 0 : i < HN-->h : i++) print (char) Pool->(HV-->h + i);
+        T_LIST:
+            i = 0;
+            for (c = HV-->h : c : c = HN-->c) { if (i) print ","; PrintV(HV-->c); i++; }
+        T_OBJ: print "[object Object]";
+    }
+];
+
+! As text is joined: null and false are nothing
+[ PrintText h; if (h == 0 or 1) return; PrintV(h); ];
+
+[ ToBuf h buf;
+    @output_stream 3 buf;
+    PrintV(h);
+    @output_stream -3;
+];
+
+[ BufEq a b n i;
+    n = a-->0;
+    if (n ~= b-->0) rfalse;
+    for (i = 2 : i < n + 2 : i++) if (a->i ~= b->i) rfalse;
+    rtrue;
+];
+
+[ StrEq a b;
+    if (a == b) rtrue;
+    ToBuf(a, B1); ToBuf(b, B2);
+    return BufEq(B1, B2);
+];
+
+[ TextLen h;
+    if (Type(h) == T_DSTR) return HN-->h;
+    ToBuf(h, B1); return B1-->0;
+];
+
+[ Truthy h t;
+    t = Type(h);
+    switch (t) {
+        T_NULL: rfalse;
+        T_BOOL: return h == 2;
+        T_INT: return HV-->h ~= 0;
+        T_STR: return TextLen(h) ~= 0;
+        T_DSTR: return HN-->h ~= 0;
+        T_LIST: return HV-->h ~= 0;
+    }
+    rtrue;
+];
+
+! Whether a value counts as a number: a number, null, false, or text that's a number
+[ IsNum h t n i c;
+    t = Type(h);
+    if (t == T_INT or T_NULL) rtrue;
+    if (t == T_BOOL) return h == 1;
+    if (t ~= T_STR or T_DSTR) rfalse;
+    ToBuf(h, B1); n = B1-->0;
+    if (n == 0) rtrue;
+    for (i = 0 : i < n : i++) {
+        c = B1->(i + 2);
+        if (c == '-' && i == 0 && n > 1) continue;
+        if (c < '0' || c > '9') rfalse;
+    }
+    rtrue;
+];
+
+[ ToNum h t n i c neg v;
+    t = Type(h);
+    if (t == T_INT) return HV-->h;
+    if (t == T_BOOL) return h == 2;
+    if (t ~= T_STR or T_DSTR) return 0;
+    ToBuf(h, B1); n = B1-->0;
+    for (i = 0 : i < n : i++) {
+        c = B1->(i + 2);
+        if (c == '-' && i == 0) { neg = 1; continue; }
+        if (c < '0' || c > '9') break;
+        v = v * 10 + c - '0';
+    }
+    if (neg) return -v;
+    return v;
+];
+
+! ---- Objects and lists ----
+
+[ OGet o k t p n;
+    t = Type(o);
+    if (t == T_OBJ) {
+        for (p = HV-->o : p : p = HN-->p) if (StrEq(HK-->p, k)) return HV-->p;
+        return 0;
+    }
+    if (t == T_LIST) {
+        n = ToNum(k);
+        for (p = HV-->o : p : p = HN-->p) { if (n == 0) return HV-->p; n--; }
+        return 0;
+    }
+    if (t == T_STR or T_DSTR) {
+        ToBuf(k, B2);
+        if (B2-->0 == 6 && B2->2 == 'l' && B2->3 == 'e' && B2->7 == 'h') return MkInt(TextLen(o));
+    }
+    return 0;
+];
+
+! Sets a key in an object, and returns the object
+[ OSet o k v p last;
+    for (p = HV-->o : p : p = HN-->p) {
+        if (StrEq(HK-->p, k)) { HV-->p = v; return o; }
+        last = p;
+    }
+    p = Alloc(T_PAIR); HK-->p = k; HV-->p = v;
+    if (last) HN-->last = p; else HV-->o = p;
+    return o;
+];
+
+! Adds an item to the end of a list, and returns the list
+[ LAdd l v p last;
+    for (p = HV-->l : p : p = HN-->p) last = p;
+    p = Alloc(T_ITEM); HV-->p = v;
+    if (last) HN-->last = p; else HV-->l = p;
+    return l;
+];
+
+[ OChild o k v;
+    v = OGet(o, k);
+    if (Type(v) ~= T_OBJ) { v = MkObj(); OSet(o, k, v); }
+    return v;
+];
+
+! ---- Attributes ----
+!
+! {{embed}}'s parameters hide the attributes of the same name while its text is shown
+
+Array ScopeAttr --> 16;
+Array ScopeVal --> 16;
+Global ScopeTop;
+Array ContentR --> 8;
+Global ContentTop;
+
+[ GetA i j;
+    for (j = ScopeTop - 1 : j >= 0 : j--) if (ScopeAttr-->j == i) return ScopeVal-->j;
+    return Attr-->i;
+];
+
+[ GetP a k1 k2 o;
+    o = GetA(a);
+    if (k1) o = OGet(o, k1);
+    if (k2) o = OGet(o, k2);
+    return o;
+];
+
+[ SetP a k1 k2 v o;
+    if (k1 == 0) { Attr-->a = v; return; }
+    o = Attr-->a;
+    if (Type(o) ~= T_OBJ) { o = MkObj(); Attr-->a = o; }
+    if (k2) { o = OChild(o, k1); k1 = k2; }
+    OSet(o, k1, v);
+];
+
+! +=, -=, *= and /=, which only work on numbers
+[ SetOp a k1 k2 op v n m;
+    n = ToNum(GetP(a, k1, k2)); m = ToNum(v);
+    switch (op) {
+        '+': n = n + m;
+        '-': n = n - m;
+        '*': n = n * m;
+        '/': if (m) n = n / m;
+    }
+    SetP(a, k1, k2, MkInt(n));
+];
+
+! {{append}}, {{prepend}} and {{remove}}
+[ ListOp a k1 k2 op v l p n prev;
+    l = GetP(a, k1, k2);
+    if (op == 'r') {
+        if (Type(l) ~= T_LIST) return;
+        for (p = HV-->l : p : p = HN-->p) {
+            if (F_eq(HV-->p, v) == 2) {
+                if (prev) HN-->prev = HN-->p; else HV-->l = HN-->p;
+                return;
+            }
+            prev = p;
+        }
+        return;
+    }
+    if (Type(l) ~= T_LIST) { n = MkList(); if (l) LAdd(n, l); l = n; SetP(a, k1, k2, l); }
+    if (op == 'a') { LAdd(l, v); return; }
+    p = Alloc(T_ITEM); HV-->p = v; HN-->p = HV-->l; HV-->l = p;
+];
+
+! ---- Helpers ----
+
+[ F_not a; return MkBool(~~Truthy(a)); ];
+[ F_and a b; return MkBool(Truthy(a) && Truthy(b)); ];
+[ F_or a b; return MkBool(Truthy(a) || Truthy(b)); ];
+[ F_cond t a b; if (Truthy(t)) return a; return b; ];
+
+! a == b, as JavaScript has it, roughly
+[ F_eq a b ta tb;
+    if (a == b) return 2;
+    ta = Type(a); tb = Type(b);
+    if (ta == T_NULL || tb == T_NULL) return 1;
+    if (ta == T_INT or T_BOOL || tb == T_INT or T_BOOL) {
+        if (~~(IsNum(a) && IsNum(b))) return 1;
+        return MkBool(ToNum(a) == ToNum(b));
+    }
+    return MkBool(StrEq(a, b));
+];
+[ F_ne a b; if (F_eq(a, b) == 2) return 1; return 2; ];
+[ F_gt a b; return MkBool(ToNum(a) > ToNum(b)); ];
+[ F_lt a b; return MkBool(ToNum(a) < ToNum(b)); ];
+[ F_gte a b; return MkBool(ToNum(a) >= ToNum(b)); ];
+[ F_lte a b; return MkBool(ToNum(a) <= ToNum(b)); ];
+
+[ F_add a b;
+    if (IsNum(a) && IsNum(b)) return MkInt(ToNum(a) + ToNum(b));
+    @output_stream 3 B1;
+    PrintText(a); PrintText(b);
+    @output_stream -3;
+    return MkDStr(B1);
+];
+[ F_sub a b; return MkInt(ToNum(a) - ToNum(b)); ];
+[ F_mul a b; return MkInt(ToNum(a) * ToNum(b)); ];
+[ F_div a b; b = ToNum(b); if (b == 0) return MkInt(0); return MkInt(ToNum(a) / b); ];
+[ F_mod a b; b = ToNum(b); if (b == 0) return MkInt(0); return MkInt(ToNum(a) % b); ];
+[ F_abs a; a = ToNum(a); if (a < 0) a = -a; return MkInt(a); ];
+[ F_min a b; a = ToNum(a); b = ToNum(b); if (a < b) return MkInt(a); return MkInt(b); ];
+[ F_max a b; a = ToNum(a); b = ToNum(b); if (a > b) return MkInt(a); return MkInt(b); ];
+
+! upper, lower and capitalise: 1, 2 or 3
+[ CaseText a how n i c;
+    @output_stream 3 B1;
+    PrintText(a);
+    @output_stream -3;
+    n = B1-->0;
+    for (i = 0 : i < n : i++) {
+        c = B1->(i + 2);
+        if ((how == 1 || (how == 3 && i == 0)) && c >= 'a' && c <= 'z') B1->(i + 2) = c - 32;
+        if (how == 2 && c >= 'A' && c <= 'Z') B1->(i + 2) = c + 32;
+    }
+    return MkDStr(B1);
+];
+[ F_upper a; return CaseText(a, 1); ];
+[ F_lower a; return CaseText(a, 2); ];
+[ F_capitalise a; return CaseText(a, 3); ];
+
+[ F_length a t n p;
+    t = Type(a);
+    if (t == T_LIST or T_OBJ) { for (p = HV-->a : p : p = HN-->p) n++; return MkInt(n); }
+    return MkInt(0);
+];
+[ F_lookup o k; return OGet(o, k); ];
+
+! a contains b: a list with b in it, an object with a key b, or text with b in it
+[ F___contains a b t p n m i j ok;
+    t = Type(a);
+    if (t == T_LIST) { for (p = HV-->a : p : p = HN-->p) if (F_eq(HV-->p, b) == 2) return 2; return 1; }
+    if (t == T_OBJ) { for (p = HV-->a : p : p = HN-->p) if (StrEq(HK-->p, b)) return 2; return 1; }
+    if (t ~= T_STR or T_DSTR) return 1;
+    ToBuf(a, B1); ToBuf(b, B2);
+    n = B1-->0; m = B2-->0;
+    for (i = 0 : i + m <= n : i++) {
+        ok = 1;
+        for (j = 0 : j < m : j++) if (B1->(i + j + 2) ~= B2->(j + 2)) { ok = 0; break; }
+        if (ok) return 2;
+    }
+    return 1;
+];
+
+! (join list), (join list sep) and (join list sep last): ", " between the items by default
+[ F_join l sep last p n i;
+    if (Type(l) ~= T_LIST) return 0;
+    for (p = HV-->l : p : p = HN-->p) n++;
+    @output_stream 3 B1;
+    for (p = HV-->l : p : p = HN-->p) {
+        if (i) {
+            if (i == n - 1 && last) PrintText(last);
+            else if (sep) PrintText(sep);
+            else print ", ";
+        }
+        PrintText(HV-->p);
+        i++;
+    }
+    @output_stream -3;
+    return MkDStr(B1);
+];
+
+[ F_first l; if (Type(l) == T_LIST && HV-->l) return HV-->(HV-->l); return 0; ];
+[ F_last l p; if (Type(l) ~= T_LIST) return 0; for (p = HV-->l : p && HN-->p : p = HN-->p) ; if (p) return HV-->p; return 0; ];
+[ F_random l n p r;
+    if (Type(l) ~= T_LIST) return 0;
+    for (p = HV-->l : p : p = HN-->p) n++;
+    if (n == 0) return 0;
+    r = random(n) - 1;
+    for (p = HV-->l : r : p = HN-->p) r--;
+    return HV-->p;
+];
+
+! ---- Sections, passages and turns ----
+
+Global CurSec = -1;
+Global CurPasName = -1;
+Global TurnCount;
+Global PendGoto = -1;
+
+[ Seen name;
+    Visits-->name = Visits-->name + 1;
+    LastVisit-->name = ToNum(Attr-->A_TURNS);
+];
+[ F_seen name; return MkBool(Visits-->name > 0); ];
+[ F_visits name; return MkInt(Visits-->name); ];
+[ F_lastvisited name; if (Visits-->name == 0) return MkInt(-1); return MkInt(ToNum(Attr-->A_TURNS) - LastVisit-->name); ];
+
+[ Once id; if (OnceF->id) rfalse; OnceF->id = 1; rtrue; ];
+[ Goto name; if (PendGoto < 0) PendGoto = name; ];
+
+[ FindPasIn sec name p;
+    if (sec < 0) return -1;
+    for (p = 0 : p < NUM_PASSAGES : p++) if (PasSec-->p == sec && PasName-->p == name) return p;
+    return -1;
+];
+[ FindPas sec name p;
+    p = FindPasIn(sec, name);
+    if (p < 0) p = FindPasIn(MASTER, name);
+    return p;
+];
+
+[ RunSec s; (SecSt-->s)(); (SecTx-->s)(); ];
+[ RunPas p; (PasSt-->p)(); (PasTx-->p)(); ];
+
+[ Go name s;
+    s = SecOfName-->name;
+    if (s == 0) return;
+    s--;
+    if (CurSec >= 0) {
+        if (CurPasName >= 0) Attr-->A_PREVIOUS = NameH-->CurPasName;
+        else Attr-->A_PREVIOUS = NameH-->(SecName-->CurSec);
+        Attr-->A_PREVIOUS_SECTION = NameH-->(SecName-->CurSec);
+    }
+    CurPasName = -1;
+    CurSec = s;
+    if (Attr-->A_TURNS == 0) Attr-->A_TURNS = MkInt(0);
+    Seen(SecName-->s);
+    if ((MASTER >= 0 && SecClear->MASTER) || SecClear->s) ClearScr();
+    LkReset();
+    if (MASTER >= 0) RunSec(MASTER);
+    RunSec(s);
+    TurnCount = 0;
+];
+
+Array Runs --> 8;
+
+[ ShowPas name p n i q clear;
+    p = FindPas(CurSec, name);
+    if (p < 0) return;
+    if (CurPasName >= 0) Attr-->A_PREVIOUS = NameH-->CurPasName;
+    else Attr-->A_PREVIOUS = NameH-->(SecName-->CurSec);
+    CurPasName = name;
+    Seen(name);
+    n = 0;
+    if (N_EMPTY >= 0) {
+        q = FindPasIn(MASTER, N_EMPTY); if (q >= 0) { Runs-->n = q; n++; }
+        q = FindPasIn(CurSec, N_EMPTY); if (q >= 0) { Runs-->n = q; n++; }
+    }
+    Runs-->n = p; n++;
+    if (N_AFTER >= 0) {
+        q = FindPasIn(CurSec, N_AFTER); if (q >= 0) { Runs-->n = q; n++; }
+        q = FindPasIn(MASTER, N_AFTER); if (q >= 0) { Runs-->n = q; n++; }
+    }
+    if (~~PasRepeat->p) {
+        if (TurnCount <= MAX_TURN && TurnName-->TurnCount >= 0) {
+            q = FindPasIn(CurSec, TurnName-->TurnCount); if (q >= 0) { Runs-->n = q; n++; }
+        }
+        if (N_LAST >= 0 && TurnCount >= SecCount-->CurSec) {
+            q = FindPasIn(CurSec, N_LAST); if (q >= 0) { Runs-->n = q; n++; }
+        }
+    }
+    for (i = 0 : i < n : i++) if (PasClear->(Runs-->i)) clear = 1;
+    if (clear) { ClearScr(); LkReset(); }
+    for (i = 0 : i < n : i++) RunPas(Runs-->i);
+];
+
+[ IsRepeat name p;
+    p = FindPas(CurSec, name);
+    if (p < 0) rfalse;
+    return PasRepeat->p;
+];
+
+! {{embed "name"}}: a passage in this section, or the master section, or a section
+[ Embed name p;
+    p = FindPas(CurSec, name);
+    if (p >= 0) { (PasTx-->p)(); return; }
+    p = SecOfName-->name;
+    if (p) (SecTx-->(p - 1))();
+];
+[ ScopePush a v; ScopeAttr-->ScopeTop = a; ScopeVal-->ScopeTop = v; ScopeTop++; ];
+[ ContentPush r; ContentR-->ContentTop = r; ContentTop++; ];
+[ Content; if (ContentTop) (ContentR-->(ContentTop - 1))(); ];
+
+! ---- Writing text ----
+!
+! Spaces and line breaks are held back until there's text after them, so a paragraph break
+! after a space, or at the top of the screen, doesn't leave a gap.
+
+Global AtStart = 1;
+Global AtLine = 1;
+Global PendNL;
+Global PendSp;
+! Line breaks already made, by the player pressing Enter
+Global LineDone;
+Array FmtStack --> 16;
+Global FmtTop;
+Global Fmt;
+Global Capturing;
+
+[ Fl i;
+    if (PendNL) {
+        if (~~AtStart) for (i = LineDone : i < PendNL : i++) new_line;
+        PendNL = 0; PendSp = 0; AtLine = 1;
+    }
+    else if (PendSp) { if (~~AtLine) print " "; PendSp = 0; }
+    AtStart = 0; AtLine = 0; LineDone = 0;
+];
+[ Sp; PendSp = 1; ];
+[ Br; if (PendNL < 1) PendNL = 1; ];
+[ Pa; PendNL = 2; ];
+
+! Text styles: 2 is bold, 4 italic and 8 fixed-width, added to those of the text around it
+[ St b;
+    if (Capturing) return;
+    b = b | Fmt;
+    @set_text_style 0;
+    if (b) @set_text_style b;
+];
+[ FPush b; FmtStack-->FmtTop = Fmt; FmtTop++; Fmt = Fmt | b; ];
+[ FPop; FmtTop--; Fmt = FmtStack-->FmtTop; St(0); ];
+
+[ W s b; Fl(); if (b) St(b); print (string) s; if (b) St(0); ];
+[ ShowV h; if (Type(h) == T_NULL) return; Fl(); PrintV(h); ];
+[ Item; Br(); W("-", 0); Sp(); ];
+[ Picture s; if (s) { Fl(); St(4); print "[Picture: ", (string) s, "]"; St(0); } ];
+
+[ ClearScr; @erase_window -1; AtStart = 1; PendNL = 0; PendSp = 0; LineDone = 0; ];
+
+! What a section or passage's text says, as typed text: for := setters
+[ RenderStr r h ast atl pnl psp;
+    ast = AtStart; atl = AtLine; pnl = PendNL; psp = PendSp;
+    AtStart = 1; AtLine = 1; PendNL = 0; PendSp = 0; Capturing++;
+    @output_stream 3 B4;
+    r();
+    @output_stream -3;
+    Capturing--;
+    AtStart = ast; AtLine = atl; PendNL = pnl; PendSp = psp;
+    h = MkDStr(B4);
+    return h;
+];
+
+! {{#animate "typewriter"}}: the text is written to a buffer, then shown a few characters at a
+! time, if the interpreter can time input. A key shows the rest at once.
+Global TypeMode;
+[ TypeStart; Fl(); TypeMode = 1; Capturing++; @output_stream 3 B3; ];
+[ TypeTick; rtrue; ];
+[ TypeEnd n i k timed;
+    @output_stream -3;
+    Capturing--;
+    TypeMode = 0;
+    n = B3-->0;
+    timed = (0->1) & 128;
+    #Ifdef TESTING; timed = 0; #Endif;
+    for (i = 0 : i < n : i++) {
+        print (char) B3->(i + 2);
+        if (timed && k == 0 && i % 2 == 1) @read_char 1 1 TypeTick -> k;
+    }
+];
+
+! {{#animate "continue"}}: its text, and a pause for a key
+[ Pause k; Fl(); St(4); print " [more]"; St(0); @read_char 1 -> k; ];
+
+! ---- Text boxes ----
+
+Array InBuf -> 82;
+
+[ ReadLine max r;
+    InBuf->0 = max; InBuf->1 = 0;
+    @aread InBuf 0 -> r;
+    return InBuf->1;
+];
+
+! A text box: the player types its text where it is. The Z-machine gives it in lower case, so
+! each word gets a capital letter, as names usually have.
+[ AskIn a placeholder n i c cap;
+    Fl();
+    if (placeholder) { St(4); print (string) placeholder; St(0); print ": "; } else print "Your answer: ";
+    n = ReadLine(60);
+    cap = 1;
+    for (i = 0 : i < n : i++) {
+        c = InBuf->(i + 2);
+        if (cap && c >= 'a' && c <= 'z') c = c - 32;
+        cap = (c == ' ');
+        B4->(i + 2) = c;
+    }
+    B4-->0 = n;
+    Attr-->a = MkDStr(B4);
+    AtLine = 1; PendNL = 0; PendSp = 0; LineDone = 1;
+];
+
+! A text box that goes somewhere when Enter is pressed: if the text has no links, a link that
+! carries on
+Global InGoKind;
+Global InGoName;
+[ InGo kind name; InGoKind = kind; InGoName = name; ];
+
+! ---- Links ----
+!
+! Links are numbered in the order they're shown, from 1 in each section, and the player types
+! the number. A passage link can only be chosen once, unless the passage has @repeat.
+
+Constant MAXLK 99;
+Array LkKind -> 100;
+Array LkName --> 100;
+Array LkSet --> 100;
+Array LkOff -> 100;
+Global LkCount;
+
+Constant LK_SECTION 1;
+Constant LK_PASSAGE 2;
+Constant LK_RESTART 3;
+Constant LK_NOWHERE 4;
+
+[ LkReset; LkCount = 0; ];
+[ LkAdd kind name setr;
+    if (LkCount >= MAXLK) return 0;
+    LkCount++;
+    LkKind->LkCount = kind; LkName-->LkCount = name; LkSet-->LkCount = setr; LkOff->LkCount = 0;
+    FPush(4);
+    return LkCount;
+];
+[ LkEnd n; FPop(); if (n == 0) return; Fl(); print " [", n, "]"; ];
+
+[ Active n; return n >= 1 && n <= LkCount && LkOff->n == 0; ];
+
+[ Choose n kind name setr;
+    kind = LkKind->n; name = LkName-->n; setr = LkSet-->n;
+    if (kind == LK_RESTART) @restart;
+    ! A link to a section or passage that doesn't exist does nothing
+    if (kind == LK_SECTION && SecOfName-->name == 0) return;
+    if (kind == LK_PASSAGE && FindPas(CurSec, name) < 0) return;
+    Attr-->A_TURNS = MkInt(ToNum(Attr-->A_TURNS) + 1);
+    if (kind == LK_PASSAGE) {
+        if (~~IsRepeat(name)) { LkOff->n = 1; TurnCount++; }
+        if (setr) setr();
+        ShowPas(name);
+        return;
+    }
+    if (setr) setr();
+    if (kind == LK_SECTION) Go(name);
+];
+
+[ RunGotos i n;
+    for (i = 0 : PendGoto >= 0 && i < 100 : i++) { n = PendGoto; PendGoto = -1; Go(n); }
+];
+
+[ EndStep n;
+    if (InGoKind) {
+        for (n = 1 : n <= LkCount : n++) if (LkOff->n == 0) break;
+        if (n > LkCount) {
+            Pa();
+            n = LkAdd(InGoKind, InGoName, 0); W("Continue", 0); LkEnd(n);
+        }
+        InGoKind = 0;
+    }
+];
+
+[ PrintChoices n first;
+    print "(Type ";
+    first = 1;
+    for (n = 1 : n <= LkCount : n++) if (LkOff->n == 0) { if (~~first) print ", "; print n; first = 0; }
+    print ", or SAVE, RESTORE or QUIT.)";
+];
+
+[ Prompt n i c r any;
+    for (n = 1 : n <= LkCount : n++) if (LkOff->n == 0) any = 1;
+    new_line; new_line;
+    if (~~any) {
+        St(4); print "The end."; St(0); print " Press a key to play again.";
+        @read_char 1 -> c;
+        @restart;
+    }
+    for (::) {
+        print "> ";
+        n = ReadLine(20);
+        c = InBuf->2;
+        if (n && c == 's') { @save -> r; if (r == 0) print "Not saved.^"; continue; }
+        if (n && c == 'r') { @restore -> r; print "Not restored.^"; continue; }
+        if (n && c == 'q') @quit;
+        r = 0;
+        for (i = 0 : i < n : i++) {
+            c = InBuf->(i + 2);
+            if (c >= '0' && c <= '9') r = r * 10 + c - '0';
+        }
+        if (Active(r)) break;
+        PrintChoices(); new_line;
+    }
+    AtStart = 0; AtLine = 1; PendNL = 2; PendSp = 0; LineDone = 1;
+    return r;
+];
+
+[ Main n;
+    HeapTop = 3; HT->0 = T_NULL; HT->1 = T_BOOL; HT->2 = T_BOOL;
+    InitStory();
+    for (n = 0 : n < NUM_NAMES : n++) NameH-->n = MkStr(NameStr-->n);
+    Permanent = HeapTop;
+    Go(START_NAME);
+    RunGotos();
+    EndStep();
+    for (::) {
+        Collect();
+        n = Prompt();
+        Choose(n);
+        RunGotos();
+        EndStep();
+    }
+];

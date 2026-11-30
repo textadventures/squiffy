@@ -250,3 +250,62 @@ What's left:
 - **Where a dynamic part is matters.** An `{{#if}}` on its own lines is a block, and one in the middle of a sentence is inline, and the runtime's results depend on it. The form now says which, by how it's rendered.
 - **HTML attributes are the one place placeholders can't go.** A dynamic part inside a tag (`<a href="...?score={{score}}">`) is lost with the element. That's fine for showing a value, but 98 stories (0.9%) have a link or a setter there, which can't be lowered.
 - **Next: the Z-machine.** The form's text is now a stream a Z-machine can print directly. The next step is a backend that writes Inform 6 source from the form, for `coffeeshop` first.
+
+## Step 4: the Z-machine
+
+`src/zmachine/` builds a story into a Z-machine story file (`.z5`), which plays in any Z-machine interpreter: Frotz, Lectrote, Parchment in a browser, or Ozmoo on a Commodore 64. It writes Inform 6 source, which the Inform 6 compiler builds, as the quickest way to try it. A later version could write Z-code itself, in TypeScript, with no Inform 6, so the editor could make a `.z5` in the browser; the runtime below is written so that it could be carried over.
+
+```bash
+brew install inform6 frotz
+
+# Build a story (its .inf and .z5 go in its build folder, or --out)
+npx tsx prototypes/other-platforms/src/zmachine/build.ts examples/coffeeshop
+
+# Play it
+frotz examples/coffeeshop/build/coffeeshop.z5
+
+# Play it in dfrotz beside the interpreter, choosing the same links, and compare the text
+npx tsx prototypes/other-platforms/src/zmachine/compare-z.ts examples/coffeeshop <scratch folder> --runs 10
+
+# The same over a folder of Squiffy 5 stories
+npx tsx prototypes/other-platforms/src/zmachine/compare-z-corpus.ts <folder> <scratch folder> --limit 200
+```
+
+`demo/` is a short story that shows what Coffee Shop doesn't use: a typewriter heading, a "continue" pause, a list from `{{#each}}`, `{{embed}}` with a parameter, `{{#once}}`, a setter into an object, `{{remove}}`, `{{join}}`, `@last` and `@clear`.
+
+### How it works
+
+- **No Inform library.** Squiffy has no parser, so a story is a bare `Main` and a small runtime (`runtime.inf`, about 750 lines of Inform 6), plus a routine for each section and passage's setters and text (`emit.ts`). Coffee Shop is a 60 KB `.z5`; the corpus stories average 52 KB.
+- **Values** are handles into a heap of cells: null, true and false, numbers (16-bit), text (a string in the story file, or text the player typed, or made by `+` or `upper`, in a pool), lists and objects. A mark-and-sweep collector runs between turns, with the attributes as its roots. Attribute names, section and passage names, and constants are numbered when the story is built.
+- **Text** is the form's styled runs: a `print` for each, with `@set_text_style` for bold, italic and fixed-width. A small layer holds back spaces and line breaks until there's text after them, so they collapse as they do on the web.
+- **Links** are numbered in the order they're shown, from 1 in each section, and shown after their text in italics: "the espresso machine [1]". The player types a number at the `>` prompt, or SAVE, RESTORE or QUIT. A passage link can be chosen once unless the passage has `@repeat`, a link to a missing section does nothing, and a typed number that can't be chosen gets the list of those that can.
+- **Text boxes** ask for their text where they are, with the placeholder as the prompt. The Z-machine gives typed text in lower case, so each word gets a capital letter, as names usually have.
+- **Sections and passages** follow the interpreter's rules: the master section and `[]` passages, `[@after]`, `@1` to `@last`, `turns`, `previous`, visits, `{{goto}}`, `{{clear}}` (`@erase_window`), `{{#once}}`, `{{embed}}` with parameters and `{{content}}`, and `{{restart}}` (`@restart`).
+- **Animations**: `{{#animate "typewriter"}}` writes its text to a memory stream, then shows two characters every tenth of a second, with timed input, if the interpreter can time input (the header says), and a key shows the rest. `{{#animate "continue"}}` shows its text and " [more]" and waits for a key. Other animations, `{{#style}}`'s effects and transitions show their text as it is, for now: the upper-window effects in "Animations and transitions" above are still to do.
+
+### Results
+
+**`coffeeshop`** plays the same on the Z-machine as in the interpreter on all 10 paths tried, to each of its endings, and the interpreter plays it as the runtime does: so Coffee Shop on the Z-machine is the same story as in the browser. **`demo`** is the same on all 5 paths tried.
+
+**200 real Squiffy 5 stories** from groups 0 and 1, one run of up to 30 links each, in the last full run:
+
+| | Stories |
+|---|---|
+| Played the same as the interpreter | 182 (91%) |
+| Text different | 15 |
+| Stopped | 2 |
+| Didn't build | 1 |
+
+Of those that differed:
+
+- **5 use characters the Z-machine can't show**: it has room for 97 characters beyond ASCII, 69 of which are accented Latin letters, so Cyrillic, Japanese, emoji and the like become "?". A story in another alphabet would need a font and table of its own (Ozmoo has some).
+- **The rest were mostly the comparison's own**: square brackets in the author's text (which it strips from links), and `dfrotz` wrapping lines after hyphens. Others were bugs since fixed: `~` came out as `"` (Inform's `@{7E}` isn't a tilde; `@@126` is, but reads any digits after it as part of the number, which also made Inform crash on a backslash before a digit, `@@9271`, in one story), and a text box with no placeholder prompted with `>`, like the choice prompt. In one, `[[ go home]]`, the Z-machine shows "or go home" as the browser does, where `--play` (and so the interpreter) trims the link's text to "or[go home]".
+- **One stopped** after showing a large inline image's `data:` address as text, and ran out of memory for text; **one** kept asking for input, which is still to look at.
+
+### What step 4 found
+
+- **The form is enough for the Z-machine.** Nothing in the backend needed the original Squiffy source, Handlebars, Markdown or HTML: the styled runs, nodes, setters and expressions were all it used.
+- **The Z-machine runtime is small.** About 750 lines of Inform 6 for values, a collector, text, links, sections and passages, text boxes and two animations. Written as Z-code directly, the same runtime would be a fixed block of code, and each story only its tables and routines.
+- **16 bits is a real limit.** Numbers are whole and between -32768 and 32767 (bigger ones are refused when building, and division is whole), and the heap (3,500 cells) and text pool (6,000 bytes, not collected) are small. Most stories don't notice; a story that keeps adding to a list, or joining text every turn, would.
+- **What the web does for free has to be written.** Word-wrapping is the interpreter's, but spaces, line breaks, link numbering, text box prompts and "the end" are the runtime's to get right. The comparison found each of these.
+- **Not tried yet**: a real 8-bit machine. The next step is Ozmoo on a Commodore 64 in VICE (Ozmoo builds a disk image from a `.z5`), and checking that timed input, styles and SAVE work there. SAVE and RESTORE use the interpreter's own, and haven't been tested yet.

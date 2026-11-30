@@ -285,6 +285,7 @@ class Lowerer {
         switch (name) {
             case "if":
             case "unless": {
+                if (params.length != 1) return unsupported(`{{#${name}}}`, `${name} needs exactly one value, as in the runtime, which shows an error`, this.source(b));
                 const branches: { test: Expr; body: Node[] }[] = [];
                 let current: hbs.AST.BlockStatement | null = b;
                 let otherwise: Node[] = [];

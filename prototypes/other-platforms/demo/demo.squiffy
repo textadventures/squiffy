@@ -1,0 +1,44 @@
+@title Squiffy on the Z-machine
+@start start
+
+[[start]]:
+@set pockets = ["a ticket", "a biscuit"]
+@set hero = { name: "Ada", hp: 3 }
+{{#animate "typewriter"}}SQUIFFY ON THE Z-MACHINE{{/animate}}
+
+A demonstration of what a **Squiffy** story can do on an _8-bit_ computer.
+
+{{#animate "continue"}}Press a key{{/animate}} to read on.
+
+You check your pockets. You have:
+
+{{#each pockets}}
+- {{this}}
+{{/each}}
+
+{{embed "greeting" who=hero.name}}
+
+You can [look around], [eat the biscuit] or [[leave]](outside).
+
+[look around]:
+@repeat
+{{#once}}It's a waiting room, with a clock that doesn't tick.{{else}}Still a waiting room.{{/once}}
+
+[eat the biscuit]:
+@set hero.hp += 1
+{{remove "pockets" "a biscuit"}}
+Crunchy. You feel better: {{hero.hp}} hit points. Now you have {{join pockets}}.
+
+[@last]:
+_That's everything here._
+
+[greeting]:
+"Hello, {{who}}," says a voice.
+
+[[outside]]:
+@clear
+## Outside
+
+It's raining. {{#if (seen "eat the biscuit")}}At least you're not hungry.{{else}}You wish you'd eaten that biscuit.{{/if}}
+
+You've had {{turns}} turns. [[Start again]](start)

@@ -34,8 +34,7 @@ interface Link {
     // A text box that goes somewhere when Enter is pressed
     input?: string;
     disabled: boolean;
-    // A link in an {{#animate}} after a {{#animate "continue"}} can't be clicked until that's
-    // clicked, as the animations are queued behind it
+    // A link after an {{#animate "continue"}} can't be clicked until that's clicked
     waitsFor?: Link;
 }
 
@@ -127,6 +126,14 @@ export class Interpreter implements HelperHost {
             // A link with no target ([[]] or []) goes nowhere, so --play gives it none
             ...(l.kind == "continue" ? { continue: true } : l.target === "" ? {} : l.kind == "section" ? { section: l.target } : { passage: l.target }),
         }));
+    }
+
+    // A choice's number on the Z-machine, where links are numbered in the order they're shown in
+    // the section, apart from text boxes that go somewhere when Enter is pressed, and
+    // {{#animate "continue"}}, which is a pause for a key there
+    linkNumber(number: number): number {
+        const link = this.links.filter(active)[number - 1];
+        return this.links.filter(l => !l.input && l.kind != "continue").indexOf(link) + 1;
     }
 
     choose(number: number): Step {
@@ -435,7 +442,7 @@ export class Interpreter implements HelperHost {
     }
 
     private addLink(link: Link): Link {
-        if (this.animating && this.continueLink) link.waitsFor = this.continueLink;
+        if (this.continueLink) link.waitsFor = this.continueLink;
         this.links.push(link);
         return link;
     }
