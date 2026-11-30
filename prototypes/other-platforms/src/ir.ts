@@ -28,13 +28,31 @@ export type Setter =
     // {{append}}, {{prepend}}, {{remove}}: lists
     | { op: "append" | "prepend" | "remove"; target: Target; value: Expr };
 
-// A piece of a section or passage's text
+// How a piece of text is shown. Markdown and HTML are rendered when the story is compiled, as the
+// runtime would (Markdown, then the HTML as a browser reads it), into text with these styles.
+export interface Style {
+    bold?: boolean;
+    italic?: boolean;
+    underline?: boolean;
+    strike?: boolean;
+    code?: boolean;
+    // 1 to 6, for # to ######
+    heading?: number;
+}
+
+// A piece of a section or passage's text. Text is a flat stream of styled pieces, with breaks
+// between paragraphs and lines, and the dynamic parts between them.
 export type Node =
-    // Markdown, with any HTML in it already taken out
-    | { k: "text"; markdown: string }
-    | { k: "show"; expr: Expr }
-    // A line break (<br>), which in Markdown could change what the next line means
+    | { k: "text"; text: string; style?: Style }
+    // The end of a paragraph, heading or other block
+    | { k: "para" }
+    // A line break, or the start or end of a block that isn't a paragraph
     | { k: "break" }
+    // The start of a list item
+    | { k: "item" }
+    | { k: "show"; expr: Expr }
+    // A dynamic part in styled text, such as **{{name}}**: its body is shown with the style
+    | { k: "format"; style: Style; body: Node[] }
     // <img>: a target shows it if it can, or its description
     | { k: "image"; src: string; alt?: string }
     | { k: "link"; to: "section" | "passage"; target: string; text: Node[]; set: Setter[] }
@@ -58,7 +76,7 @@ export type Node =
     | { k: "style"; classes: string[]; body: Node[] }
     // <input data-attribute="name">: line input. With data-section or data-passage, pressing
     // Enter in it goes there, as a link does.
-    | { k: "input"; attribute: string; placeholder?: string; to?: { section: string } | { passage: string } }
+    | { k: "input"; attribute: string; placeholder?: string; to?: { section: string } | { passage: string }; multiline?: boolean }
     // {{#animate}}: a target plays it if it can, or shows the text as it is
     | { k: "animate"; name: string; params: Record<string, Expr>; body: Node[] }
     // Something a target can leave out and still tell the story, such as a sound or a CSS class

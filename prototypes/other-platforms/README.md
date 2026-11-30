@@ -104,7 +104,7 @@ So the plan for this branch:
 
 Open questions:
 
-- How to represent text: Markdown and HTML as they are, or structured runs with styles. A Z-machine wants runs; a web runtime wants HTML. The form probably needs runs, with the web runtime rendering them. (Step 1 keeps Markdown in its text nodes for now: see below.)
+- How to represent text: Markdown and HTML as they are, or structured runs with styles. A Z-machine wants runs; a web runtime wants HTML. (Step 3 settled this for now: styled runs, rendered at compile time. See below.)
 - What `{{#each}}` over objects, string attributes and string operations look like on a 16-bit machine.
 - Whether the form is something Quest Viva 7's language could express, or vice versa.
 
@@ -129,21 +129,21 @@ It needs the compiler and the CLI built (it uses `cli/dist/file-packager.js` to 
 
 - **Expressions**: literals, attributes with paths (`hero.hp`), `this` and `@index` inside `{{#each}}`, and calls to helpers that only work out a value (`add`, `gt`, `and`, `cond`, `random`, `lookup`, `__object`...).
 - **Setters**: `=`, `+=` and the rest, `:=` (text), flags, and `{{append}}`/`{{prepend}}`/`{{remove}}`, with a target path that can have worked-out indexes (`inventory[i].name`). Both Squiffy 7's rules (with a `squiffy.json`) and Squiffy 6's.
-- **Text nodes**: Markdown text, `show`, line breaks, images, links (to a section or passage, with setters), `if`/`else if`/`else` chains, `each`, `with`, `once`, `set`, `clear`, `goto`, `embed` (with parameters and wrapped `content`), `restart`, `style` (a CSS class, which may be a built-in effect such as `shudder`), `input` (line input, from `<input data-attribute>`), `animate`.
-- **Left out** (`dropped`): things a target can lose and still tell the story: sounds, music, CSS classes, panels, `<style>` and `<script>`, `{{live}}`'s updating (it shows the value as it is), and HTML other than simple tags (`<b>`, `<i>`, `<br>`, `<p>`, headings), which become Markdown.
-- **Can't be lowered** (`unsupported`): JavaScript, `{{#label}}`/`{{#replace}}`, `{{#every}}`, `{{rotate}}`/`{{sequence}}`, `{{saves}}`, `{{settings}}`, setters with `{{...}}` in them, and helpers from a story's own JavaScript.
+- **Text nodes**: styled text, paragraph and line breaks, list items (since step 3: see below), `show`, `format` (a dynamic part in styled text), images, links (to a section or passage, with setters), `if`/`else if`/`else` chains, `each`, `with`, `once`, `set`, `clear`, `goto`, `embed` (with parameters and wrapped `content`), `restart`, `style` (a CSS class, which may be a built-in effect such as `shudder`), `input` (line input, from `<input data-attribute>`), `animate`.
+- **Left out** (`dropped`): things a target can lose and still tell the story: sounds, music, CSS classes, panels, `<style>` and `<script>`, `{{live}}`'s updating (it shows the value as it is), links to web pages, buttons, and HTML elements with no meaning in text (`<div>`, `<span>`, `<font>`...), whose text is kept.
+- **Can't be lowered** (`unsupported`): JavaScript, `{{#label}}`/`{{#replace}}`, `{{#every}}`, `{{rotate}}`/`{{sequence}}`, `{{saves}}`, `{{settings}}`, setters with `{{...}}` in them, helpers from a story's own JavaScript, and a link or setter inside an HTML tag's attributes.
 
 ### Results
 
 **The examples.** `coffeeshop` lowers completely (group 1): it loses its CSS classes, its panel and two `shudder` effects. `gameshow`, which shows off as much as it can, has 8 of its 40 sections and passages in group 2: two `{{#every}}` timers, `{{#label}}`/`{{#replace}}` (a countdown clock and a rotating answer), `{{saves}}`, `{{settings}}`, one section's JavaScript, a `{{live}}` that shows a passage, and a link whose setters have `{{...}}` in them.
 
-**11,510 real Squiffy 5 stories** (the distinct ones with 15 lines or more from the retired online editor, converted to Squiffy 7's syntax, with Squiffy 6's setter rules):
+**11,510 real Squiffy 5 stories** (the distinct ones with 15 lines or more from the retired online editor, converted to Squiffy 7's syntax, with Squiffy 6's setter rules), as lowered after step 3:
 
 | | Stories | Sections and passages |
 |---|---|---|
-| Group 0: text and links | 8,468 (73.6%) | 213,418 (77.3%) |
-| Group 1: attributes and conditions too | 1,232 (10.7%) | 47,896 (17.3%) |
-| Group 2: something the form can't express | 1,810 (15.7%) | 14,936 (5.4%) |
+| Group 0: text and links | 8,427 (73.2%) | 212,830 (77.0%) |
+| Group 1: attributes and conditions too | 1,225 (10.6%) | 48,332 (17.5%) |
+| Group 2: something the form can't express | 1,858 (16.1%) | 15,088 (5.5%) |
 
 So **84% of real stories lower completely**, and three quarters need no VM at all: they could become a gamebook or an EPUB with no expanding of states.
 
@@ -151,11 +151,12 @@ What puts stories in group 2:
 
 | Problem | Stories | Stories with only this problem |
 |---|---|---|
-| JavaScript | 1,419 | 1,137 |
-| `{{rotate}}` | 317 | 121 |
+| JavaScript | 1,419 | 1,099 |
+| `{{rotate}}` | 317 | 120 |
 | `{{#label}}` / `{{#replace}}` | about 300 | 14 |
-| `{{sequence}}` | 199 | 68 |
-| everything else | 25 | 3 |
+| `{{sequence}}` | 198 | 68 |
+| A link or setter inside an HTML tag | 98 | 49 |
+| everything else | 23 | 1 |
 
 So JavaScript is nearly the whole of it. Of the 1,419 stories with JavaScript, **518 use only simple JavaScript**: `squiffy.set()`, `squiffy.get()`, `squiffy.story.go()`, variables, `if`, and `Math.random()`/`Math.floor()`. A JavaScript parser (acorn) could lower that subset into setters, conditions and gotos, which would bring most of those stories into group 1. The rest use the DOM, jQuery, timers or more of the API.
 
@@ -166,13 +167,13 @@ What's most often left out: images (13.5% of stories), links to web pages (3.9%)
 ### What step 1 found about the form
 
 - **Lowering the compiler's output works.** No compiler changes were needed: Handlebars' parser, the compiler's infix rewriting and the runtime's setter parser do it.
-- **Text is still Markdown.** Each text node is a Markdown fragment between two Handlebars nodes, so Markdown can be split across them (`**{{name}}**` is three nodes). A target either evaluates a section's text and then parses the Markdown, as the runtime does, or the form needs styled runs, worked out at compile time with placeholders for the dynamic parts. A Z-machine wants the second; it's the next decision.
+- **Text was still Markdown.** Each text node was a Markdown fragment between two Handlebars nodes, so Markdown could be split across them (`**{{name}}**` was three nodes). Step 3 replaced that with styled runs, rendered at compile time.
 - **Some helpers aren't values.** `{{rotate}}` and `{{sequence}}` looked like value helpers but are links with state; `{{restart}}`, `{{saves}}` and `{{settings}}` are links too. The form will want a general "link that does something" node.
 - **Squiffy 6's setter rules are loose.** Anything after `@set` that isn't an assignment sets a flag named by the whole text, so a sentence written after `@set` by mistake is a flag called "you find a lamp". The form copies that, as the runtime does.
 
 ## Step 2: a text interpreter, checked against the runtime
 
-`src/interpreter.ts` plays the intermediate form with no DOM, and `src/values.ts` has the value helpers it runs (`add`, `gt`, `join`, `shuffle`...): together, what a target's VM has to do. It follows the runtime's rules for going to a section (the master section first, `previous`, `turns`, visits), showing a passage (the master and section `[]` passages, `[@after]`, `@1`/`@last`), clicking links (one click for a passage link unless `@repeat`, a link with a missing target doing nothing, links waiting behind an `{{#animate "continue"}}`), `{{goto}}`, `{{clear}}`, `{{#once}}`, `{{embed}}` with parameters and `{{content}}`, and text boxes keeping their text when the player leaves the section. `src/plain-text.ts` shows the Markdown as plain text, as `--play` prints it.
+`src/interpreter.ts` plays the intermediate form with no DOM, and `src/values.ts` has the value helpers it runs (`add`, `gt`, `join`, `shuffle`...): together, what a target's VM has to do. It follows the runtime's rules for going to a section (the master section first, `previous`, `turns`, visits), showing a passage (the master and section `[]` passages, `[@after]`, `@1`/`@last`), clicking links (one click for a passage link unless `@repeat`, a link with a missing target doing nothing, links waiting behind an `{{#animate "continue"}}`), `{{goto}}`, `{{clear}}`, `{{#once}}`, `{{embed}}` with parameters and `{{content}}`, and text boxes keeping their text when the player leaves the section. It shows the text as plain text, as `--play` prints it.
 
 `src/compare.ts` plays a story in the real runtime (jsdom, with `--play`'s `StoryPlayer`) and in the interpreter side by side, with the same seed, clicking the same random links, and reports the first step where the sections and passages shown, the text, the attributes or the choices differ:
 
@@ -183,7 +184,7 @@ npx tsx prototypes/other-platforms/src/compare.ts examples/coffeeshop examples/g
 npx tsx prototypes/other-platforms/src/compare-corpus.ts <folder> <scratch folder> --limit 1000 --runs 2 [--examples n]
 ```
 
-### Results
+### Results (before step 3)
 
 **The examples.** `coffeeshop` plays the same as the runtime on every path tried, to each of its endings (10 seeds, 14 to 18 steps each): the same text, attributes and choices, including its text box and its `{{#each}}` over an object. `gameshow` is the same until the wheel spins at step 4, where it reaches an `{{#every}}` timer and stops, as that's in group 2. Its `@set tonight = (slice (shuffle wheel) 0 rounds_tonight)` comes out the same on both sides, so the interpreter's random numbers match the runtime's when it's given the same seed.
 
@@ -198,7 +199,7 @@ npx tsx prototypes/other-platforms/src/compare-corpus.ts <folder> <scratch folde
 
 There were no differences in attributes at all, and no errors.
 
-What's left is nearly all HTML and Markdown together, which is the text decision above:
+What was left was nearly all HTML and Markdown together, which step 3 deals with:
 
 - **Markdown inside HTML.** Markdown isn't read inside an HTML block, so `<b>` or `<center>` around paragraphs, or `<i>` across lines, comes out differently when the tags are turned into Markdown first. The same goes for Markdown split by Handlebars (`**{{name}}**`), and `*` and `_` that the author didn't mean as Markdown.
 - **Broken HTML**, such as a `style` attribute with no closing quote, which the browser shows as text.
@@ -212,3 +213,40 @@ Two stories show a different passage after a click, in a section with passages n
 - **Text should be rendered at compile time.** Rendering Markdown and HTML together, as the runtime does (`marked`, then the HTML), with a placeholder for each dynamic part, would fix nearly all the remaining differences, and give a Z-machine target styled runs rather than Markdown to parse on a 6502. That's the next change to the form, before the Z-machine backend: text nodes become runs (plain, bold, italic, heading, list item, line break, image) with the dynamic parts between them.
 - **Some of the runtime's behaviour lives in the page.** Links waiting behind an `{{#animate "continue"}}`, and text boxes keeping their text when the section changes, are done by the runtime's DOM handling, not its text processing. The form needs to say them explicitly, as the interpreter now does.
 - **Turns, visits and `previous`** are part of what a story sees (they're attributes), so every target has to keep them as the runtime does.
+
+## Step 3: text rendered at compile time
+
+The runtime runs a section's Handlebars, then renders the result with `marked`, and the browser reads the HTML. `src/render-text.ts` does the same when the story is compiled, with a placeholder for each dynamic part:
+
+1. The text between the Handlebars goes into a Markdown string as it is, HTML and all, and each dynamic part (a link, `{{name}}`, an `{{#if}}`...) becomes a placeholder: two private-use characters around its number. A link's placeholder is an `<a>` with the link's text inside it, as the runtime's links are, so its text is rendered with the text around it.
+2. `marked` renders the Markdown, and jsdom parses the HTML, as a browser would.
+3. The HTML is walked as `--play` walks the page, into a flat stream of styled text (bold, italic, underline, strikethrough, code, heading level), paragraph and line breaks, list items, images and text boxes, with each dynamic part put back where its placeholder landed. A dynamic part in styled text (`**{{name}}**`) is wrapped in a `format` node with the style.
+
+A block's text, such as an `{{#if}}`'s, is rendered on its own: as blocks (paragraphs, a quote, a list) if the `{{#if}}` starts a line and its text has lines in it, and then it's a block of its own in the text around it; or else inline, as part of the paragraph it's in. Setters in an HTML comment still run, as the runtime has already run the Handlebars in it. A `{{name}}` in an HTML attribute, such as a link to a web page's address, is left out with its element.
+
+So a target gets text it can print straight away, with no Markdown or HTML to read: a Z-machine sets a text style for each run and starts a new line for each break.
+
+### Results
+
+The examples play as before: `coffeeshop` the same on every path to its endings, and `gameshow` until its timer.
+
+**1,000 real Squiffy 5 stories** from groups 0 and 1, 2 runs of up to 40 links each, 29,833 steps compared:
+
+| | Stories |
+|---|---|
+| Played the same on every run | **990 (99.0%)**, up from 906 |
+| Text different | 8 |
+| Sections or passages different | 2 |
+
+What's left:
+
+- **Buttons and other inputs.** `--play` shows `<input type="button">` as `[button box: "BUY"]`; the form leaves them out, as only the story's JavaScript makes them do anything.
+- **A few unexplained text differences**, such as `**TICKET TAKER **` (bold with a space before its end), which the runtime shows with its asterisks and the prototype shows in bold. Both use the same `marked`, so the difference is somewhere in how the text reaches it.
+- **The comparison's own clicks.** `--play` finds a link by its text before its number, loosely, so where two links' texts are alike, the comparison can click a different link from the one it meant. It clicks by text where that's unique, which leaves two stories.
+
+### What step 3 found
+
+- **Rendering at compile time is faithful.** Doing what the runtime does (`marked`, then the browser's HTML parsing) with placeholders gives the same text as the runtime 99% of the time, without a target ever seeing Markdown or HTML.
+- **Where a dynamic part is matters.** An `{{#if}}` on its own lines is a block, and one in the middle of a sentence is inline, and the runtime's results depend on it. The form now says which, by how it's rendered.
+- **HTML attributes are the one place placeholders can't go.** A dynamic part inside a tag (`<a href="...?score={{score}}">`) is lost with the element. That's fine for showing a value, but 98 stories (0.9%) have a link or a setter there, which can't be lowered.
+- **Next: the Z-machine.** The form's text is now a stream a Z-machine can print directly. The next step is a backend that writes Inform 6 source from the form, for `coffeeshop` first.

@@ -44,7 +44,11 @@ class Walker {
 
     node(node: Node) {
         switch (node.k) {
+            case "format":
+                return this.nodes(node.body);
             case "text":
+            case "para":
+            case "item":
             case "break":
             case "clear":
             case "content":

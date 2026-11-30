@@ -11,6 +11,7 @@ import { rewriteInfixExpressions, rewriteValueExpression, splitSetters } from "s
 import { BUILT_IN_HELPERS } from "../../../compiler/src/helpers.js";
 import { readTarget } from "../../../runtime/src/paths.js";
 import type { Expr, Node, Passage, Section, Setter, Story, Target } from "./ir.js";
+import { placeholder, renderText } from "./render-text.js";
 
 type AST = hbs.AST.Program;
 type Statement = hbs.AST.Statement;
@@ -69,8 +70,9 @@ class Lowerer {
         return lines.join(" ").replace(/\s+/g, " ").trim();
     }
 
-    // Text with {{...}} in it, into nodes
-    template(text: string): Node[] {
+    // Text with {{...}} in it, into nodes. Inline text, such as a link's, isn't made into
+    // paragraphs.
+    template(text: string, inline = false): Node[] {
         let program: AST;
         let rewritten: string;
         try {
@@ -83,26 +85,58 @@ class Lowerer {
         const outer = this.lines;
         this.lines = rewritten.split("\n");
         try {
-            return this.program(program);
+            return this.program(program, inline);
         }
         finally {
             this.lines = outer;
         }
     }
 
-    program(program: AST | undefined): Node[] {
+    // The text between the Handlebars is Markdown and HTML, which is rendered with a
+    // placeholder for each dynamic part (see render-text.ts). A block's text, such as an
+    // {{#if}}'s, is rendered on its own: as blocks (paragraphs, a quote, a list) if the {{#if}}
+    // starts a line and its text has lines in it, or else inline, as part of the paragraph it's in.
+    private atLineStart = true;
+
+    program(program: AST | undefined, inline?: boolean): Node[] {
         if (!program) return [];
-        const nodes: Node[] = [];
-        for (const statement of program.body) {
-            nodes.push(...this.statement(statement));
+        const blockInline = inline ?? !(this.atLineStart && program.body.some(s => s.type == "ContentStatement" && (s as hbs.AST.ContentStatement).value.includes("\n")));
+        let markdown = "";
+        const placeholders: Node[][] = [];
+        const outer = this.atLineStart;
+        try {
+            for (const statement of program.body) {
+                if (statement.type == "ContentStatement") {
+                    markdown += (statement as hbs.AST.ContentStatement).value;
+                    continue;
+                }
+                if (statement.type == "CommentStatement") continue;
+                this.atLineStart = /(^|\n)[ \t]*$/.test(markdown) && (markdown != "" || !blockInline);
+                const nodes = this.statement(statement);
+                const n = placeholders.push(nodes) - 1;
+                const link = nodes.length == 1 && nodes[0].k == "link" ? nodes[0] as Node & { textSource?: string } : null;
+                if (link && link.textSource !== undefined) {
+                    markdown += `<a data-placeholder="${n}">${this.inlineMarkdown(link.textSource, placeholders)}</a>`;
+                    delete link.textSource;
+                }
+                else if (statement.type == "BlockStatement" && this.atLineStart && blockHasLines(statement as hbs.AST.BlockStatement)) {
+                    // A block rendered as blocks is a block here too, so what follows it, such as
+                    // a list, starts as it would after the block's own text
+                    markdown += `\n\n${placeholder(n)}\n\n`;
+                }
+                else {
+                    markdown += placeholder(n);
+                }
+            }
         }
-        return mergeText(nodes);
+        finally {
+            this.atLineStart = outer;
+        }
+        return renderText(markdown, placeholders, blockInline);
     }
 
     statement(s: Statement): Node[] {
         switch (s.type) {
-            case "ContentStatement":
-                return html((s as hbs.AST.ContentStatement).value);
             case "CommentStatement":
                 return [];
             case "MustacheStatement":
@@ -112,6 +146,24 @@ class Lowerer {
             default:
                 return [unsupported(s.type, "not in the form yet", this.source(s))];
         }
+    }
+
+    // A link's text, as Markdown with placeholders, added to those of the text it's in
+    inlineMarkdown(text: string, placeholders: Node[][]): string {
+        if (!text.includes("{{")) return text;
+        let program: AST;
+        try {
+            program = Handlebars.parse(rewriteInfixExpressions(text));
+        }
+        catch {
+            return text;
+        }
+        let markdown = "";
+        for (const statement of program.body) {
+            if (statement.type == "ContentStatement") markdown += (statement as hbs.AST.ContentStatement).value;
+            else if (statement.type != "CommentStatement") markdown += placeholder(placeholders.push(this.statement(statement)) - 1);
+        }
+        return markdown;
     }
 
     mustache(m: hbs.AST.MustacheStatement): Node[] {
@@ -134,13 +186,17 @@ class Lowerer {
                 if (text == null) {
                     return [unsupported(`{{${name}}}`, "link text that isn't text", this.source(m))];
                 }
+                // Its text is rendered with the text around it, inside the link's placeholder
+                // (see program()), as it's inside the link's <a> in the runtime
                 const setText = hash.set ? stringLiteral(hash.set) : "";
                 if (setText == null || setText.includes("{{")) {
                     return [unsupported(`{{${name}}}`, "setters with {{...}} in them", this.source(m))];
                 }
                 const setters = setText ? this.setters(setText) : [];
                 if ("unsupported" in setters) return [setters.unsupported];
-                return [{ k: "link", to: name, target, text: this.template(text), set: setters }];
+                const link: Node & { textSource?: string } = { k: "link", to: name, target, text: [], set: setters };
+                link.textSource = text;
+                return [link];
             }
             case "set": {
                 const attribute = stringLiteral(params[0]);
@@ -184,7 +240,7 @@ class Lowerer {
             case "restart": {
                 const text = hash.text ? stringLiteral(hash.text) : "Restart";
                 if (text == null) return [unsupported("{{restart}}", "link text that isn't text", this.source(m))];
-                return [{ k: "restart", text: this.template(text) }];
+                return [{ k: "restart", text: this.template(text, true) }];
             }
             case "style":
                 return [this.style(m, [])];
@@ -358,7 +414,7 @@ class Lowerer {
         const target = readTarget(text);
         const textMatch = target && /^\s*:=(.*)$/.exec(target.rest);
         if (target && textMatch) {
-            return { op: ":=", target: this.target(target), text: this.template(textMatch[1]) };
+            return { op: ":=", target: this.target(target), text: this.template(textMatch[1], true) };
         }
         const match = target && /^\s*([+\-*/]?)=(?!=)(.*)$/.exec(target.rest);
         if (target && match) {
@@ -376,7 +432,7 @@ class Lowerer {
     setterWithoutExpression(text: string): Setter {
         const name = "([\\p{L}\\p{N}_]*)";
         let m = new RegExp(`^${name}\\s*:=(.*)$`, "u").exec(text);
-        if (m) return { op: ":=", target: { name: m[1], path: [] }, text: this.template(m[2]) };
+        if (m) return { op: ":=", target: { name: m[1], path: [] }, text: this.template(m[2], true) };
         m = new RegExp(`^${name}\\s*=\\s*(.*)$`, "u").exec(text);
         if (m) return { op: "=", target: { name: m[1], path: [] }, value: v6Value(m[2]) };
         m = new RegExp(`^${name}\\s*([+\\-*/])=\\s*(.*)$`, "u").exec(text);
@@ -415,83 +471,9 @@ function v6Value(rhs: string, numbersOnly = false): Expr {
     return { k: "lit", value: rhs };
 }
 
-// Simple HTML that has a Markdown equivalent
-const MARKDOWN_TAGS: Record<string, [string, string]> = {
-    b: ["**", "**"], strong: ["**", "**"], i: ["_", "_"], em: ["_", "_"],
-    p: ["\n\n", "\n\n"], hr: ["\n\n---\n\n", ""],
-    h1: ["\n\n# ", "\n\n"], h2: ["\n\n## ", "\n\n"], h3: ["\n\n### ", "\n\n"],
-    h4: ["\n\n#### ", "\n\n"], h5: ["\n\n##### ", "\n\n"], h6: ["\n\n###### ", "\n\n"],
-};
-
-const DROPPED_TAGS: Record<string, string> = {
-    audio: "a sound", video: "a video", iframe: "an embedded page",
-    a: "a link to a web page", script: "JavaScript", style: "CSS",
-};
-
-// Content between the Handlebars: Markdown, with any HTML taken out. Simple tags become Markdown,
-// and <input data-attribute> is line input. Other tags are left out, which loses what they did
-// (a <span class>, a <div style>), but keeps the text inside them.
-function html(text: string): Node[] {
-    const nodes: Node[] = [];
-    // A <style> or <script>'s contents aren't shown
-    const hidden = /<(style|script)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
-    const hiddenMatches = [...text.matchAll(hidden)];
-    if (hiddenMatches.length) {
-        let last = 0;
-        for (const m of hiddenMatches) {
-            nodes.push(...html(text.substring(last, m.index)));
-            nodes.push({ k: "dropped", what: DROPPED_TAGS[m[1].toLowerCase()], source: m[0].substring(0, 60) });
-            last = m.index! + m[0].length;
-        }
-        nodes.push(...html(text.substring(last)));
-        return nodes;
-    }
-    const tag = /<(\/?)([a-zA-Z][\w-]*)\b([^>]*)>/g;
-    let last = 0;
-    for (const m of text.matchAll(tag)) {
-        if (m.index! > last) nodes.push({ k: "text", markdown: text.substring(last, m.index) });
-        last = m.index! + m[0].length;
-        const attributes = Object.fromEntries([...m[3].matchAll(/([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)].map(a => [a[1].toLowerCase(), a[2] ?? a[3] ?? a[4]]));
-        const tagName = m[2].toLowerCase();
-        const closing = m[1] == "/";
-        if (tagName == "br") {
-            nodes.push({ k: "break" });
-        }
-        else if (tagName == "img") {
-            nodes.push({ k: "image", src: attributes.src ?? "", ...(attributes.alt ? { alt: attributes.alt } : {}) });
-        }
-        else if (tagName in MARKDOWN_TAGS) {
-            nodes.push({ k: "text", markdown: MARKDOWN_TAGS[tagName][closing ? 1 : 0] });
-        }
-        else if (tagName == "input" && (attributes["data-attribute"] || attributes.id) && !/^(button|submit|checkbox|radio|hidden)$/i.test(attributes.type ?? "")) {
-            const to = attributes["data-section"] !== undefined ? { section: attributes["data-section"] }
-                : attributes["data-passage"] !== undefined ? { passage: attributes["data-passage"] } : undefined;
-            nodes.push({
-                k: "input", attribute: attributes["data-attribute"] || attributes.id,
-                ...(attributes.placeholder ? { placeholder: attributes.placeholder } : {}),
-                ...(to ? { to } : {}),
-            });
-        }
-        else if (!closing) {
-            nodes.push({ k: "dropped", what: DROPPED_TAGS[tagName] ?? `HTML <${tagName}>`, source: m[0] });
-        }
-    }
-    if (last < text.length) nodes.push({ k: "text", markdown: text.substring(last) });
-    return nodes;
-}
-
-function mergeText(nodes: Node[]): Node[] {
-    const result: Node[] = [];
-    for (const node of nodes) {
-        const previous = result[result.length - 1];
-        if (node.k == "text" && previous?.k == "text") {
-            result[result.length - 1] = { k: "text", markdown: previous.markdown + node.markdown };
-        }
-        else {
-            result.push(node);
-        }
-    }
-    return result;
+// Whether a block's text has lines in it, so it's rendered as blocks when it starts a line
+function blockHasLines(b: hbs.AST.BlockStatement): boolean {
+    return [b.program, b.inverse].some(p => p?.body.some(s => s.type == "ContentStatement" && (s as hbs.AST.ContentStatement).value.includes("\n")));
 }
 
 function unsupported(what: string, reason: string, sourceText: string): Node {

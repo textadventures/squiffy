@@ -73,7 +73,10 @@ export async function compareRun(playable: PlayableStory, compiled: CompileSucce
             const choice = clickable[Math.floor(pick() * clickable.length)];
             chosen.push(choice.text);
             steps++;
-            const result = await player.choose(String(choice.number));
+            // --play reads a choice as a link's text before its number, so a link called "2" would be
+            // clicked for choice 2: choose by text, unless another link has the same text
+            const unique = realChoices.filter(c => c.text == choice.text).length == 1;
+            const result = await player.choose(unique ? choice.text : String(choice.number));
             if (!result.step) return { result: "error", steps, message: result.stopped ?? "couldn't click", choices: chosen };
             real = result.step;
             try {

@@ -4,7 +4,7 @@
 // (runtime/src/squiffy.runtime.ts), so compare.ts can check it against --play.
 
 import type { Expr, Node, Passage, Section, Setter, Story, Target } from "./ir.js";
-import { marker, plainInline, plainText, tidy } from "./plain-text.js";
+import { tidy } from "./tidy.js";
 import { HELPERS, show, toNumber, truthy, type HelperHost } from "./values.js";
 
 // Something the interpreter can't do: the story can't be played any further here
@@ -263,18 +263,17 @@ export class Interpreter implements HelperHost {
         if (blocker && blocker.k == "unsupported") throw new Unsupported(`${blocker.what}: ${blocker.reason}`);
         this.runSetters(p.setters);
         this.source = source;
-        const placeholders: string[] = [];
-        let markdown: string;
+        let text: string;
         try {
-            markdown = this.render(p.text, [{ context: this.attrs }], placeholders);
+            text = this.render(p.text, [{ context: this.attrs }]);
         }
         catch (e) {
             if (e instanceof Unsupported) throw e;
             const message = (e as Error).message;
             this.step.errors.push(message);
-            markdown = `ERROR: ${message}`;
+            text = `ERROR: ${message}`;
         }
-        this.step.chunks.push(plainText(markdown, placeholders));
+        this.step.chunks.push(tidy(text));
     }
 
     private runSetters(setters: Setter[]) {
@@ -291,34 +290,43 @@ export class Interpreter implements HelperHost {
 
     // ---- Text ----
 
-    // Nodes into Markdown, with a marker for each link and text box, whose text goes in
-    // placeholders. A {{clear}} empties the screen, and this text so far.
-    private render(nodes: Node[], frames: Frame[], placeholders: string[]): string {
+    // Nodes into plain text, as --play shows it: links in [brackets], and a blank line between
+    // paragraphs. A {{clear}} empties the screen, and this text so far.
+    private render(nodes: Node[], frames: Frame[]): string {
         let out = "";
         for (const node of nodes) {
             switch (node.k) {
                 case "text":
-                    out += node.markdown;
+                    out += node.text;
+                    break;
+                case "para":
+                    out += "\n\n";
+                    break;
+                case "item":
+                    out += "- ";
+                    break;
+                case "format":
+                    out += this.render(node.body, frames);
                     break;
                 case "show":
                     out += show(this.eval(node.expr, frames));
                     break;
                 case "break":
-                    out += marker(placeholders.push("\n") - 1);
+                    out += "\n";
                     break;
                 case "image":
                     // As --play shows one
-                    out += marker(placeholders.push(`[image: ${node.alt || node.src}]`) - 1);
+                    out += `[image: ${node.alt || node.src}]`;
                     break;
                 case "link": {
-                    const text = plainInline(this.render(node.text, frames, []));
+                    const text = inline(this.render(node.text, frames));
                     const link = this.addLink({ text, kind: node.to, target: node.target, set: node.set, disabled: false });
-                    out += marker(placeholders.push(link.waitsFor ? text : `[${text}]`) - 1);
+                    out += link.waitsFor ? text : `[${text}]`;
                     break;
                 }
                 case "restart":
                     // Like the page's Restart button, so not one of the story's choices
-                    out += marker(placeholders.push(plainInline(this.render(node.text, frames, []))) - 1);
+                    out += inline(this.render(node.text, frames));
                     break;
                 case "input": {
                     this.shownInputs.push(node.attribute);
@@ -327,12 +335,12 @@ export class Interpreter implements HelperHost {
                         const target = "section" in node.to ? node.to.section : node.to.passage;
                         this.addLink({ text: "", kind, target, set: [], input: node.attribute, disabled: false });
                     }
-                    out += marker(placeholders.push(`[text box for ${node.attribute}${node.to ? ", Enter to go on" : ""}]`) - 1);
+                    out += `[text box for ${node.attribute}${node.to ? ", Enter to go on" : ""}]`;
                     break;
                 }
                 case "if": {
                     const branch = node.branches.find(b => truthy(this.eval(b.test, frames)));
-                    out += this.render(branch ? branch.body : node.else, frames, placeholders);
+                    out += this.render(branch ? branch.body : node.else, frames);
                     break;
                 }
                 case "each": {
@@ -340,29 +348,29 @@ export class Interpreter implements HelperHost {
                     const entries: [string | number, unknown][] = Array.isArray(over) ? over.map((v, i) => [i, v])
                         : over && typeof over == "object" ? Object.entries(over) : [];
                     if (!entries.length) {
-                        out += this.render(node.else, frames, placeholders);
+                        out += this.render(node.else, frames);
                         break;
                     }
                     entries.forEach(([key, value], index) => {
                         const data = { index, key, first: index == 0, last: index == entries.length - 1 };
-                        out += this.render(node.body, [{ context: value, data }, ...frames], placeholders);
+                        out += this.render(node.body, [{ context: value, data }, ...frames]);
                     });
                     break;
                 }
                 case "with": {
                     const value = this.eval(node.value, frames);
-                    out += truthy(value) ? this.render(node.body, [{ context: value }, ...frames], placeholders) : this.render(node.else, frames, placeholders);
+                    out += truthy(value) ? this.render(node.body, [{ context: value }, ...frames]) : this.render(node.else, frames);
                     break;
                 }
                 case "once": {
                     const key = `${this.source}:${node.key}`;
                     const shown = (this.attrs._once as string[]) ?? [];
                     if (shown.includes(key)) {
-                        out += this.render(node.else, frames, placeholders);
+                        out += this.render(node.else, frames);
                     }
                     else {
                         this.set("_once", [...shown, key]);
-                        out += this.render(node.body, frames, placeholders);
+                        out += this.render(node.body, frames);
                     }
                     break;
                 }
@@ -387,8 +395,8 @@ export class Interpreter implements HelperHost {
                         ?? this.sectionsByName.get(node.target);
                     if (!target) break;
                     const params = Object.fromEntries(Object.entries(node.params).map(([k, v]) => [k, this.eval(v, frames)]));
-                    const content = () => this.render(node.content, frames, placeholders);
-                    out += this.render(target.text, [{ context: params, content }, ...frames], placeholders);
+                    const content = () => this.render(node.content, frames);
+                    out += this.render(target.text, [{ context: params, content }, ...frames]);
                     break;
                 }
                 case "content": {
@@ -397,19 +405,19 @@ export class Interpreter implements HelperHost {
                     break;
                 }
                 case "style":
-                    out += this.render(node.body, frames, placeholders);
+                    out += this.render(node.body, frames);
                     break;
                 case "animate": {
                     this.animating++;
                     try {
                         if (node.name == "continue") {
-                            const text = plainInline(this.render(node.body, frames, []));
+                            const text = inline(this.render(node.body, frames));
                             const link = this.addLink({ text, kind: "continue", target: "", set: [], disabled: false });
                             this.continueLink = link;
-                            out += marker(placeholders.push(link.waitsFor ? text : `[${text}]`) - 1);
+                            out += link.waitsFor ? text : `[${text}]`;
                         }
                         else {
-                            out += this.render(node.body, frames, placeholders);
+                            out += this.render(node.body, frames);
                         }
                     }
                     finally {
@@ -469,7 +477,7 @@ export class Interpreter implements HelperHost {
             case "flag":
                 return this.setAt(keys, setter.value);
             case ":=":
-                return this.setAt(keys, this.render(setter.text, frames, []));
+                return this.setAt(keys, inline(this.render(setter.text, frames)));
             case "=":
                 return this.setAt(keys, this.eval(setter.value, frames));
             case "+=":
@@ -530,6 +538,9 @@ export class Interpreter implements HelperHost {
         this.attrs[name] = value;
     }
 }
+
+// Text on one line, as a link's text is shown
+const inline = (text: string) => tidy(text).replace(/\s+/g, " ");
 
 function path(value: unknown, keys: string[]): unknown {
     for (const key of keys) {
