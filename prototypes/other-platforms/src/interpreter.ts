@@ -128,14 +128,6 @@ export class Interpreter implements HelperHost {
         }));
     }
 
-    // A choice's number on the Z-machine, where links are numbered in the order they're shown in
-    // the section, apart from text boxes that go somewhere when Enter is pressed, and
-    // {{#animate "continue"}}, which is a pause for a key there
-    linkNumber(number: number): number {
-        const link = this.links.filter(active)[number - 1];
-        return this.links.filter(l => !l.input && l.kind != "continue").indexOf(link) + 1;
-    }
-
     choose(number: number): Step {
         const link = this.links.filter(active)[number - 1];
         if (!link) throw new Error(`There's no choice ${number}`);

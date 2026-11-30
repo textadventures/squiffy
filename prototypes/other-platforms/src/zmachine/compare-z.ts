@@ -21,13 +21,18 @@ TYPOGRAPHIC["\u2022"] = "*";
 
 const normalise = (text: string) => [...text].map(c => TYPOGRAPHIC[c] ?? c).join("").replace(/\s+/g, " ").replace(/- /g, "-").trim();
 
-// The interpreter's text as the Z-machine shows it: links without [brackets], and no text boxes
-const fromInterpreter = (text: string) => normalise(text.replace(/\[(text box for|image:) [^\]]*\]/g, "").replace(/\[([^\]]*)\]/g, "$1"));
+// Both show links in [brackets], but the interpreter (as --play) leaves them out for a link that
+// can't be clicked yet, so they're taken out of both
+const unbracket = (text: string) => text.replace(/\[([^\]]*)\]/g, "$1");
 
-// The Z-machine's text without its link numbers, prompts and the list of choices. dfrotz wraps
-// lines after a hyphen as well as at spaces.
-const fromZ = (text: string) => normalise(text.replace(/-\n/g, "-").replace(/\s\[\d+\]/g, "").replace(/ \[more\]/g, "")
-    .replace(/\[Picture: [^\]]*\]/g, "").replace(/\(Type [^)]*\)/g, "").replace(/(^|\n)>\s*$/, ""));
+// The interpreter's text as the Z-machine shows it: no text boxes or images
+const fromInterpreter = (text: string) => normalise(unbracket(text.replace(/\[(text box for|image:) [^\]]*\]/g, "")));
+
+// The Z-machine's text without the choice the player made before it (which dfrotz shows after
+// the prompt again), and its pauses and pictures. dfrotz wraps lines after a hyphen as well as at
+// spaces.
+const fromZ = (text: string) => normalise(unbracket(text.replace(/^\s*(> )*\d*\s*\n/, "").replace(/-\n/g, "-").replace(/ \[more\]/g, "")
+    .replace(/\[Picture: [^\]]*\]/g, "")));
 
 class Frotz {
     private output = "";
@@ -35,14 +40,15 @@ class Frotz {
     private readonly proc: ChildProcessWithoutNullStreams;
 
     constructor(z5: string) {
-        this.proc = spawn("dfrotz", ["-m", "-q", "-w", "250", z5]);
+        // A tall screen, as dfrotz can add blank lines where a screenful ends
+        this.proc = spawn("dfrotz", ["-m", "-q", "-w", "2000", "-h", "5000", z5]);
         this.proc.stdout.on("data", d => this.output += d.toString());
         this.proc.on("exit", () => this.exited = true);
         this.proc.stdin.on("error", () => {});
     }
 
     // What it writes until it's waiting for input: a choice (">"), a text box ("...: ") or a key
-    async read(): Promise<{ text: string; waiting: "choice" | "input" | "key" | "end" | "exited" }> {
+    async read(): Promise<{ text: string; waiting: "choice" | "input" | "key" | "end" | "exited"; menu?: string[] }> {
         for (let quiet = 0, last = -1; quiet < 40 && !this.exited; quiet++) {
             await new Promise(r => setTimeout(r, 15));
             if (this.output.length != last) {
@@ -55,7 +61,14 @@ class Frotz {
         this.output = "";
         if (process.env.DEBUG_Z) console.error(JSON.stringify(text));
         if (this.exited) return { text, waiting: "exited" };
-        if (/(^|\n)> $/.test(text)) return { text: text.slice(0, -2), waiting: "choice" };
+        if (/(^|\n)> $/.test(text)) {
+            // The list of choices, and the hint the first time, before the prompt
+            const lines = text.slice(0, -2).replace(/\n\((Press|Type) [^)]*\)\n?$/, "\n").split("\n");
+            while (lines.length && lines[lines.length - 1].trim() == "") lines.pop();
+            const menu: string[] = [];
+            while (lines.length && /^\d+\.( |$)/.test(lines[lines.length - 1])) menu.unshift(lines.pop()!.replace(/^\d+\. ?/, ""));
+            return { text: lines.join("\n"), waiting: "choice", menu };
+        }
         // dfrotz shows the line so far while it waits for a key, and all of it again afterwards
         if (/\[more\]$/.test(text)) return { text: text.replace(/[^\n]*\[more\]$/, ""), waiting: "key" };
         if (/play again\.\s*$/.test(text)) return { text: text.replace(/The end\.[^]*$/, ""), waiting: "end" };
@@ -87,6 +100,8 @@ export async function compareRun(story: Story, z5: string, seed: number, maxStep
 
         let mine = interpreter.begin().text;
         let waitingForContinue = false;
+        // The Z-machine's choices, kept over a "continue", which isn't a step there
+        let menu: string[] = [];
         for (let steps = 0; ; steps++) {
             // The Z-machine's text for this step, answering text boxes and pauses as they come
             let zText = "";
@@ -97,6 +112,7 @@ export async function compareRun(story: Story, z5: string, seed: number, maxStep
                 if (out.waiting == "exited") return { result: "stopped", steps, reason: `the Z-machine stopped: ${normalise(out.text).slice(-120)}` };
                 zText += out.text;
                 waiting = out.waiting;
+                menu = out.menu ?? [];
                 if (waiting == "input") frotz.send("sam");
                 else if (waiting == "key") frotz.send("");
                 else break;
@@ -117,7 +133,11 @@ export async function compareRun(story: Story, z5: string, seed: number, maxStep
                 waitingForContinue = true;
                 continue;
             }
-            frotz.send(String(interpreter.linkNumber(choice.number)));
+            // The Z-machine's choices are numbered afresh each time: find this one by its text
+            const asInterpreter = (text: string) => normalise(text.replace(/\[Picture: /g, "[image: "));
+            const number = menu.findIndex(text => asInterpreter(text) == normalise(choice.text)) + 1;
+            if (!number) return { result: "different", steps, expected: `a choice "${choice.text}"`, actual: `choices ${menu.map(m => `"${m}"`).join(", ")}`, choices: chosen };
+            frotz.send(String(number));
             mine = interpreter.choose(choice.number).text;
         }
     }

@@ -264,7 +264,8 @@ npx tsx prototypes/other-platforms/src/zmachine/build.ts examples/coffeeshop
 # Play it
 frotz examples/coffeeshop/build/coffeeshop.z5
 
-# Play it in dfrotz beside the interpreter, choosing the same links, and compare the text
+# Play it in dfrotz beside the interpreter, choosing the same links (by their text, from the
+# Z-machine's list of choices), and compare the text
 npx tsx prototypes/other-platforms/src/zmachine/compare-z.ts examples/coffeeshop <scratch folder> --runs 10
 
 # The same over a folder of Squiffy 5 stories
@@ -278,7 +279,23 @@ npx tsx prototypes/other-platforms/src/zmachine/compare-z-corpus.ts <folder> <sc
 - **No Inform library.** Squiffy has no parser, so a story is a bare `Main` and a small runtime (`runtime.inf`, about 750 lines of Inform 6), plus a routine for each section and passage's setters and text (`emit.ts`). Coffee Shop is a 60 KB `.z5`; the corpus stories average 52 KB.
 - **Values** are handles into a heap of cells: null, true and false, numbers (16-bit), text (a string in the story file, or text the player typed, or made by `+` or `upper`, in a pool), lists and objects. A mark-and-sweep collector runs between turns, with the attributes as its roots. Attribute names, section and passage names, and constants are numbered when the story is built.
 - **Text** is the form's styled runs: a `print` for each, with `@set_text_style` for bold, italic and fixed-width. A small layer holds back spaces and line breaks until there's text after them, so they collapse as they do on the web.
-- **Links** are numbered in the order they're shown, from 1 in each section, and shown after their text in italics: "the espresso machine [1]". The player types a number at the `>` prompt, or SAVE, RESTORE or QUIT. A passage link can be chosen once unless the passage has `@repeat`, a link to a missing section does nothing, and a typed number that can't be chosen gets the list of those that can.
+- **Links** are shown where they are in the text, in [brackets] and bold, so it's clear how much of the text is the link. After the text comes a list of the links that can be chosen now, numbered from 1 each time:
+
+  ```
+  Carla gives you the tour in four minutes flat: the till, the grinder,
+  the cupboard where the oat milk hides, and the [espresso machine].
+  ...
+  [The woman with the laptop]
+
+  [The man by the window]
+
+  1. espresso machine
+  2. The woman with the laptop
+  3. The man by the window
+  >
+  ```
+
+  The player presses the number (one key, for up to 9 choices; with more, they type it and press Enter), or S, R or Q to save, restore or quit, which the first list explains. The list is only ever what can be chosen now: a passage link that's been used, or a link in a section the player has left, isn't in it, and one that's still waiting from earlier in the section is. So there are no old numbers to remember. (The first version numbered the links in the text itself, "the espresso machine [1]", from 1 in each section, which didn't show how much of the text was the link, and left numbers on the screen that sometimes worked and sometimes didn't.)
 - **Text boxes** ask for their text where they are, with the placeholder as the prompt. The Z-machine gives typed text in lower case, so each word gets a capital letter, as names usually have.
 - **Sections and passages** follow the interpreter's rules: the master section and `[]` passages, `[@after]`, `@1` to `@last`, `turns`, `previous`, visits, `{{goto}}`, `{{clear}}` (`@erase_window`), `{{#once}}`, `{{embed}}` with parameters and `{{content}}`, and `{{restart}}` (`@restart`).
 - **Animations**: `{{#animate "typewriter"}}` writes its text to a memory stream, then shows two characters every tenth of a second, with timed input, if the interpreter can time input (the header says), and a key shows the rest. `{{#animate "continue"}}` shows its text and " [more]" and waits for a key. Other animations, `{{#style}}`'s effects and transitions show their text as it is, for now: the upper-window effects in "Animations and transitions" above are still to do.
@@ -287,25 +304,29 @@ npx tsx prototypes/other-platforms/src/zmachine/compare-z-corpus.ts <folder> <sc
 
 **`coffeeshop`** plays the same on the Z-machine as in the interpreter on all 10 paths tried, to each of its endings, and the interpreter plays it as the runtime does: so Coffee Shop on the Z-machine is the same story as in the browser. **`demo`** is the same on all 5 paths tried.
 
-**200 real Squiffy 5 stories** from groups 0 and 1, one run of up to 30 links each, in the last full run:
+**200 real Squiffy 5 stories** from groups 0 and 1, one run of up to 30 links each, with links shown as they are now (the comparison chooses each link by its text, from the Z-machine's list):
 
 | | Stories |
 |---|---|
-| Played the same as the interpreter | 182 (91%) |
-| Text different | 15 |
+| Played the same as the interpreter | 185 (92.5%) |
+| Text or choices different | 12 |
 | Stopped | 2 |
 | Didn't build | 1 |
 
-Of those that differed:
+(With the first version's numbered links, it was 182.) Of those that differed, in that run and the one before it:
 
 - **5 use characters the Z-machine can't show**: it has room for 97 characters beyond ASCII, 69 of which are accented Latin letters, so Cyrillic, Japanese, emoji and the like become "?". A story in another alphabet would need a font and table of its own (Ozmoo has some).
 - **The rest were mostly the comparison's own**: square brackets in the author's text (which it strips from links), and `dfrotz` wrapping lines after hyphens. Others were bugs since fixed: `~` came out as `"` (Inform's `@{7E}` isn't a tilde; `@@126` is, but reads any digits after it as part of the number, which also made Inform crash on a backslash before a digit, `@@9271`, in one story), and a text box with no placeholder prompted with `>`, like the choice prompt. In one, `[[ go home]]`, the Z-machine shows "or go home" as the browser does, where `--play` (and so the interpreter) trims the link's text to "or[go home]".
 - **One stopped** after showing a large inline image's `data:` address as text, and ran out of memory for text; **one** kept asking for input, which is still to look at.
+- **A few** differ further into the text than the report shows, and in one the comparison can't tell apart two picture links with the same description.
+
+Changing how links are shown turned up three things, now fixed: link texts are kept as text each turn, so the text pool is now collected too (live text is copied into the other half of the pool, and the halves swap); a `@repeat` passage's links are shown again each time, so a link the same as one that can still be chosen is that one, rather than another copy in the list (not for a once-only passage link, where each copy can be chosen once, as in the runtime); and when the table of 99 links is full, it's compacted, as nothing depends on a link's position. A 400-turn story that makes new text and links every turn plays to the end.
 
 ### What step 4 found
 
 - **The form is enough for the Z-machine.** Nothing in the backend needed the original Squiffy source, Handlebars, Markdown or HTML: the styled runs, nodes, setters and expressions were all it used.
 - **The Z-machine runtime is small.** About 750 lines of Inform 6 for values, a collector, text, links, sections and passages, text boxes and two animations. Written as Z-code directly, the same runtime would be a fixed block of code, and each story only its tables and routines.
 - **16 bits is a real limit.** Numbers are whole and between -32768 and 32767 (bigger ones are refused when building, and division is whole), and the heap (3,500 cells) and text pool (6,000 bytes, not collected) are small. Most stories don't notice; a story that keeps adding to a list, or joining text every turn, would.
-- **What the web does for free has to be written.** Word-wrapping is the interpreter's, but spaces, line breaks, link numbering, text box prompts and "the end" are the runtime's to get right. The comparison found each of these.
+- **What the web does for free has to be written.** Word-wrapping is the interpreter's, but spaces, line breaks, showing links, choosing them, text box prompts and "the end" are the runtime's to get right. The comparison found each of these.
+- **Choosing has to be designed for text.** A web page shows links as links, and every one on the screen that can be clicked is in reach. In text, links need marking, and a list of what can be chosen now, numbered afresh, works better than numbers in the text (see Links above). `dfrotz` shows two quirks of its own in transcripts: it prints the unfinished line again when it reads input (so the prompt shows as `> > 2`), and with a 24-line screen it can add a blank line in the list.
 - **Not tried yet**: a real 8-bit machine. The next step is Ozmoo on a Commodore 64 in VICE (Ozmoo builds a disk image from a `.z5`), and checking that timed input, styles and SAVE work there. SAVE and RESTORE use the interpreter's own, and haven't been tested yet.

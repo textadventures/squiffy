@@ -36,11 +36,17 @@ Array HV --> HEAP_SIZE;
 Array HN --> HEAP_SIZE;
 Array HK --> HEAP_SIZE;
 Global FreeList;
+! How many links there are in the section (see Links below), whose text the collector keeps
+Global LkCount;
+Array LkText --> 100;
 Global HeapTop;
 Global Permanent;
 
-Constant POOL_SIZE 6000;
-Array Pool -> POOL_SIZE;
+! Typed text is in one half of the pool. When the heap is collected, the text still in use is
+! copied to the other half, and the halves swap.
+Constant POOL_HALF 4000;
+Array Pool -> 8000;
+Global PoolBase;
 Global PoolTop;
 
 ! Memory streams, for turning a value into text: a word for the length, then the characters
@@ -75,7 +81,7 @@ Array OnceF -> NUM_ONCE;
 ! Typed text from a memory stream's buffer
 [ MkDStr buf n h i;
     n = buf-->0;
-    if (PoolTop + n > POOL_SIZE) { print "^[The story has run out of memory for text.]^"; @quit; }
+    if (PoolTop + n > PoolBase + POOL_HALF) { print "^[The story has run out of memory for text.]^"; @quit; }
     h = Alloc(T_DSTR); HV-->h = PoolTop; HN-->h = n;
     for (i = 0 : i < n : i++) Pool->(PoolTop + i) = buf->(i + 2);
     PoolTop = PoolTop + n;
@@ -96,8 +102,20 @@ Array OnceF -> NUM_ONCE;
     }
 ];
 
-[ Collect i;
+[ Collect i j n base;
     for (i = 0 : i < NUM_ATTRS : i++) Mark(Attr-->i);
+    for (i = 1 : i <= LkCount : i++) Mark(LkText-->i);
+    base = POOL_HALF - PoolBase;
+    PoolTop = base;
+    for (i = Permanent : i < HeapTop : i++) {
+        if ((HT->i & $80) && (HT->i & $7F) == T_DSTR) {
+            n = HN-->i;
+            for (j = 0 : j < n : j++) Pool->(PoolTop + j) = Pool->(HV-->i + j);
+            HV-->i = PoolTop;
+            PoolTop = PoolTop + n;
+        }
+    }
+    PoolBase = base;
     FreeList = 0;
     for (i = HeapTop - 1 : i >= Permanent : i--) {
         if (HT->i & $80) HT->i = HT->i & $7F;
@@ -623,15 +641,18 @@ Global InGoName;
 
 ! ---- Links ----
 !
-! Links are numbered in the order they're shown, from 1 in each section, and the player types
-! the number. A passage link can only be chosen once, unless the passage has @repeat.
+! A link's text is shown where it is, in [brackets] and bold, so it's clear what the link is.
+! After the text, the links that can be chosen now are listed, numbered from 1 each time, and
+! the player presses the number (or types it, if there are more than 9). A passage link can be
+! chosen once, unless the passage has @repeat, and a section's links go when the player leaves it.
 
 Constant MAXLK 99;
 Array LkKind -> 100;
 Array LkName --> 100;
 Array LkSet --> 100;
 Array LkOff -> 100;
-Global LkCount;
+Array LkBuf buffer 400;
+Array MenuMap --> 100;
 
 Constant LK_SECTION 1;
 Constant LK_PASSAGE 2;
@@ -639,16 +660,63 @@ Constant LK_RESTART 3;
 Constant LK_NOWHERE 4;
 
 [ LkReset; LkCount = 0; ];
+
+! The link's text is written to a buffer, so it can be kept for the list, then shown by LkEnd
+! When the table is full, the links that can't be chosen any more go, and so do copies of a link
+! that's still there. Nothing depends on where a link is in the table, as the list of choices is
+! numbered afresh each time.
+[ LkCompact i j k dup;
+    for (i = 1 : i <= LkCount : i++) {
+        if (LkOff->i) continue;
+        dup = 0;
+        for (j = 1 : j <= k : j++) {
+            if (LkKind->j == LkKind->i && LkName-->j == LkName-->i && LkSet-->j == LkSet-->i && StrEq(LkText-->j, LkText-->i)) dup = 1;
+        }
+        if (dup) continue;
+        k++;
+        LkKind->k = LkKind->i; LkName-->k = LkName-->i; LkSet-->k = LkSet-->i; LkOff->k = 0; LkText-->k = LkText-->i;
+    }
+    LkCount = k;
+];
+
 [ LkAdd kind name setr;
+    if (LkCount >= MAXLK) LkCompact();
     if (LkCount >= MAXLK) return 0;
     LkCount++;
     LkKind->LkCount = kind; LkName-->LkCount = name; LkSet-->LkCount = setr; LkOff->LkCount = 0;
-    FPush(4);
+    LkText-->LkCount = 0;
+    Fl();
+    Capturing++;
+    @output_stream 3 LkBuf;
     return LkCount;
 ];
-[ LkEnd n; FPop(); if (n == 0) return; Fl(); print " [", n, "]"; ];
 
-[ Active n; return n >= 1 && n <= LkCount && LkOff->n == 0; ];
+[ LkEnd n first last i;
+    if (n == 0) return;
+    @output_stream -3;
+    Capturing--;
+    first = 2; last = LkBuf-->0 + 2;
+    while (first < last && LkBuf->first == ' ' or 10 or 13) first++;
+    while (last > first && LkBuf->(last - 1) == ' ' or 10 or 13) last--;
+    ! A space at the start of the link's text goes before its bracket
+    if (first > 2) print " ";
+    B2-->0 = last - first;
+    for (i = first : i < last : i++) B2->(i - first + 2) = LkBuf->i;
+    LkText-->n = MkDStr(B2);
+    print "["; St(2); PrintV(LkText-->n); St(0); print "]";
+    AtLine = 0;
+    ! The same link as one that can still be chosen, such as a @repeat passage's links shown
+    ! again, is that one, so the list doesn't fill up with copies. Not for a passage link that
+    ! can only be chosen once: each copy of that can be chosen once.
+    if (LkKind->n == LK_PASSAGE && ~~IsRepeat(LkName-->n)) return;
+    for (i = 1 : i < n : i++) {
+        if (LkOff->i == 0 && LkKind->i == LkKind->n && LkName-->i == LkName-->n && LkSet-->i == LkSet-->n
+            && StrEq(LkText-->i, LkText-->n)) {
+            LkCount--;
+            return;
+        }
+    }
+];
 
 [ Choose n kind name setr;
     kind = LkKind->n; name = LkName-->n; setr = LkSet-->n;
@@ -682,38 +750,60 @@ Constant LK_NOWHERE 4;
     }
 ];
 
-[ PrintChoices n first;
-    print "(Type ";
-    first = 1;
-    for (n = 1 : n <= LkCount : n++) if (LkOff->n == 0) { if (~~first) print ", "; print n; first = 0; }
-    print ", or SAVE, RESTORE or QUIT.)";
+Global HintShown;
+
+[ Hint k;
+    if (k <= 9) print "(Press 1"; else print "(Type a number from 1";
+    if (k > 1) print " to ", k;
+    print ", or S to save, R to restore or Q to quit.)^";
+    HintShown = 1;
 ];
 
-[ Prompt n i c r any;
-    for (n = 1 : n <= LkCount : n++) if (LkOff->n == 0) any = 1;
+! The choices, and the player's: returns the link chosen
+[ Prompt n k i c r;
+    for (n = 1 : n <= LkCount : n++) if (LkOff->n == 0) { k++; MenuMap-->k = n; }
     new_line; new_line;
-    if (~~any) {
+    if (k == 0) {
         St(4); print "The end."; St(0); print " Press a key to play again.";
         @read_char 1 -> c;
         @restart;
     }
+    for (i = 1 : i <= k : i++) {
+        print i, ". ";
+        ! A link that's only a picture, with no description, has no text to show
+        if (TextLen(LkText-->(MenuMap-->i))) PrintV(LkText-->(MenuMap-->i)); else print "(a picture)";
+        new_line;
+    }
+    if (~~HintShown) Hint(k);
+    print "> ";
     for (::) {
-        print "> ";
+        if (k <= 9) {
+            @read_char 1 -> c;
+            ! Enter on its own does nothing
+            if (c == 10 or 13) continue;
+            if (c >= 'A' && c <= 'Z') c = c + 32;
+            if (c >= '1' && c <= '0' + k) { print (char) c; new_line; r = c - '0'; break; }
+            if (c == 's') { print "save^"; @save -> r; if (r == 0) print "Not saved.^"; print "> "; continue; }
+            if (c == 'r') { print "restore^"; @restore -> r; print "Not restored.^> "; continue; }
+            if (c == 'q') { print "quit^"; @quit; }
+            new_line; Hint(k); print "> ";
+            continue;
+        }
         n = ReadLine(20);
         c = InBuf->2;
-        if (n && c == 's') { @save -> r; if (r == 0) print "Not saved.^"; continue; }
-        if (n && c == 'r') { @restore -> r; print "Not restored.^"; continue; }
+        if (n && c == 's') { @save -> r; if (r == 0) print "Not saved.^"; print "> "; continue; }
+        if (n && c == 'r') { @restore -> r; print "Not restored.^> "; continue; }
         if (n && c == 'q') @quit;
         r = 0;
         for (i = 0 : i < n : i++) {
             c = InBuf->(i + 2);
             if (c >= '0' && c <= '9') r = r * 10 + c - '0';
         }
-        if (Active(r)) break;
-        PrintChoices(); new_line;
+        if (r >= 1 && r <= k) break;
+        Hint(k); print "> ";
     }
     AtStart = 0; AtLine = 1; PendNL = 2; PendSp = 0; LineDone = 1;
-    return r;
+    return MenuMap-->r;
 ];
 
 [ Main n;
