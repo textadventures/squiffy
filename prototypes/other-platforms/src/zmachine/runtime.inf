@@ -30,7 +30,13 @@ Constant T_OBJ 7;
 Constant T_ITEM 8;
 Constant T_PAIR 9;
 
-Constant HEAP_SIZE 3500;
+! The sizes of the heap, the text pool and the buffers. A C64 build makes them smaller (see
+! emit.ts), as a C64 interpreter has room for about 35 KB of the story's memory.
+#Ifndef HEAP_SIZE; Constant HEAP_SIZE 3500; #Endif;
+#Ifndef POOL_HALF; Constant POOL_HALF 4000; #Endif;
+#Ifndef BUF_SIZE; Constant BUF_SIZE 1200; #Endif;
+#Ifndef TYPE_BUF_SIZE; Constant TYPE_BUF_SIZE 3000; #Endif;
+#Ifndef LINK_BUF_SIZE; Constant LINK_BUF_SIZE 400; #Endif;
 Array HT -> HEAP_SIZE;
 Array HV --> HEAP_SIZE;
 Array HN --> HEAP_SIZE;
@@ -44,16 +50,15 @@ Global Permanent;
 
 ! Typed text is in one half of the pool. When the heap is collected, the text still in use is
 ! copied to the other half, and the halves swap.
-Constant POOL_HALF 4000;
-Array Pool -> 8000;
+Array Pool -> POOL_HALF * 2;
 Global PoolBase;
 Global PoolTop;
 
 ! Memory streams, for turning a value into text: a word for the length, then the characters
-Array B1 buffer 1200;
-Array B2 buffer 1200;
-Array B3 buffer 3000;
-Array B4 buffer 1200;
+Array B1 buffer BUF_SIZE;
+Array B2 buffer BUF_SIZE;
+Array B3 buffer TYPE_BUF_SIZE;
+Array B4 buffer BUF_SIZE;
 
 Array Attr --> NUM_ATTRS;
 Array Kh --> NUM_CONSTS;
@@ -651,7 +656,7 @@ Array LkKind -> 100;
 Array LkName --> 100;
 Array LkSet --> 100;
 Array LkOff -> 100;
-Array LkBuf buffer 400;
+Array LkBuf buffer LINK_BUF_SIZE;
 Array MenuMap --> 100;
 
 Constant LK_SECTION 1;
@@ -773,7 +778,27 @@ Global HintShown;
     HintShown = 1;
 ];
 
-! The choices, and the player's: returns the link chosen
+! SAVE and RESTORE use the interpreter's own, which may clear the screen to ask where (Ozmoo
+! does), so afterwards the choices are shown again: these return 0, for Main to ask again. A
+! restore carries on from the @save it was made at, with 2.
+[ SaveGame r;
+    @save -> r;
+    new_line;
+    if (r == 0) print "Not saved.";
+    else if (r == 1) print "Saved.";
+    else print "Restored.";
+    AtStart = 0; AtLine = 0; PendNL = 0; PendSp = 0; LineDone = 0;
+    return 0;
+];
+[ RestoreGame r;
+    @restore -> r;
+    ! Only gets here if it failed
+    new_line; print "Not restored.";
+    AtStart = 0; AtLine = 0; PendNL = 0; PendSp = 0; LineDone = 0;
+    return 0;
+];
+
+! The choices, and the player's: returns the link chosen, or 0 after saving or restoring
 [ Prompt n k i c r;
     for (n = 1 : n <= LkCount : n++) if (LkOff->n == 0) { k++; MenuMap-->k = n; }
     ! A blank line before the list, counting the line the player's Enter made after a text box
@@ -800,16 +825,16 @@ Global HintShown;
             if (c == 10 or 13) continue;
             if (c >= 'A' && c <= 'Z') c = c + 32;
             if (c >= '1' && c <= '0' + k) { print (char) c; new_line; r = c - '0'; break; }
-            if (c == 's') { print "save^"; @save -> r; if (r == 0) print "Not saved.^"; print "> "; continue; }
-            if (c == 'r') { print "restore^"; @restore -> r; print "Not restored.^> "; continue; }
+            if (c == 's') { print "save^"; return SaveGame(); }
+            if (c == 'r') { print "restore^"; return RestoreGame(); }
             if (c == 'q') { print "quit^"; @quit; }
             new_line; Hint(k); print "> ";
             continue;
         }
         n = ReadLine(20);
         c = InBuf->2;
-        if (n && c == 's') { @save -> r; if (r == 0) print "Not saved.^"; print "> "; continue; }
-        if (n && c == 'r') { @restore -> r; print "Not restored.^> "; continue; }
+        if (n && c == 's') return SaveGame();
+        if (n && c == 'r') return RestoreGame();
         if (n && c == 'q') @quit;
         r = 0;
         for (i = 0 : i < n : i++) {
@@ -834,6 +859,7 @@ Global HintShown;
     for (::) {
         Collect();
         n = Prompt();
+        if (n == 0) continue;
         Choose(n);
         RunGotos();
         EndStep();

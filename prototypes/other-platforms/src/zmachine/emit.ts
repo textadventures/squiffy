@@ -478,9 +478,14 @@ function indent(lines: string[] | string, levels = 1): string {
 // testing: typewriter text is shown at once (dfrotz shows the line so far again each time it
 // waits for a key), and links at the end of the text are shown in it too, as the interpreter
 // shows them, for comparing transcripts
-export function emitInform(story: Story, testing = false): string {
+// c64: smaller tables, for the room a C64 interpreter (Ozmoo) has for the story's memory
+export function emitInform(story: Story, testing = false, c64 = false): string {
     characters = new Characters();
-    const source = (testing ? "Constant TESTING;\n" : "") + new Emitter(story).emit();
+    const settings = [
+        ...(testing ? ["Constant TESTING;"] : []),
+        ...(c64 ? ["Constant HEAP_SIZE 1800;", "Constant POOL_HALF 1500;", "Constant BUF_SIZE 600;", "Constant TYPE_BUF_SIZE 1500;", "Constant LINK_BUF_SIZE 200;"] : []),
+    ];
+    const source = settings.map(line => line + "\n").join("") + new Emitter(story).emit();
     if (!characters.declared.size) return source;
     const table = [...characters.declared].map(c => `'@{${c.codePointAt(0)!.toString(16).toUpperCase()}}'`).join(" ");
     return `Zcharacter table + ${table};\n${source}`;

@@ -341,4 +341,33 @@ Changing how links are shown turned up three things, now fixed: link texts are k
 - **16 bits is a real limit.** Numbers are whole and between -32768 and 32767 (bigger ones are refused when building, and division is whole), and the heap (3,500 cells) and text pool (6,000 bytes, not collected) are small. Most stories don't notice; a story that keeps adding to a list, or joining text every turn, would.
 - **What the web does for free has to be written.** Word-wrapping is the interpreter's, but spaces, line breaks, showing links, choosing them, text box prompts and "the end" are the runtime's to get right. The comparison found each of these.
 - **Choosing has to be designed for text.** A web page shows links as links, and every one on the screen that can be clicked is in reach. In text, links need marking, and a list of what can be chosen now, numbered afresh, works better than numbers in the text (see Links above). `dfrotz` shows two quirks of its own in transcripts: it prints the unfinished line again when it reads input (so the prompt shows as `> > 2`), and with a 24-line screen it can add a blank line in the list.
-- **Not tried yet**: a real 8-bit machine. The next step is Ozmoo on a Commodore 64 in VICE (Ozmoo builds a disk image from a `.z5`), and checking that timed input, styles and SAVE work there. SAVE and RESTORE use the interpreter's own, and haven't been tested yet.
+- **On a Commodore 64**: see below.
+
+## Step 5: a Commodore 64
+
+[Ozmoo](https://github.com/johanberntsson/ozmoo) is a Z-machine interpreter for the C64 (and the C128, Plus/4, MEGA65 and Commander X16), which makes a disk image with a story and itself on it. `build.ts --c64` builds a story for it, and makes the disk:
+
+```bash
+brew install vice acme exomizer
+git clone https://github.com/johanberntsson/ozmoo.git <somewhere>
+
+npx tsx prototypes/other-platforms/src/zmachine/build.ts examples/coffeeshop --out examples/coffeeshop/build/c64 --c64 <somewhere>/ozmoo
+
+# Play it in VICE (or copy the .d64 to a real C64, with an SD2IEC or the like)
+x64sc examples/coffeeshop/build/c64/c64_coffeeshop.d64
+```
+
+`--c64` writes a `.ozmoorc` next to the story, so Ozmoo uses the acme and exomizer on the PATH, and runs Ozmoo's `make.rb` (with Ruby) to make `c64_<name>.d64`.
+
+### What it took
+
+- **Memory.** Ozmoo has room for about 35 KB of a story's dynamic memory on a C64, and the runtime's tables (the heap, the text pool and the text buffers) made Coffee Shop 42 KB. Their sizes are constants a build can set, and `--c64` makes them smaller (1,800 heap cells, a 3,000-byte text pool, smaller buffers), which brings Coffee Shop and the demo to about 22 KB.
+- **Nothing else.** The same Z-code plays: no changes for Ozmoo.
+
+### What it looks like
+
+Coffee Shop and the demo play on a C64 in VICE as in Frotz: the text wrapped to 40 columns by Ozmoo, links in [brackets] (the C64 has no bold, so the brackets are what marks them), the list of choices, one key to choose, the name prompt, `@clear`, `{{#each}}`, `{{embed}}`, the "continue" pause, and Ozmoo's own `MORE` when a passage is longer than the screen.
+
+**SAVE and RESTORE work**, through Ozmoo's own screens: S asks for a save disk in drive 8 (a blank `.d64`, made with `c1541 -format "saves,01" d64 saves.d64`, attached in VICE), a slot and a comment, then for the story disk back, and R the same. A game saved in "Outside" and restored after starting again was back in "Outside", with its one choice. As Ozmoo clears the screen for these, the runtime now says "Saved." or "Restored." afterwards and shows the list of choices again (before, a restore left a bare `>`).
+
+The checks were driven through VICE's remote monitor (`x64sc -remotemonitor`), typing with `keybuf` and taking screenshots with `screenshot`. They were run in warp mode, so the typewriter's speed on a real C64 hasn't been seen yet: it depends on Ozmoo saying in the header that it can time input, and otherwise the text appears at once.
