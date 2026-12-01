@@ -125,6 +125,17 @@ describe("parseProjectFile", () => {
         });
     });
 
+    test.each([
+        ["https://example.com/my-story/", "https://example.com/my-story/"],
+        [" https://example.com/my-story ", "https://example.com/my-story/"],
+        ["https://example.com", "https://example.com/"],
+        ["https://example.com/my-story/index.html", "https://example.com/my-story/index.html"],
+        ["http://Example.com/My Story/", "http://example.com/My%20Story/"],
+    ])("the story's url %j is %j", (url, expected) => {
+        const parsed = parseProjectFile(JSON.stringify({ version: 1, main: "a.squiffy", url }));
+        expect(parsed).toEqual({ success: true, project: { version: 1, main: "a.squiffy", exclude: [], url: expected } });
+    });
+
     test("exclude is optional, other properties are ignored, and main is normalised", () => {
         expect(parseProjectFile("{ \"$schema\": \"x\", \"version\": 1, \"main\": \"./src\\\\story.squiffy\" }")).toEqual({
             success: true, project: { version: 1, main: "src/story.squiffy", exclude: [] },
@@ -157,6 +168,9 @@ describe("parseProjectFile", () => {
         ["a description that isn't text", "{ \"version\": 1, \"main\": \"a.squiffy\", \"description\": [\"x\"] }", "\"description\" should be text"],
         ["an author that isn't text", "{ \"version\": 1, \"main\": \"a.squiffy\", \"author\": 1 }", "\"author\" should be text"],
         ["a cover outside the folder", "{ \"version\": 1, \"main\": \"a.squiffy\", \"cover\": \"../cover.png\" }", "\"cover\" should be the path of an image"],
+        ["a url that isn't text", "{ \"version\": 1, \"main\": \"a.squiffy\", \"url\": 1 }", "\"url\" should be text"],
+        ["a url that isn't a full address", "{ \"version\": 1, \"main\": \"a.squiffy\", \"url\": \"example.com/story\" }", "\"url\" should be the published story's address"],
+        ["a url that isn't a web address", "{ \"version\": 1, \"main\": \"a.squiffy\", \"url\": \"file:///story/\" }", "\"url\" should be the published story's address"],
         ["a language that isn't text", "{ \"version\": 1, \"main\": \"a.squiffy\", \"language\": 1 }", "\"language\" should be text"],
         ["a language that isn't a language tag", "{ \"version\": 1, \"main\": \"a.squiffy\", \"language\": \"English\" }", "\"language\" should be a language tag"],
         ["persistent not a list", "{ \"version\": 1, \"main\": \"a.squiffy\", \"persistent\": \"endings\" }", "\"persistent\" should be a list"],
@@ -326,9 +340,9 @@ describe("writing project files", () => {
 
     test("the story's details are set, trimmed, and removed when empty", () => {
         const text = "{\n  \"version\": 1,\n  \"main\": \"a.squiffy\"\n}\n";
-        const updated = updateProjectFile(text, { description: " A cave. ", author: "Ann", cover: "cover.png" })!;
-        expect(JSON.parse(updated)).toEqual({ version: 1, main: "a.squiffy", description: "A cave.", author: "Ann", cover: "cover.png" });
-        expect(updateProjectFile(updated, { description: "", author: " ", cover: "" })).toBe(text);
+        const updated = updateProjectFile(text, { description: " A cave. ", author: "Ann", cover: "cover.png", url: "https://example.com/" })!;
+        expect(JSON.parse(updated)).toEqual({ version: 1, main: "a.squiffy", description: "A cave.", author: "Ann", cover: "cover.png", url: "https://example.com/" });
+        expect(updateProjectFile(updated, { description: "", author: " ", cover: "", url: "" })).toBe(text);
         expect(JSON.parse(updateProjectFile(updated, { author: "Bo" })!).description).toBe("A cave.");
     });
 

@@ -272,7 +272,7 @@ export function startServer(connection: Connection) {
             startAnywhere: projectFile?.startAnywhere, strings: projectFile?.strings,
             // What the story is, for the page's <head>
             id: projectFile?.id, description: projectFile?.description, author: projectFile?.author, language: projectFile?.language,
-            cover: hasCover ? cover : undefined,
+            url: projectFile?.url, cover: hasCover ? cover : undefined,
         });
         return {
             success: true, files: pkg.files, root, title: result.getUiInfo().title || undefined,

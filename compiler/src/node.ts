@@ -47,10 +47,11 @@ export interface StoryOnDisk {
     headerTitle?: boolean;
     // squiffy.json's "ignore", in folder mode
     ignore?: string[];
-    // squiffy.json's "description", "author", "cover" and "language", in folder mode
+    // squiffy.json's "description", "author", "cover", "url" and "language", in folder mode
     description?: string;
     author?: string;
     cover?: string;
+    url?: string;
     language?: string;
 }
 
@@ -153,6 +154,7 @@ async function folderStory(projectFile: string, options: FindStoryOptions): Prom
         ...(project.description !== undefined ? { description: project.description } : {}),
         ...(project.author !== undefined ? { author: project.author } : {}),
         ...(project.cover !== undefined ? { cover: project.cover } : {}),
+        ...(project.url !== undefined ? { url: project.url } : {}),
         ...(project.language !== undefined ? { language: project.language } : {}),
     };
 }

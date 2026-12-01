@@ -63,10 +63,16 @@ test("sharing a story as a link", async ({ page }) => {
 });
 
 test("Story details", async ({ page }) => {
+    // Tall enough for the whole dialog, which scrolls in a window 810 pixels high
+    await page.setViewportSize({ width: 1440, height: 1000 });
     await openStory(page, "examples/gameshow");
     await menu(page, "File", "Share or publish…");
     await dialog(page).getByRole("button", { name: "Edit details" }).or(dialog(page).getByRole("link", { name: "Edit details" })).click();
     await expect(dialog(page).getByText("Story details").first()).toBeVisible();
+    // An example of where it might be published, which the game show doesn't say
+    await dialog(page).getByRole("textbox", { name: "Address" }).fill("https://example.com/game-show/");
+    await dialog(page).getByRole("textbox", { name: "Address" }).blur();
+    await page.mouse.move(0, 0);
     await capture(page, "story-details", { clip: await around(dialog(page)) });
 });
 

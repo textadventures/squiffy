@@ -1,10 +1,10 @@
 <script lang="ts">
-    // Story details: squiffy.json's description, author, cover and language, which the published
+    // Story details: squiffy.json's description, author, cover, address and language, which the published
     // page has, for search results, link previews and sites that list stories, as Quest Viva's
     // HTML exports do. The title is the main file's @title, so it's shown but not set here.
     import { onMount, untrack } from "svelte";
     import type { FileUrl } from "@textadventures/project-fs";
-    import { languageTag, PROJECT_FILENAME } from "squiffy-compiler";
+    import { languageTag, PROJECT_FILENAME, storyUrl } from "squiffy-compiler";
     import { LANGUAGES, languageOptions, suggestedLanguage } from "#lib/languages.js";
     import { storyPath, type OpenProject } from "#lib/project.svelte.js";
     import { isImage } from "#lib/file-types.js";
@@ -29,6 +29,8 @@
     let description = $state(initial?.description ?? "");
     let author = $state(initial?.author ?? "");
     let cover = $state(initial?.cover ?? "");
+    let url = $state(initial?.url ?? "");
+    let urlInvalid = $derived(url.trim() !== "" && storyUrl(url) === null);
 
     // The language: one of those offered, or another typed in. A story with none is offered the
     // browser's, which the author is most likely writing in.
@@ -85,9 +87,9 @@
         error = "";
         try {
             if (!project.projectFile && !(await onaddprojectfile())) return;
-            if (languageInvalid) return;
+            if (languageInvalid || urlInvalid) return;
             const tag = language ? languageTag(language) ?? "" : "";
-            if (!(await project.setStoryDetails({ description, author, cover, language: tag }))) {
+            if (!(await project.setStoryDetails({ description, author, cover, url: url.trim() ? storyUrl(url) ?? "" : "", language: tag }))) {
                 error = `${PROJECT_FILENAME} couldn't be read. Fix it, then try again.`;
                 return;
             }
@@ -158,6 +160,19 @@
 
             <div class="flex flex-col gap-1">
                 <label class="flex flex-col gap-1">
+                    <span class="text-sm font-medium">Address</span>
+                    <input class="input text-sm" type="url" bind:value={url} disabled={saving || unreadable}
+                        aria-invalid={urlInvalid} aria-describedby="story-details-url-help" spellcheck="false" autocapitalize="off"
+                        placeholder="https://example.com/my-story/" />
+                </label>
+                <p id="story-details-url-help" class="text-xs text-surface-600-400">
+                    Where you'll publish the story, if it's on your own website. Link previews need it to show the cover.
+                </p>
+                {#if urlInvalid}<p class="text-xs text-error-600-400">That isn't a web address. It should start with https://</p>{/if}
+            </div>
+
+            <div class="flex flex-col gap-1">
+                <label class="flex flex-col gap-1">
                     <span class="text-sm font-medium">Language</span>
                     <select class="select text-sm bg-surface-50-950 px-2 py-1" bind:value={languageChoice} disabled={saving || unreadable}>
                         <option value="">Not set</option>
@@ -190,7 +205,7 @@
         <div class="flex items-center gap-2">
             <a class="anchor text-xs flex-1" href={`${DOCS_URL}/publishing/#story-details`} target="_blank" rel="noopener">More about story details</a>
             <button type="button" class="btn btn-sm preset-tonal" onclick={onclose}>Cancel</button>
-            <button type="submit" class="btn btn-sm preset-filled-primary-500" disabled={saving || unreadable || languageInvalid}>Save</button>
+            <button type="submit" class="btn btn-sm preset-filled-primary-500" disabled={saving || unreadable || languageInvalid || urlInvalid}>Save</button>
         </div>
     </form>
 </div>

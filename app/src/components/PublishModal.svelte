@@ -76,7 +76,7 @@
 
     // What the published page will say the story is
     let details = $derived(project.projectFile);
-    let hasDetails = $derived(!!(details?.description || details?.author || details?.cover || details?.language));
+    let hasDetails = $derived(!!(details?.description || details?.author || details?.cover || details?.url || details?.language));
     let problems = $derived(problemCounts.error + problemCounts.warning);
     let problemsText = $derived.by(() => {
         const { error, warning } = problemCounts;
