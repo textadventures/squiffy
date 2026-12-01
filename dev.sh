@@ -13,7 +13,7 @@
 #                  your main checkout) so the two dev.sh instances don't collide.
 #
 # app/ hot-reloads, as does graph-map's GraphMap.svelte. The other packages it uses (compiler,
-# runtime, packager, project-fs, graph-map, editor-search, codemirror-lang) are used from their
+# runtime, packager, project-fs, graph-map, codemirror-lang) are used from their
 # builds, so re-run this (or `npm run build` in that package) after changing one.
 
 set -euo pipefail
