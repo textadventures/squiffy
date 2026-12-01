@@ -61,6 +61,10 @@ export interface ProjectFile {
     // The story's cover image, by its path from the main file's folder, as the story would refer to
     // it: the image a link to the published story shows
     cover?: string;
+    // Where the published story is, such as "https://example.com/my-story/": the page's og:url,
+    // and what makes the cover a full address, which link previews need, as most sites that make
+    // them ignore one that's relative to the page
+    url?: string;
     // The language the story is written in, as a BCP 47 tag such as "en", "fr" or "pt-BR": the
     // published page's <html lang>, which screen readers, browsers' translation and spelling, and
     // sites that list stories go by
@@ -191,7 +195,7 @@ export type ParsedProjectFile =
 // The properties a project file can have
 export const PROJECT_PROPERTIES = new Set([
     "$schema", "version", "id", "main", "exclude", "map", "backButton", "saveButton", "startAnywhere", "strings",
-    "panels", "settings", "persistent", "headerTitle", "description", "author", "cover", "language", "ignore",
+    "panels", "settings", "persistent", "headerTitle", "description", "author", "cover", "url", "language", "ignore",
 ]);
 
 // Parses and checks a squiffy.json. An error or warning is a sentence to show the author as is.
@@ -315,6 +319,13 @@ export function parseProjectFile(text: string): ParsedProjectFile {
         }
         details.cover = cover;
     }
+    if (details.url !== undefined) {
+        const url = storyUrl(details.url);
+        if (url === null) {
+            return fail(`${PROJECT_FILENAME}'s "url" should be the published story's address, such as "https://example.com/my-story/", not "${details.url}".`);
+        }
+        details.url = url;
+    }
     if (details.language !== undefined) {
         const language = languageTag(details.language);
         if (language === null) {
@@ -348,8 +359,25 @@ export function parseProjectFile(text: string): ParsedProjectFile {
 // The squiffy.json properties that say what the story is, which the published page's <head> has
 // for search engines, link previews and sites that list stories. The editor's Story details
 // dialog sets them.
-export const STORY_DETAILS = ["description", "author", "cover", "language"] as const;
+export const STORY_DETAILS = ["description", "author", "cover", "url", "language"] as const;
 export type StoryDetail = typeof STORY_DETAILS[number];
+
+// A published story's address in its usual form, or null if it isn't an http or https address.
+// The story's folder ends in a slash, so the cover's path can be resolved against it:
+// "https://example.com/story" is "https://example.com/story/", while an address that ends in a
+// file name, such as ".../story/index.html", is kept as it is.
+export function storyUrl(text: string): string | null {
+    let url: URL;
+    try {
+        url = new URL(text.trim());
+    } catch {
+        return null;
+    }
+    if ((url.protocol != "http:" && url.protocol != "https:") || !url.hostname) return null;
+    const last = url.pathname.split("/").pop()!;
+    if (last && !last.includes(".")) url.pathname += "/";
+    return url.href;
+}
 
 // A BCP 47 language tag in its usual form ("pt-br" is "pt-BR"), or null if it isn't one. Every
 // language has a two or three letter code, so a name such as "English", which the standard's

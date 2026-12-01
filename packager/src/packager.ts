@@ -71,6 +71,12 @@ export interface PackageOptions {
      */
     cover?: string;
     /**
+     * Where the published story is, from squiffy.json's "url", such as
+     * "https://example.com/my-story/": the page's og:url, and the address the cover's path is
+     * resolved against, as link previews need a full address for the image.
+     */
+    url?: string;
+    /**
      * The language the story is written in, from squiffy.json's "language", as a BCP 47 tag such as
      * "en" or "pt-BR": the page's <html lang>.
      */
@@ -136,9 +142,19 @@ const toBase64 = (bytes: Uint8Array) => {
 // Escapes text so that it's safe inside a quoted HTML attribute.
 const escapeAttribute = (text: string) => text.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
+// A path's full address, from the address of the page it's relative to. The path is a file's, so
+// its folder names and file name are encoded as a URL's are (a space is %20).
+const absoluteUrl = (path: string, base: string) => {
+    try {
+        return new URL(path, base).href;
+    } catch {
+        return path;
+    }
+};
+
 // The <meta> tags that say what the story is, as Quest Viva's HTML exports have: its IFID, for sites
 // and tools that list stories (the Treaty of Babel's way for an HTML file to carry one), and a
-// description, author and cover for search results and link previews. Each is left out if it has
+// description, author, cover and address for search results and link previews. Each is left out if it has
 // no value. Returns the tags, and whether <head> needs the prefix the IFID tag's property uses.
 const metaTags = (title: string, options: PackageOptions): { tags: string[]; ifid: boolean } => {
     const tags: string[] = [];
@@ -155,9 +171,13 @@ const metaTags = (title: string, options: PackageOptions): { tags: string[]; ifi
     property("og:type", "website");
     property("og:title", title);
     property("og:description", options.description);
+    const url = options.url?.trim();
+    property("og:url", url);
     const cover = options.inlineHtml ? undefined : options.cover?.trim();
-    property("og:image", cover);
-    if (cover) named("twitter:card", "summary");
+    // Most sites that make link previews ignore an image that's relative to the page, so the
+    // cover's full address is given if the story's address is known
+    property("og:image", cover && url ? absoluteUrl(cover, url) : cover);
+    if (cover) named("twitter:card", url ? "summary_large_image" : "summary");
     return { tags, ifid: !!ifid };
 };
 

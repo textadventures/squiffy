@@ -21,6 +21,7 @@ Docs: https://squiffystory.com/project-file/, https://squiffystory.com/multiple-
 | `description` | What the story is about, in a sentence or two, for the published page's `<meta name="description">` and link previews |
 | `author` | Who wrote it, for the published page's `<meta name="author">` |
 | `cover` | An image's path from the main file's folder, for link previews (`og:image`). Published with the story even if the story doesn't show it; left out of a single HTML file |
+| `url` | Where the published story is, `"https://example.com/my-story/"` (`og:url`). Makes `og:image` a full address, which Discord, Facebook and most other link previews need to show the cover. An address without a file name gets a `/` on the end. Anything but an `http` or `https` address is refused |
 | `language` | The language the story is written in, as a BCP 47 tag (`"en"`, `"fr"`, `"pt-BR"`), for the published page's `<html lang>`. Not a name such as `"English"`, which is refused |
 | `exclude` | Files that aren't part of the story: `["notes.squiffy", "drafts/**", "lib/demo.js"]` (`*`, `?`, `**`) |
 | `saveButton` | `false` leaves out the Save button. A `{{saves}}` link still opens the Saved games dialog |

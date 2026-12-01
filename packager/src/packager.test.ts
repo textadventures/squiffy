@@ -632,10 +632,28 @@ test("Exported page's <head> says what the story is: its IFID, description, auth
     expect(single).not.toContain("twitter:card");
 });
 
+test("Exported page gives the cover's full address, and its own, when it knows where the story is published", async () => {
+    const compileResult = await compile({ script: "@title The Cave\n\nHello" });
+    if (!compileResult.success) throw new Error("Compile failed");
+    const assets = { "images/my cover.png": new Uint8Array([1]) };
+    const head = headOf((await createPackage(compileResult, { cover: "images/my cover.png", url: "https://example.com/cave/", assets })).files["index.html"]);
+    expect(head).toContain("<meta property=\"og:url\" content=\"https://example.com/cave/\">");
+    expect(head).toContain("<meta property=\"og:image\" content=\"https://example.com/cave/images/my%20cover.png\">");
+    expect(head).toContain("<meta name=\"twitter:card\" content=\"summary_large_image\">");
+    // A page that's a file in its folder
+    const file = headOf((await createPackage(compileResult, { cover: "cover.png", url: "https://example.com/cave/index.html" })).files["index.html"]);
+    expect(file).toContain("<meta property=\"og:image\" content=\"https://example.com/cave/cover.png\">");
+    // A single HTML file has no cover, but still has its address
+    const single = headOf((await createPackage(compileResult, { cover: "cover.png", url: "https://example.com/cave.html", inlineHtml: true })).files["index.html"]);
+    expect(single).toContain("<meta property=\"og:url\" content=\"https://example.com/cave.html\">");
+    expect(single).not.toContain("og:image");
+    expect(single).not.toContain("twitter:card");
+});
+
 test("Exported page leaves out the tags for details the story doesn't have", async () => {
     const compileResult = await compile({ script: "@title The Cave\n\nHello" });
     if (!compileResult.success) throw new Error("Compile failed");
-    for (const options of [{}, { id: " ", description: "", author: "  ", cover: "" }]) {
+    for (const options of [{}, { id: " ", description: "", author: "  ", cover: "", url: " " }]) {
         const head = headOf((await createPackage(compileResult, options)).files["index.html"]);
         expect(head).toContain("<head>");
         expect(head).not.toContain("prefix=");
@@ -644,6 +662,7 @@ test("Exported page leaves out the tags for details the story doesn't have", asy
         expect(head).not.toContain("name=\"author\"");
         expect(head).not.toContain("og:description");
         expect(head).not.toContain("og:image");
+        expect(head).not.toContain("og:url");
         expect(head).not.toContain("twitter:card");
         // What it does have is its title
         expect(head).toContain("<meta property=\"og:title\" content=\"The Cave\">");

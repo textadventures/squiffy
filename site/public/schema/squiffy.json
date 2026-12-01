@@ -35,6 +35,13 @@
       "type": "string",
       "examples": ["cover.png"]
     },
+    "url": {
+      "description": "Where the published story is, such as \"https://example.com/my-story/\". The published page's og:url, and what makes the cover's address a full one, which link previews need: most sites that make them ignore an image whose address is relative to the page.",
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://",
+      "examples": ["https://example.com/my-story/"]
+    },
     "language": {
       "description": "The language the story is written in, as a language tag: \"en\" for English, \"fr\" for French, \"pt-BR\" for Brazilian Portuguese. The published page's <html lang>, which screen readers and browsers go by, and what sites that list stories list it under.",
       "type": "string",

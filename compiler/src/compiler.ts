@@ -30,7 +30,7 @@ export { BUILT_IN_HELPERS } from "./helpers.js";
 export { findCssUrls, isRelativeUrl, resolveCssUrl, rewriteCssUrls } from "./css-urls.js";
 export {
     PROJECT_FILENAME, PROJECT_FILE_VERSION, PROJECT_SCHEMA_URL, parseProjectFile, getStoryFiles, isExcluded,
-    isAlwaysSkipped, formatProjectFile, updateProjectFile, MAP_BOX_SIZES, PAGE_STRINGS, PANEL_ICONS, PLAYER_SETTING_TYPES, storyFileList, BUILD_FOLDER, STORY_DETAILS, languageTag,
+    isAlwaysSkipped, formatProjectFile, updateProjectFile, MAP_BOX_SIZES, PAGE_STRINGS, PANEL_ICONS, PLAYER_SETTING_TYPES, storyFileList, BUILD_FOLDER, STORY_DETAILS, languageTag, storyUrl,
 } from "./project.js";
 export type { MapBoxSize, MapPositions, MapSizes, PageStringName, PageStrings, Panel, PanelIcon, PlayerSetting, PlayerSettingOption, ProjectFile, ParsedProjectFile, StoryDetail, StoryFiles } from "./project.js";
 export type * from "./syntax.js";
