@@ -23,7 +23,7 @@ The desktop app's shots need the editor's static build and the desktop app's own
 **In a git worktree**, `npm run build` (and `./dev.sh`, which uses lerna too) builds the main
 checkout's packages, not the worktree's, so the screenshots show whatever the worktree last built
 by hand. Build each package in the worktree instead: `for p in compiler runtime packager player
-codemirror-lang editor-search graph-map project-fs vscode; do (cd $p && npm run build); done`.
+codemirror-lang graph-map project-fs vscode; do (cd $p && npm run build); done`.
 Check with `ls -la runtime/dist` that the dates are today's.
 
 `playwright.screenshots.config.ts` starts the editor's dev server on port 5188 (with

@@ -8,7 +8,6 @@
     "codemirror-lang",
     "project-fs",
     "graph-map",
-    "editor-search",
     "player",
     "app",
     "cli",
