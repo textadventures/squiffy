@@ -188,6 +188,10 @@ input.input:not([type='color']):not([type='range']):active {
     --color-error-600-400: light-dark(var(--color-error-600), var(--color-error-300));
     --typo-anchor--color-light: var(--color-primary-700);
     --typo-anchor--color-dark: var(--color-primary-400);
+    /* Skeleton's placeholders are surface-700 in light mode, nearly the colour of what's typed,
+       so an example such as Story details' https://example.com/my-story/ looked filled in.
+       500 is still 4.5:1 on the editor's backgrounds. */
+    --field-placeholder: light-dark(var(--color-surface-500), var(--color-surface-300));
 }
 
 /* Tailwind writes the pairings' values into its text-* utilities, rather than using the
