@@ -32,7 +32,15 @@
                 <h2 id="shortcuts-title" class="text-lg font-semibold flex-1">Keyboard shortcuts</h2>
                 <button type="button" class="btn-icon btn-icon-sm" aria-label="Close" onclick={close}><X size={16} /></button>
             </div>
-            <div class="overflow-y-auto px-6 pb-6 columns-1 md:columns-2 gap-8">
+            <!-- Nothing in the list can be focused, so it's focusable itself, for the arrow keys to scroll it
+                 when it doesn't fit (axe's scrollable-region-focusable) -->
+            <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+            <div
+                class="overflow-y-auto px-6 pb-6 columns-1 md:columns-2 gap-8"
+                role="region"
+                aria-labelledby="shortcuts-title"
+                tabindex="0"
+            >
                 {#each SHORTCUT_GROUPS as group (group.heading)}
                     <section class="break-inside-avoid mb-5">
                         <h3 class="text-[11px] font-semibold text-surface-600-400 uppercase tracking-wide mb-1.5">{group.heading}</h3>
