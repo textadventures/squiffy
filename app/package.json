@@ -37,6 +37,7 @@
     "@lezer/highlight": "^1.2.5",
     "@lucide/svelte": "^1.79.0",
     "@textadventures/editor-search": "^1.0.0",
+    "@textadventures/fonts": "^1.0.0",
     "@textadventures/graph-map": "^7.0.0",
     "@textadventures/project-fs": "^7.0.0",
     "@textadventures/squiffy-codemirror": "^7.0.0",

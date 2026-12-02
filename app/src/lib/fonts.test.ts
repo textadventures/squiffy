@@ -3,6 +3,7 @@ import {
     categoryIn, chooseFaces, chooseWeights, fallbackFor, fontCss, fontFamilyIn, isStoryFont, setStoryFontIn, subsetLabel,
     type FontDetails,
 } from "./fonts.js";
+import { faceFileName } from "@textadventures/fonts";
 
 const file = (name: string) => ({ url: { woff2: `https://cdn.example/${name}.woff2`, woff: `https://cdn.example/${name}.woff` } });
 
@@ -31,7 +32,7 @@ describe("fonts", () => {
 
     test("chooses the files for the regular and bold weights, normal and italic, in the chosen subsets", () => {
         const faces = chooseFaces(literata, ["latin", "latin-ext", "greek"]);
-        expect(faces.map(f => f.file)).toEqual([
+        expect(faces.map(faceFileName)).toEqual([
             "latin-400-normal.woff2", "latin-ext-400-normal.woff2", "latin-400-italic.woff2", "latin-ext-400-italic.woff2",
             "latin-700-normal.woff2", "latin-ext-700-normal.woff2", "latin-700-italic.woff2", "latin-ext-700-italic.woff2",
         ]);
@@ -44,9 +45,9 @@ describe("fonts", () => {
             unicodeRange: { "[0]": "U+4E00-4EFF", "[1]": "U+4F00-4FFF", "latin": "U+0000-00FF" },
             variants: { "400": { normal: { "0": file("0"), "1": file("1"), "latin": file("latin") } } },
         };
-        expect(chooseFaces(japanese, ["latin"]).map(f => f.file)).toEqual(["latin-400-normal.woff2"]);
+        expect(chooseFaces(japanese, ["latin"]).map(faceFileName)).toEqual(["latin-400-normal.woff2"]);
         const faces = chooseFaces(japanese, ["japanese", "latin"]);
-        expect(faces.map(f => f.file)).toEqual(["0-400-normal.woff2", "1-400-normal.woff2", "latin-400-normal.woff2"]);
+        expect(faces.map(faceFileName)).toEqual(["0-400-normal.woff2", "1-400-normal.woff2", "latin-400-normal.woff2"]);
         expect(faces[1].unicodeRange).toBe("U+4F00-4FFF");
     });
 
