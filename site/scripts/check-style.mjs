@@ -38,6 +38,8 @@ const skillDir = join(__dirname, "..", "..", "plugins", "squiffy", "skills", "sq
 // rewritten to them.
 const STE_PAGES = [
   "cli.mdx",
+  "coming-from-twine.mdx",
+  "converting-from-twine.mdx",
   "editor.mdx",
   "story-map.mdx",
   "vscode.mdx",
