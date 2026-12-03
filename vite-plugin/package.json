@@ -42,7 +42,7 @@
   },
   "dependencies": {
     "@textadventures/squiffy-types": "^7.0.0",
-    "glob": "^14.0.6",
+    "glob": "^15.0.0",
     "squiffy-compiler": "^7.0.0"
   },
   "peerDependencies": {
