@@ -5,95 +5,187 @@ description: A tour of the Squiffy editor at app.squiffystory.com
 
 import Screenshot from "@components/Screenshot.astro";
 
-The Squiffy editor at [app.squiffystory.com](https://app.squiffystory.com/) runs entirely in your browser, with no account needed. It's also a [desktop app](/desktop-app/) for Mac, Windows and Linux. Your story's files and outline are on the left, the script in the middle, and a playable version of your story on the right.
+The Squiffy editor at [app.squiffystory.com](https://app.squiffystory.com/) runs completely in your browser. You do not need an account. The editor is also a [desktop app](/desktop-app/) for Mac, Windows and Linux.
+
+Your story's files and outline are on the left, and the script is in the middle. A playable version of your story is on the right.
 
 <Screenshot name="editor" alt="The editor, with the files and outline on the left, the script in the middle, and the story running in the preview on the right" />
 
 ## Starting out
 
-The home page lets you start a new story, open a folder, or open a file.
+On the home page, you can start a new story, open a folder, or open a file.
 
-- **New story** creates a story kept in your browser.
-- **Open folder** opens a story's folder on your computer. This needs **Chrome** or **Edge**, which support the File System Access API. Folders you've opened are listed under **Recent folders**, so you can open them again with a click. Your browser may ask for permission again.
-- **Open file** copies a `.squiffy` file, or a project `.zip`, into your browser. It can also open a Twine story or a Quest 5 or Quest Viva gamebook, and convert it: see [Opening Twine stories](#opening-twine-stories) and [Opening Quest gamebooks](#opening-quest-gamebooks).
+- **New story** makes a story that the editor keeps in your browser.
+- **Open folder** opens a story's folder on your computer. This needs **Chrome** or **Edge**, because they support the File System Access API. The home page lists the folders that you opened under **Recent folders**, so you can open them again with a click. Your browser can ask for permission again.
+- **Open file** copies a `.squiffy` file, or a project `.zip`, into your browser. It can also open and convert a Twine story, or a Quest 5 or Quest Viva gamebook. See [Opening Twine stories](#opening-twine-stories) and [Opening Quest gamebooks](#opening-quest-gamebooks).
 
-Stories kept in your browser are listed on the home page, under **In this browser**.
+The home page lists the stories that are in your browser under **In this browser**.
 
-While you're editing a story, the toolbar's **File** menu has **New story**, **Open file** and **Open folder** too, and **Import from Twine or Quest**, which is **Open file** for just those. Each one saves the story you're editing and opens the other in its place. In the [desktop app](/desktop-app/), these are in the app's own **File** menu.
+When you edit a story, the toolbar's **File** menu also has **New story**, **Open file** and **Open folder**. It also has **Import from Twine or Quest**, which is **Open file** for only those stories. Each command saves the story that you are editing, then opens the other story in its place. In the [desktop app](/desktop-app/), these commands are in the app's own **File** menu.
 
 <Screenshot name="editor-home" alt="The editor's home page, with New story, Open folder and Open file, and two stories kept in the browser" />
 
-Under **Made with Squiffy**, the home page shows some of the games featured on [textadventures.co.uk](https://textadventures.co.uk/games/platform/squiffy), to see what other people have made. To get the list, the editor tells textadventures.co.uk whether it's the web editor or the desktop app, which version it is, and in the desktop app, whether it's running on Mac, Windows or Linux. Nothing about you or your stories is sent.
+Under **Made with Squiffy**, the home page shows some of the games featured on [textadventures.co.uk](https://textadventures.co.uk/games/platform/squiffy). So you can see what other people made.
+
+To get the list, the editor tells textadventures.co.uk:
+
+- if it is the web editor or the desktop app
+- which version it is
+- in the desktop app, if it runs on Mac, Windows or Linux
+
+The editor does not send information about you or your stories.
 
 ## Saving your work
 
-The editor saves as you go, a moment after you stop typing, and the toolbar shows whether everything is saved. Press Ctrl+S (Cmd+S on Mac) to save straight away.
+The editor saves as you work, a moment after you stop typing. The toolbar shows if everything is saved. To save immediately, press Ctrl+S (Cmd+S on Mac).
 
-A story kept in your browser is in the browser's storage, which the browser can clear, and it isn't shared between browsers or devices. To keep a copy, use **File > Download project (.zip)**, or **Download project** on the reminder below the files, which the editor shows once you've changed a story on two different days, and again a week after you last downloaded it. **Open file** brings it back into your browser. A story in a folder you opened is saved to the files themselves.
+A story in your browser is in the browser's storage. The browser can clear this storage, and other browsers and devices cannot see it. To keep a copy, use **File > Download project (.zip)**. To put the copy back in your browser, use **Open file**.
+
+The editor reminds you to download a copy, below the files. It shows the reminder when you changed a story on two different days, and again a week after your last download. The reminder has a **Download project** button.
+
+The editor saves a story in a folder that you opened to the files in that folder.
 
 ### Changes made outside the editor
 
-If a story's files are changed by another program while it's open in the editor, such as a text editor, git, or an [AI agent](/writing-with-ai/), the editor picks up the changes: as they happen in the desktop app, and when you come back to the editor's window in a browser. A file you haven't changed in the editor reloads, and Undo takes you back to what you had. If you have changed it, the editor stops saving it, and asks whether to use the changed file or keep your changes. A file deleted outside the editor isn't put back unless you say so.
+A different program can change a story's files while the story is open in the editor. Examples are a text editor, git, or an [AI agent](/writing-with-ai/). The editor gets these changes:
+
+- In the desktop app, it gets them when they happen.
+- In a browser, it gets them when you go back to the editor's window.
+
+If you did not change the file in the editor, the editor loads the file again. Undo takes you back to what you had.
+
+If you did change the file in the editor, the editor stops saving it. Then it asks if you want to use the changed file, or keep your changes.
+
+If a file is deleted outside the editor, the editor does not put it back unless you tell it to.
 
 ## Installing the editor
 
-The editor is a Progressive Web App (PWA). In browsers that support it, such as Chrome and Edge, you can install it from the address bar, and it then opens in its own window like any other app. Once it's been loaded, the editor works offline.
+The editor is a Progressive Web App (PWA). You can install it from the address bar in browsers that support this, such as Chrome and Edge. It then opens in its own window, as other apps do. After the editor loads once, it works offline.
 
-When a new version of Squiffy is ready, a message offers to reload into it. Your work is saved first.
+When a new version of Squiffy is ready, a message offers to load it. The editor saves your work first.
 
 ## Files
 
-A story can be split into several `.squiffy` files, each in its own tab. Drag a tab to move it, or press Ctrl+Shift+Left or Right (Cmd+Shift on Mac) while it has the focus. A new story has a [`squiffy.json` project file](/project-file/), which makes every `.squiffy` file in it part of the story, so a story file you add from the **+** menu in the files list is part of the story straight away. The same menu adds a [stylesheet](/styling/) or a [script](/javascript/), which `squiffy.json` makes part of the story too. To leave a file out of the story, choose **Exclude from story** from its menu. The main file, where the story starts, is marked with a star.
+You can divide a story into several `.squiffy` files. Each file has its own tab. To move a tab, drag it, or press Ctrl+Shift+Left or Right (Cmd+Shift on Mac) when the tab has the focus.
 
-Use a file's **⋯** menu to rename, download or delete it, or to make it the main file, which changes `squiffy.json`. To keep a `.squiffy` file without it being part of the story, choose **Exclude from story**. It's greyed out in the files list, and **Include in story** puts it back.
+A new story has a [`squiffy.json` project file](/project-file/). This file makes every `.squiffy` file in the story part of the story. So when you add a story file from the **+** menu in the files list, it is immediately part of the story. You can also add a [stylesheet](/styling/) or a [script](/javascript/) from this menu, and `squiffy.json` makes these part of the story too.
 
-A story from an earlier version of Squiffy may not have a `squiffy.json`, in which case the main file `@import`s the others. When you add a second `.squiffy` file or make a different file the main one, the editor offers to add a `squiffy.json`. If the folder already has other `.squiffy` files, it asks first, so you can leave out any that belong to something else. If you'd rather not, it adds an `@import` for a new file instead, as it does for a new stylesheet or script. A new `squiffy.json` leaves out any stylesheets and scripts that weren't `@import`ed, so the story stays as it was. Adding a `squiffy.json` also converts the story's `@set` and link assignments to [Squiffy 7's rules](/coming-from-squiffy-6/#setting-attributes), and says what it changed.
+The main file, where the story starts, has a star.
 
-**Download project** includes `squiffy.json`, and opening the zip again uses its main file.
+Use a file's **⋯** menu to:
+
+- rename, download or delete the file
+- make it the main file, which changes `squiffy.json`
+- remove it from the story, with **Exclude from story**. The file is grey in the files list. **Include in story** puts it back in the story.
+
+**Download project** includes `squiffy.json`. When you open the zip file again, the editor uses its main file.
+
+### Stories without a squiffy.json
+
+A story from an earlier version of Squiffy possibly has no `squiffy.json`. Then the main file `@import`s the other files.
+
+When you add a second `.squiffy` file, or make a different file the main file, the editor offers to add a `squiffy.json`.
+
+- If the folder already has other `.squiffy` files, the editor asks you first. So you can leave out files that are for something else.
+- If you do not want a `squiffy.json`, the editor adds an `@import` for the new file. It does the same for a new stylesheet or script.
+- A new `squiffy.json` does not include stylesheets and scripts that were not `@import`ed. So the story does not change.
+- When the editor adds a `squiffy.json`, it also converts the story's `@set` and link assignments to [Squiffy 7's rules](/coming-from-squiffy-6/#setting-attributes). It tells you what it changed.
 
 ## Writing your story
 
-The **Outline** lists the sections and passages in the current file. Choose one to jump straight to it, or search for one with Ctrl+Shift+O (Cmd+Shift+O on Mac). The search finds sections and passages by their names, then by what's in them, and Enter goes to the first match, or the first whose name matches if there is one.
+The **Outline** lists the sections and passages in the current file. Choose one to go to it.
 
-The **Add** menu inserts:
+To search the outline, press Ctrl+Shift+O (Cmd+Shift+O on Mac). The search finds sections and passages by their names, then by their contents. Enter goes to the first section or passage whose name matches. If no name matches, Enter goes to the first match.
 
-- A new section or passage. If you select some text first, such as "open the door", that text becomes a link to a new section or passage with the same name.
-- Snippets: commonly-used patterns, such as `{{#if}}` blocks and links. You can also define your own. See [Snippets](/snippets/).
+The **Add** menu adds:
 
-The editor understands your story as you write:
+- A new section or passage. If you select some text first, such as "open the door", the text becomes a link to a new section or passage with the same name.
+- Snippets, which are patterns that you use frequently, such as `{{#if}}` blocks and links. You can also make your own snippets. See [Snippets](/snippets/).
 
-- It underlines problems, such as a link to a section that doesn't exist, or `{{...}}` text that isn't valid, such as an `{{#if}}` without its `{{/if}}`. Hover over a problem to see what's wrong, and in many cases there's a quick fix, such as creating the missing section.
-- The problems button in the toolbar shows how many problems the story has. Click it, or press Ctrl+Shift+M (Cmd+Shift+M on Mac), to list every problem in every file of the story. Choose one to go to it, or use its quick fix from the list.
+### Problems
+
+The editor checks your story as you write.
+
+- It underlines problems. Examples are a link to a section that does not exist, or `{{...}}` text that is not valid, such as an `{{#if}}` without its `{{/if}}`. Hover over a problem to see what is wrong. Many problems have a quick fix, such as adding the missing section.
+- The problems button in the toolbar shows how many problems the story has. To list every problem in every file of the story, click it, or press Ctrl+Shift+M (Cmd+Shift+M on Mac). Choose a problem to go to it, or use its quick fix from the list.
 
   <Screenshot name="editor-problems" alt="The problems list below the script: a link to a missing section, a dead end and a section nothing links to, each with a quick fix" />
-- It warns about a section the player can't reach, because nothing that can be reached from the start of the story links to it (a section that's only shown inside others, with `{{embed}}` or `{{live ... section=...}}`, is fine), and about a "dead end": a section with no links to another section. If a dead end is one of your story's endings, the quick fix marks it with [`@end`](/basic-concepts/#endings).
-- It warns about [music or sound on the story's first screen](/images-and-files/#music-and-sound), which browsers won't play until the player has clicked something.
-- It warns about a `{{name}}` that's neither a helper nor an attribute the story sets, as it shows nothing: usually a typo, such as `{{glod}}` for `{{gold}}`, and the warning suggests the name you may have meant.
-- If one of these warnings is something you meant, its quick fix [turns it off](/cli/#turning-off-a-warning) with a `{{!-- squiffy-ignore --}}` comment, for the section or, for a `{{name}}`, everywhere.
-- As you type a link, it suggests the names of your sections and passages.
-- After `{{`, `{{#` or a `(` inside `{{ }}`, it suggests [helpers](/helpers-reference/) and attributes, with what each one does. Press Tab to pick one: a block helper such as `if` after `{{#` adds its `{{/if}}` too, with placeholders to fill in, and Tab moves from one to the next. After `{{/`, it suggests the block you're in, to close it. Hover over a helper's name to see what it does, with a link to more about it here.
-- Hover over a link to see the start of the section or passage it goes to.
-- Right-click a link, or a section or passage name, to go to it (**Go to definition**), list every link to it (**Find references**), or rename it everywhere (**Rename**). Or put the cursor on it and press F12, Shift+F12 or F2. Ctrl+click (Cmd+click on Mac) on a link also goes to it.
-- The arrows in the toolbar go **back** to where you were before going somewhere else in the story (a link's section, a section from the outline, a problem, a search result, another file's tab, or a box on the map), and **forward** again, as a browser's do. Or press Alt+Left and Alt+Right (Ctrl+- and Ctrl+Shift+- on a Mac), or use your mouse's back and forward buttons, or your browser's. Once there's nowhere further back, the browser's Back leaves the editor, as usual. The cursor goes back to just where it was, even if you've written more above it since. Somewhere you've since deleted is passed over.
-- When the cursor's in a link, a small bar under it offers to go to the section or passage it links to. If the link goes nowhere yet, it offers to add the missing section or passage instead, so you can type `[[the cellar]]` and make the cellar straight away. A new section goes after the one you're writing, and a new passage at the end of its section, and the cursor stays where it was. On other problems with a quick fix, such as `@score` where a setter needs `score`, the bar offers that fix. Press Ctrl+. (Cmd+. on a Mac) to make the fix without reaching for the mouse. A quick fix that turns a warning off is never offered there: it's in the problem's hover and the problems list.
 
-To get your browser's own menu instead, hold Shift as you right-click.
+The editor gives a warning for:
 
-To search the file you're in, press Ctrl+F (Cmd+F on a Mac), or Ctrl+H (Cmd+Option+F) to replace as well. The buttons in the search box match case, whole words, or a regular expression.
+- A section that the player cannot get to, because nothing that the player can get to from the start links to it. A section that is only shown inside other sections is not a problem. Such a section is shown with `{{embed}}` or `{{live ... section=...}}`.
+- A dead end, which is a section with no links to another section. If a dead end is one of your story's endings, the quick fix marks it with [`@end`](/basic-concepts/#endings).
+- [Music or sound on the story's first screen](/images-and-files/#music-and-sound). Browsers do not play it until the player clicks something.
+- A `{{name}}` that is not a helper, and not an attribute that the story sets. It shows nothing. Usually it is a typing mistake, such as `{{glod}}` for `{{gold}}`. The warning suggests the name that you possibly meant.
 
-To search every file of your story, press Ctrl+Shift+F (Cmd+Shift+F), or choose **Find in files** from the ⋯ menu. The matches are listed under the editor, file by file, and keep up as you type. Click one to go to it.
+If one of these warnings is about something that you did on purpose, its quick fix can [turn it off](/cli/#turning-off-a-warning). The quick fix adds a `{{!-- squiffy-ignore --}}` comment. For a `{{name}}`, the comment turns off the warning everywhere. For the other warnings, it turns it off for the section.
 
-To replace them, click the arrow beside the search box and type what to replace them with. **Replace all** changes every match in every file, after asking you first. The button at the end of a match's row replaces just that one. In a file that's open, Undo takes a replacement back. In a file that isn't, it can't be undone, so the editor tells you before it replaces anything there.
+### Suggestions and navigation
 
-The ⋯ menu also has **Find and replace**, and **Collapse all** and **Expand all**, which fold every section and passage so you can see the shape of your story. Undo and Redo are in the toolbar.
+- When you type a link, the editor suggests the names of your sections and passages.
+- After `{{`, `{{#`, or a `(` inside `{{ }}`, the editor suggests [helpers](/helpers-reference/) and attributes, and tells you what each one does.
+  - Press Tab to choose one. A block helper such as `if` after `{{#` also adds its `{{/if}}`, with placeholders to fill in. Tab moves to the next placeholder.
+  - After `{{/`, the editor suggests the block that you are in, to close it.
+  - To see what a helper does, with a link to its page here, hover over its name.
+- Hover over a link to see the start of the section or passage that it goes to.
+- Right-click a link, or the name of a section or passage, for these commands:
+  - **Go to definition** goes to it. The shortcut is F12.
+  - **Find references** lists every link to it. The shortcut is Shift+F12.
+  - **Rename** renames it everywhere. The shortcut is F2.
+- Ctrl+click (Cmd+click on Mac) on a link also goes to it.
+
+To get your browser's own menu, hold Shift when you right-click.
+
+### Going back
+
+The arrows in the toolbar go **back** to where you were, and **forward** again, as a browser's arrows do. They remember each time that you go to:
+
+- a link's section
+- a section from the outline
+- a problem or a search result
+- a different file's tab
+- a box on the map
+
+To go back and forward, you can also:
+
+- press Alt+Left and Alt+Right (Ctrl+- and Ctrl+Shift+- on a Mac)
+- use your mouse's back and forward buttons, or your browser's
+
+When there is no place further back, the browser's Back leaves the editor, as usual. The cursor goes back to exactly where it was, even if you wrote more above it since then. The editor skips places that you deleted.
+
+### The bar under the cursor
+
+When the cursor is in a link, a small bar under it offers to go to the section or passage that the link goes to.
+
+If the link goes to nothing yet, the bar offers to add the missing section or passage. So you can type `[[the cellar]]` and make the cellar immediately. A new section goes after the one that you are writing in. A new passage goes at the end of its section. The cursor stays where it was.
+
+For other problems with a quick fix, the bar offers that fix. For example, it offers to change `@score` to `score`, where a setter needs `score`. To use the fix without the mouse, press Ctrl+. (Cmd+. on a Mac).
+
+The bar never offers a quick fix that turns off a warning. That quick fix is in the problem's hover and in the problems list.
+
+### Searching and replacing
+
+To search the file that you are in, press Ctrl+F (Cmd+F on a Mac). To search and replace, press Ctrl+H (Cmd+Option+F). The buttons in the search box match case, whole words, or a regular expression.
+
+To search every file of your story, press Ctrl+Shift+F (Cmd+Shift+F), or choose **Find in files** from the ⋯ menu. The editor lists the matches under the script, file by file, and updates them as you type. Click a match to go to it.
+
+To replace the matches:
+
+1. Click the arrow next to the search box.
+2. Type the replacement text.
+3. Click **Replace all** to change every match in every file. The editor asks you first. To replace only one match, click the button at the end of its row.
+
+In a file that is open, Undo removes a replacement. In a file that is not open, you cannot undo it, so the editor tells you before it replaces text there.
+
+The ⋯ menu also has **Find and replace**, **Collapse all** and **Expand all**. **Collapse all** folds every section and passage, so you can see the shape of your story. Undo and Redo are in the toolbar.
 
 ### Keyboard shortcuts
 
-**Keyboard shortcuts**, in the ⋯ menu (or the Help menu in the desktop app), lists them all. Some that are easy to miss (use Cmd instead of Ctrl on a Mac):
+**Keyboard shortcuts**, in the ⋯ menu, lists all of them. In the desktop app, it is in the Help menu. These are some shortcuts that are easy to miss. On a Mac, use Cmd instead of Ctrl.
 
 | Shortcut | What it does |
 |---|---|
-| Ctrl+D | Select the next match of the selected text, as another cursor, to change them all at once |
+| Ctrl+D | Select the next match of the selected text, as another cursor, to change them all together |
 | Ctrl+Shift+L | Select every match of the selected text |
 | Alt+↑ / Alt+↓ | Move the line up or down |
 | Shift+Alt+↑ / Shift+Alt+↓ | Copy the line up or down |
@@ -102,58 +194,72 @@ The ⋯ menu also has **Find and replace**, and **Collapse all** and **Expand al
 | F8 | Go to the next problem in the file |
 | Ctrl+. | Fix the problem at the cursor, such as adding the section a link goes to |
 
-In the script, Tab indents the line. To move out of the script with the keyboard, press Esc then Tab. Ctrl+M (Shift+Option+M on a Mac) switches Tab to moving between the parts of the editor, until you press it again.
+In the script, Tab indents the line. To move out of the script with the keyboard, press Esc then Tab. Ctrl+M (Shift+Option+M on a Mac) makes Tab move between the parts of the editor. Press it again to stop this.
 
 ## The story map
 
-**Code + Map** and **Map** in the toolbar show your story as a map of its sections, passages and links, beside the script or on its own, which you can also edit. See [The story map](/story-map/).
+**Code + Map** and **Map** in the toolbar show your story as a map of its sections, passages and links. The map is beside the script, or by itself, and you can also edit it. See [The story map](/story-map/).
 
 ## Images and other files
 
-The image button in the toolbar opens **Images and other files**, where you can add images, sounds and fonts to your story. **Insert** puts an image into your story at the cursor, as an `<img>` tag. These files are included when you publish your story. See [Images, sound and other files](/images-and-files/).
+The image button in the toolbar opens **Images and other files**. There, you can add images, sounds and fonts to your story. **Insert** puts an image into your story at the cursor, as an `<img>` tag. When you publish your story, it includes these files. See [Images, sound and other files](/images-and-files/).
 
 ## Fonts
 
-The **T** button in the toolbar opens **Fonts**, where you choose the font for your story's text, and add fonts from Google Fonts and other open source fonts. An added font is copied into your story, so it works offline. See [Fonts](/styling/#fonts).
+The **T** button in the toolbar opens **Fonts**. There, you choose the font for your story's text. You can also add fonts from Google Fonts and other open source fonts. The editor copies an added font into your story, so it works offline. See [Fonts](/styling/#fonts).
 
 ## Testing your story
 
-**Run** (Ctrl+Enter, or Cmd+Enter on Mac) plays your story next to the script. It updates as you type, so you can see changes straight away without restarting. That includes your [stylesheets](/styling/), but a change to a [script](/javascript/) shows when you press **Restart**. When you follow a link in the story, the script moves to that section.
+**Run** (Ctrl+Enter, or Cmd+Enter on Mac) plays your story next to the script. The story updates as you type, so you can see changes immediately without a restart. This includes your [stylesheets](/styling/). But a change to a [script](/javascript/) shows only when you press **Restart**. When you follow a link in the story, the script moves to that section.
 
-- **Run from this section** (Ctrl+Shift+Enter, or Cmd+Shift+Enter on Mac) starts the story from the section the cursor is in.
-- **The flag button** lists your story's sections, to start the story at any of them. Sections marked with `@test`, which [set up a scene](/testing/#setting-up-a-scene) by setting the attributes it needs, come first. **From the beginning**, at the top, plays the story from its start again.
-- **Back** steps backwards through your story, one section or passage at a time. Use it to try a different choice without playing through from the start.
+- **Run from this section** (Ctrl+Shift+Enter, or Cmd+Shift+Enter on Mac) starts the story from the section that the cursor is in.
+- **The flag button** lists your story's sections, so you can start the story at any of them. The sections marked with `@test` are first. Each of these sections [sets up a scene](/testing/#setting-up-a-scene), with the attributes that the scene needs. **From the beginning**, at the top, plays the story from its start again.
+- **Back** goes back through your story, one section or passage at a time. Use it to try a different choice without playing from the start again.
 - **Restart** starts your story again.
-- **The sun or moon button** shows the story in light or dark mode, so you can check your [styles](/styling/) in both without changing the editor's own theme. Changing the theme in **Settings** puts the preview back to following it.
+- **The sun or moon button** shows the story in light or dark mode. So you can check your [styles](/styling/) in both, without changing the editor's own theme. If you change the theme in **Settings**, the preview follows the editor's theme again.
 
-**Play in a new tab**, in the menu on the arrow beside **Run**, opens your story as players will see it.
+**Play in a new tab** opens your story as players see it. It is in the menu on the arrow next to **Run**.
 
-Below the story, **Attributes** shows the values your story has set. This is useful for checking that your `@set` directives and `{{set}}` helpers are doing what you expect.
+Below the story, **Attributes** shows the values that your story set. Use it to make sure that your `@set` directives and `{{set}}` helpers do what you expect.
 
-See [Testing your story](/testing/) for more ways to test, such as playing at random and playthrough tests.
+For more ways to test, such as playing at random and playthrough tests, see [Testing your story](/testing/).
 
-On a phone, the editor shows the script, the outline, the map or the story, with buttons in the toolbar to switch between them.
+On a phone, the editor shows the script, the outline, the map or the story. Use the buttons in the toolbar to change between them.
 
 ## Publishing your story
 
-When your story is ready, use the **File** menu to publish it. See [Publishing your story](/publishing/) for the options, and for where to put it.
+When your story is ready, use the **File** menu to publish it. For the options, and for where to put your story, see [Publishing your story](/publishing/).
 
 ## Opening Squiffy 5 stories
 
-If you open a story that uses the Squiffy 5 text processor syntax, such as `{if x:...}`, the editor offers to convert it. Review the changes afterwards, and use Undo if you want to go back. Anything that can't be converted automatically is marked as a problem. See [Coming from Squiffy 5](/coming-from-squiffy-5/).
+If you open a story that uses the Squiffy 5 text processor syntax, such as `{if x:...}`, the editor offers to convert it. After the conversion, look at the changes. To go back, use Undo. The editor marks as a problem each thing that it cannot convert automatically. See [Coming from Squiffy 5](/coming-from-squiffy-5/).
 
 ## Opening Twine stories
 
-**Open file** can also open a [Twine](https://twinery.org/) story, written in Harlowe or SugarCube: its published or archive HTML file, or a Twee file, on its own or in a `.zip` file. The editor asks before converting it to Squiffy. The converted story has a file called `twine-import.txt`, which lists anything that couldn't be converted exactly. See [Converting a Twine story](/converting-from-twine/).
+**Open file** can also open a [Twine](https://twinery.org/) story that uses Harlowe or SugarCube. You can open:
 
-If you paste a Twine story into the script, as Twee text, the editor offers to convert it into a new story instead, leaving the story you pasted into as it was. A link written as Twine writes it, such as `[[Go in->Cave]]`, gets a warning, with a quick fix that changes it to Squiffy's `[[Go in]](Cave)`.
+- its published or archive HTML file
+- a Twee file
+- either of these in a `.zip` file
+
+The editor asks before it converts the story to Squiffy. The converted story has a file called `twine-import.txt`, which lists what the editor could not convert exactly. See [Converting a Twine story](/converting-from-twine/).
+
+If you paste a Twine story into the script, as Twee text, the editor offers to convert it into a new story. The story that you pasted into does not change.
+
+A link in Twine's format, such as `[[Go in->Cave]]`, gets a warning. Its quick fix changes it to Squiffy's format: `[[Go in]](Cave)`.
 
 ## Opening Quest gamebooks
 
-**Open file** can also open a gamebook made in [Quest Viva](https://questviva.com), or Quest 5 as it was known before: a `.quest` file, with the images and sounds it uses, the `.aslx` file Quest saves, or a `.zip` file with the `.aslx` file and its images and sounds in it, such as a game you download from Quest Viva. The editor asks before converting it to Squiffy. The converted story has a file called `quest-import.txt`, which lists anything that couldn't be converted exactly. See [Converting a Quest gamebook](/converting-from-quest/).
+**Open file** can also open a gamebook made in [Quest Viva](https://questviva.com), or in Quest 5, which was Quest Viva's earlier name. You can open:
+
+- a `.quest` file, which contains the images and sounds that the gamebook uses
+- the `.aslx` file that Quest saves
+- a `.zip` file that contains the `.aslx` file and its images and sounds, such as a game that you download from Quest Viva
+
+The editor asks before it converts the gamebook to Squiffy. The converted story has a file called `quest-import.txt`, which lists what the editor could not convert exactly. See [Converting a Quest gamebook](/converting-from-quest/).
 
 ## Settings
 
-**Settings**, in the ⋯ menu, chooses a light or dark theme (or matching your system) and the size of the text in the script.
+In **Settings**, in the ⋯ menu, you choose a light or dark theme, or a theme that matches your system. You also choose the size of the text in the script.
 
 <Screenshot name="editor-settings" alt="The editor's Settings, with the theme (light, dark or matching the system) and the editor's text size" />
