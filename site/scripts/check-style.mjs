@@ -38,6 +38,9 @@ const skillDir = join(__dirname, "..", "..", "plugins", "squiffy", "skills", "sq
 // rewritten to them.
 const STE_PAGES = [
   "cli.mdx",
+  "editor.mdx",
+  "story-map.mdx",
+  "vscode.mdx",
 ];
 
 // These pages get the lighter check: steps and words only.
