@@ -1,0 +1,66 @@
+name: VS Code extension
+
+# A smoke test of the VS Code extension in VS Code for the web (e2e/vscode/,
+# playwright.vscode.config.ts): that it starts, and its language server, preview and story map
+# work. Only when something it's built from changes, including package-lock.json, for Dependabot's
+# updates.
+on:
+  push:
+    branches: [ main ]
+    paths: &paths
+      - "vscode/**"
+      - "compiler/**"
+      - "runtime/**"
+      - "packager/**"
+      - "graph-map/**"
+      - "app/**"
+      - "e2e/vscode/**"
+      - "playwright.vscode.config.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/vscode-e2e.yml"
+  pull_request:
+    branches: [ main ]
+    paths: *paths
+
+jobs:
+  vscode-e2e:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Use Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the extension
+        run: npx lerna run build --scope squiffy --include-dependencies
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      # vscode-test-web downloads the latest stable VS Code for the web, unless it has it already
+      - name: Cache VS Code for the web
+        uses: actions/cache@v6
+        with:
+          path: node_modules/.cache/vscode-test-web
+          key: vscode-test-web-${{ hashFiles('package-lock.json') }}
+          restore-keys: vscode-test-web-
+
+      - name: Test
+        run: npm run test:vscode
+
+      - name: Upload report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: vscode-e2e-report
+          path: playwright-report/
+          retention-days: 7

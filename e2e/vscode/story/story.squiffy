@@ -1,0 +1,9 @@
+@title Smoke test
+@start hall
+
+[[hall]]:
+You're in the hall. Go to the [[kitchen]], or the [[cellar]].
+
+[[kitchen]]:
+The kitchen is warm.
+@end
