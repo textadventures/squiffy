@@ -14,7 +14,9 @@
 //   - a word in AVOID_WORDS is used ("thus", "whilst" and so on)
 //
 // The tutorials (TUTORIAL_PAGES) teach in their own voice, so on those pages
-// only the numbered steps and AVOID_WORDS are checked.
+// only the numbered steps and AVOID_WORDS are checked. So are the sections in
+// LIGHT_SECTIONS, which keep their own voice on a page that is otherwise
+// STE-lite.
 //
 // Only these rules are checked. The rest of the style guide (one instruction
 // per step, the active voice, one word for one concept) needs a person.
@@ -50,6 +52,12 @@ const TUTORIAL_PAGES = [
   "tutorial.mdx",
   "tutorial-part-2.mdx",
 ];
+
+// Sections that get the lighter check too, by page and "## " heading. A
+// section runs to the next "## " heading, so its "### " subsections are in it.
+const LIGHT_SECTIONS = {
+  "coming-from-twine.mdx": ["Why Squiffy?"],
+};
 
 // The agent skill follows the rules too, because AI agents read it. Add a file
 // here when it is rewritten to them.
@@ -87,6 +95,8 @@ function proseBlocks(source) {
   // True while inside a numbered step: its indented paragraphs and nested
   // bullets are part of the step, so they get the procedural limit too.
   let inStep = false;
+  // The "## " heading that the line is under.
+  let section = null;
   const flush = () => {
     if (current) {
       blocks.push(current);
@@ -115,6 +125,10 @@ function proseBlocks(source) {
     // A line that is only HTML tags (a block element or a component) is not
     // prose. A line that starts with inline HTML or an autolink is.
     const onlyTags = /^(<[^>]+>\s*)+$/.test(line) && !/^<https?:/.test(line);
+    const h2 = line.match(/^##\s+(.*)$/);
+    if (h2) {
+      section = h2[1].trim();
+    }
     if (line === "" || line.startsWith("#") || line.startsWith("![") || onlyTags || line.startsWith(":::") || line.startsWith("import ")) {
       flush();
       continue;
@@ -125,7 +139,7 @@ function proseBlocks(source) {
         continue;
       }
       for (const cell of line.split("|").slice(1, -1)) {
-        blocks.push({ text: cell.trim(), line: i + 1, procedural: false });
+        blocks.push({ text: cell.trim(), line: i + 1, procedural: false, section });
       }
       continue;
     }
@@ -136,13 +150,13 @@ function proseBlocks(source) {
     }
     if (numbered || bullet) {
       flush();
-      current = { text: (numbered ?? bullet)[1], line: i + 1, procedural: Boolean(numbered) || (inStep && indented) };
+      current = { text: (numbered ?? bullet)[1], line: i + 1, procedural: Boolean(numbered) || (inStep && indented), section };
       continue;
     }
     if (current) {
       current.text += " " + line;
     } else {
-      current = { text: line, line: i + 1, procedural: inStep && indented };
+      current = { text: line, line: i + 1, procedural: inStep && indented, section };
     }
   }
   flush();
@@ -182,16 +196,19 @@ function wordCount(sentence) {
   return sentence.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
 }
 
-function isTutorial(path) {
-  return TUTORIAL_PAGES.includes(relative(docsDir, path).replaceAll("\\", "/"));
+function pageName(path) {
+  return relative(docsDir, path).replaceAll("\\", "/");
 }
 
 function checkPage(path) {
-  const light = isTutorial(path);
+  const page = pageName(path);
+  const tutorial = TUTORIAL_PAGES.includes(page);
+  const lightSections = LIGHT_SECTIONS[page] ?? [];
   const problems = [];
   const stats = { sentences: 0, words: 0, long: 0 };
   for (const block of proseBlocks(readFileSync(path, "utf8"))) {
     const found = sentences(block.text);
+    const light = tutorial || lightSections.includes(block.section);
     for (const [pattern, instead] of AVOID_WORDS) {
       const match = plainText(block.text).match(pattern);
       if (match) {

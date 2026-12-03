@@ -14,35 +14,29 @@ If you have a Twine story already, Squiffy can convert it for you: see [Converti
 
 ## Why Squiffy?
 
-Twine is a very good tool with a large community. If it works well for you, you do not need to change. But Squiffy does some things that Twine does not do.
+Twine is a great tool with a big community, and if it's working well for you, there's no need to switch. But there are some things Squiffy does that Twine doesn't.
 
-- **It finds problems for you.** As you write, the [editor](/editor/) and the [story map](/story-map/) show these problems:
-  - sections that the player cannot get to
-  - dead ends
-  - broken links
-  - attributes that you spelled incorrectly
-
-  From the [command line](/cli/), Squiffy can play your story hundreds of times at random. This finds errors and dead ends that you possibly never find yourself. Squiffy can also play again the playthroughs that you recorded, to make sure that the story still goes the same way. Twine marks broken links on its story map. But for the other problems, you must find them yourself, or use scripts that you find or write.
+- **It finds problems for you.** As you write, the [editor](/editor/) and the [story map](/story-map/) show sections the player can't reach and dead ends, as well as broken links, and attributes you've misspelled. From the [command line](/cli/), Squiffy can play your story hundreds of times at random, to find errors and dead ends you'd never come across yourself. It can also replay playthroughs you've recorded, to check the story still goes the way it did. Twine marks broken links on its story map, but the rest is up to you, or to scripts you find or write yourself.
 
   <Screenshot name="editor-problems" alt="The problems list below the script: a link to a missing section, a dead end and a section nothing links to, each with a quick fix" />
-- **The map and the text, side by side.** The editor shows the [story map](/story-map/) beside your script, or by itself if you prefer. You can drag on the map to add links and sections, and you can write a section beside the map. When you change the map or the text, the other one follows. In Twine, the map is the story, and you open each passage from the map to see its text.
+- **The map and the text, side by side.** The editor shows the [story map](/story-map/) beside your script, or on its own if you'd rather. You can add links and sections by dragging on the map, and write a section beside it, and whichever you change, the other follows. In Twine, the map is the story, and you open each passage from it to see its text.
 
   <Screenshot name="story-map" alt="The story map beside the script and the preview, with the way the player went in green" />
-- **Scenes that the player can explore.** A section can have [passages](/basic-concepts/). A passage is a piece of text that shows in the same section when the player clicks its link. The player can click passage links in any order, and the section's other links still work. Passages are for looking around a room, or asking someone questions, and they close when the player moves on. In Twine, you make this yourself, from link-reveal macros or from links between passages.
-- **An AI agent can write it, play it and check it.** From the command line, an agent can play a story one link at a time, check it and test it, and read the results. With the [Squiffy plugin for Claude Code](/writing-with-ai/), an agent can write a scene, play it, and correct the problems that it finds. You do not have to click through the scene yourself.
-- **Publishing is built in.** The editor can put your story on [textadventures.co.uk](/publishing/#publishing-to-textadventurescouk), and update it there when you change it. The site hosts the story free, and lists it so players can find it. The editor can also make a short story into [a link](/publishing/#sharing-a-link) that contains the story. You can send the link to anyone, with nothing to upload and no account to make. Twine gives you an HTML file, and you must find a place to put it.
-- **Your story is plain text.** A Squiffy story is a folder of `.squiffy` files, and you can divide the story into files as you like. You can write it in the editor, in VS Code with [Squiffy's extension](/vscode/), or in any text editor. You can keep it in Git, to see exactly what changed. A Twine story is an HTML file, unless you export it as Twee, or write in Twee with a compiler such as Tweego.
-- **Formatting is Markdown.** You possibly know Markdown already, from GitHub, Discord or Reddit. AI agents and text editors know it too. Harlowe and SugarCube each have their own markup.
-- **There is one language.** Everything in the docs, the editor's help and the examples works in every Squiffy story. In Twine, what you can write depends on the story format that you chose. Help for one story format does not work in a different one.
-- **It fits into your own page or app.** You can [embed a Squiffy story in a web page](/embedding/), or build it into a web app [with Vite](/embedding/#using-vite). Then you can control it from your own JavaScript.
+- **Scenes the player can explore.** A section can have [passages](/basic-concepts/): pieces of text that appear in the same section when the player clicks their links. The player can click them in any order, and the section's other links still work. They're made for looking around a room, or asking someone questions, and they close when the player moves on. In Twine, you'd build that yourself, out of link-reveal macros, or links back and forth between passages.
+- **An AI agent can write it, play it and check it.** The command line can play a story a link at a time, check it and test it, and print the results for an agent to read. With the [Squiffy plugin for Claude Code](/writing-with-ai/), an agent can write a scene, play through it, and fix what it finds, without you clicking through it yourself.
+- **Publishing is built in.** The editor can put your story on [textadventures.co.uk](/publishing/#publishing-to-textadventurescouk), which hosts it for free and lists it for players to find, and update it there when you change it. Or it can turn a short story into [a link](/publishing/#sharing-a-link) you can send to anyone, with the story inside it: nothing to upload, and no account to make. Twine gives you an HTML file, and finding somewhere to put it is up to you.
+- **Your story is plain text.** A Squiffy story is a folder of `.squiffy` files, which you can split up however you like. You can write it in the editor, in VS Code with [Squiffy's extension](/vscode/), or in any text editor, and keep it in Git to see exactly what changed. A Twine story is an HTML file, unless you export it as Twee, or write in Twee with a compiler like Tweego.
+- **Formatting is Markdown.** You may know it already, from GitHub, Discord or Reddit, and so does any AI agent, and any text editor. Harlowe and SugarCube each have their own markup.
+- **There's one language.** Everything in the docs, the editor's help and the examples works in every Squiffy story. In Twine, what you can write depends on the story format you chose, and help written for one doesn't work in another.
+- **It fits into your own page or app.** A Squiffy story can be [embedded in a web page](/embedding/), or built into a web app [with Vite](/embedding/#using-vite), and controlled from your own JavaScript.
 
-Twine does some things better:
+And some things Twine does better:
 
-- **A bigger community.** Twine has been popular for many years. So there are many more tutorials, templates, forum answers, add-ons and games to learn from.
-- **A choice of story formats.** You can choose Harlowe, SugarCube, Chapbook or Snowman, or write your own.
-- **Stories that are mostly code.** SugarCube in particular has a large JavaScript API, and many years of add-ons for it. Squiffy has [its own JavaScript functions](/javascript/), but there are not many add-ons for them yet.
+- **A bigger community.** Twine has been popular for many years, so there are far more tutorials, templates, forum answers, add-ons, and games to learn from.
+- **A choice of story formats.** You can pick Harlowe, SugarCube, Chapbook or Snowman, or write your own.
+- **Stories that are mostly code.** SugarCube in particular has a large JavaScript API, and years of add-ons built on it. Squiffy has [its own JavaScript functions](/javascript/), but much less built on them so far.
 
-For the smaller differences in the language, see [What Twine has that Squiffy doesn't](#what-twine-has-that-squiffy-doesnt).
+For the smaller differences in the language itself, see [What Twine has that Squiffy doesn't](#what-twine-has-that-squiffy-doesnt).
 
 ## The same story, three ways
 
