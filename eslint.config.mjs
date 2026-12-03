@@ -26,8 +26,8 @@ export default defineConfig([
         },
     },
     {
-        // The desktop app's and VS Code extension's build scripts run in Node
-        files: ["desktop/scripts/**", "vscode/esbuild.mjs"],
+        // The desktop app's and VS Code extension's build scripts, and the site's style check, run in Node
+        files: ["desktop/scripts/**", "vscode/esbuild.mjs", "site/scripts/*.mjs"],
         languageOptions: {
             globals: {
                 URL: "readonly",

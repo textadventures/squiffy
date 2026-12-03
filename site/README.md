@@ -10,3 +10,5 @@ PUBLIC_BETA_SITE=true npm run build
 ```
 
 See "Docs site" in [CLAUDE.md](../CLAUDE.md), including how to get a docs fix onto squiffystory.com between releases.
+
+Pages are being rewritten in "STE-lite", short sentences and everyday words. The rules are in [docs-style-guide.md](docs-style-guide.md), and `npm run check-style` checks the pages that follow them.

@@ -9,6 +9,7 @@
     "build:examples": "tsx scripts/build-examples.ts",
     "build": "npm run build:examples && astro build && npm run check-redirects",
     "check-redirects": "tsx scripts/check-redirects.ts",
+    "check-style": "node scripts/check-style.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },
