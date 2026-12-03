@@ -6,86 +6,103 @@ sidebar:
 
 ## Installing
 
-As an alternative to the [web editor](https://app.squiffystory.com), Squiffy is also available as a command-line Node package. This runs on Windows, Mac and Linux.
+Squiffy is also a command-line Node package, as an alternative to the [web editor](https://app.squiffystory.com). It works on Windows, Mac and Linux.
 
-To install the Squiffy compiler, first [install Node.js](https://nodejs.org/).
+1. [Install Node.js](https://nodejs.org/).
+2. In your story's folder, run the CLI with `npx`:
 
-You can then run the CLI directly using `npx`, in your story's folder:
+   ```bash
+   npx @textadventures/squiffy-cli
+   ```
 
-```bash
-npx @textadventures/squiffy-cli
-```
-
-`npx` downloads Squiffy the first time, and runs it. Alternatively, install it globally:
+`npx` downloads Squiffy the first time, then runs it. You can also install Squiffy globally:
 
 ```bash
 npm install @textadventures/squiffy-cli -g
 ```
 
-Then you can run it as `squiffy-packager`.
+Then run it as `squiffy-packager`.
 
 ## Usage
 
-A Squiffy story is a folder with a [`squiffy.json` project file](/project-file/) in it, which names the story's main `.squiffy` file. Every story made in the [editor](https://app.squiffystory.com) has one, and so does every story converted by the CLI. To start one by hand, create the folder, write your story in a `.squiffy` file, and add a `squiffy.json` next to it as shown in [The project file](/project-file/#adding-a-project-file).
+A Squiffy story is a folder with a [`squiffy.json` project file](/project-file/) in it. This file names the story's main `.squiffy` file. Every story made in the [editor](https://app.squiffystory.com) has one. So does every story that the CLI converts.
 
-Squiffy files are text files with a `.squiffy` file extension. You can write them in any text editor - Notepad, [VS Code](https://code.visualstudio.com/), [Sublime Text](https://www.sublimetext.com/), TextEdit etc. In VS Code, Squiffy's [extension](/vscode/) adds problems as you type and a live preview.
+To start a story by hand:
 
-To turn your story into a working browser-based game, go to its folder in a command prompt and type:
+1. Make a folder.
+2. Write your story in a `.squiffy` file in the folder.
+3. Add a `squiffy.json` next to it, as [The project file](/project-file/#adding-a-project-file) shows.
+
+Squiffy files are text files with a `.squiffy` extension. You can write them in any text editor, such as Notepad, [VS Code](https://code.visualstudio.com/), [Sublime Text](https://www.sublimetext.com/) or TextEdit. In VS Code, Squiffy's [extension](/vscode/) shows problems as you type, and a live preview.
+
+To make your story into a game that plays in a browser, go to its folder in a command prompt and type:
 
 ```bash
 npx @textadventures/squiffy-cli
 ```
 
-Giving it the folder, or the main file named in `squiffy.json`, does the same. Every `.squiffy`, `.css` and `.js` file in the folder is part of the story.
+You can also give the folder, or the main file that `squiffy.json` names. The result is the same. Every `.squiffy`, `.css` and `.js` file in the folder is part of the story.
 
-Squiffy writes the game to a `build` folder next to `squiffy.json`, so it's kept apart from your story's own files:
+Squiffy writes the game to a `build` folder next to `squiffy.json`, so it is separate from your story's files:
 - `index.html` - the main HTML page
 - `squiffy.css` - Squiffy's own styles
 - `story.js` - your compiled story
 - `squiffy.runtime.global.js` - the Squiffy runtime
 
-It copies the story's stylesheets and scripts there too, with its images and other files, so the `build` folder is the whole published story. `--zip` and `--scriptonly` write there as well, and `--serve` serves it. Files left in the `build` folder from an earlier build aren't removed, so delete the folder first if you want a clean copy.
+Squiffy also copies the story's stylesheets, scripts, images and other files to the `build` folder. So the `build` folder is the complete published story. `--zip` and `--scriptonly` also write to it, and `--serve` serves it. Squiffy does not remove files from an earlier build. For a clean copy, delete the folder first.
 
-Launch `build/index.html` to play the game.
+Open `build/index.html` to play the game.
 
-The `build` folder can now be uploaded anywhere, and it will run entirely locally in the player's web browser (your `.squiffy` files don't need to be included).
+You can upload the `build` folder to any web server. The game runs completely in the player's browser. You do not need to upload your `.squiffy` files.
 
-The browser's local storage will be used to save the state of the game. This means the player can close their browser, and the next time they go back to that page, the game will resume from where they left off.
+The game saves its state in the browser's local storage. So the player can close the browser, then go back to the page later and continue from the same place.
 
-**Note: Even if you recompile a game, the previous state will still be loaded.** This means that after making a change to your game, you'll need to click the Restart button at the top of the screen to see your changes.
+**Note: The game loads the saved state even after you compile it again.** So after you change your game, click the Restart button at the top of the screen to see your changes.
 
 ### Stories without a squiffy.json
 
-Give Squiffy a `.squiffy` file that isn't the main file in `squiffy.json`, or one in a folder with no `squiffy.json`, and it builds just that file and whatever it `@import`s:
+You can give Squiffy a `.squiffy` file that is not the main file in `squiffy.json`, or a file in a folder that has no `squiffy.json`. Then Squiffy builds only that file and the files that it `@import`s:
 
 ```bash
 npx @textadventures/squiffy-cli mygame.squiffy
 ```
 
-The four files are written next to it, rather than to a `build` folder. Squiffy says when it does this. So a folder can still hold several separate stories.
+Squiffy writes the four files next to the `.squiffy` file, not to a `build` folder, and tells you that it did this. So one folder can hold several separate stories.
 
-A story without a `squiffy.json` uses Squiffy 6's rules for [setting attributes](/attributes/#setting-attributes), so Squiffy 6 stories still build unchanged. To bring one up to date, see [Converting from Squiffy 6](#converting-from-squiffy-6).
+A story without a `squiffy.json` uses Squiffy 6's rules for [setting attributes](/attributes/#setting-attributes). So Squiffy 6 stories still build with no changes. To update a Squiffy 6 story, see [Converting from Squiffy 6](#converting-from-squiffy-6).
 
 ### Errors and warnings
 
-If your script has a problem, Squiffy prints it with the file and line number:
+If your script has a problem, Squiffy shows it with the file and the line number:
 
 ```text
 WARNING: mygame.squiffy line 12: In section 'kitchen' there is a link to a section called [[cellar]], which doesn't exist
 ERROR: mygame.squiffy line 30: Can't add passage "look" as no section has been created.
 ```
 
-A warning, such as a link to a section or passage that doesn't exist, points at the line the problem is on, and the game is still created. A hint, such as an `@import` that isn't needed, is a suggestion. An error stops the game being created, so fix it and run Squiffy again.
+There are three kinds of problem:
+
+- A **warning**, such as a link to a section or passage that does not exist, shows the line that has the problem. Squiffy still makes the game.
+- A **hint**, such as an `@import` that is not necessary, is a suggestion.
+- An **error** stops Squiffy making the game. Correct it, then run Squiffy again.
 
 ## Checking a story
 
-Use `--check` to look for problems without building anything:
+To find problems without building anything, use `--check`:
 
 ```bash
 npx @textadventures/squiffy-cli --check
 ```
 
-As well as the errors and warnings a build shows, this finds the problems the [editor](/editor/) shows: sections that can't be reached from the start of the story (unless they're [for testing](/testing/#setting-up-a-scene)), dead ends, which are sections with no way out that aren't marked with `@end`, sections marked with `@end` that link to another section, links from the story to a [`@test` section](/testing/#setting-up-a-scene), which is left out of the published story, and [sound on the story's first screen](/images-and-files/#music-and-sound), which browsers won't play until the player clicks something. Each problem is shown with its file, line and column:
+This finds the errors and warnings that a build shows. It also finds the problems that the [editor](/editor/) shows:
+
+- Sections that the player cannot get to from the start of the story. Sections that are [for testing](/testing/#setting-up-a-scene) are not included.
+- Dead ends. A dead end is a section with no way out that is not marked with `@end`.
+- Sections marked with `@end` that link to another section.
+- Links from the story to a [`@test` section](/testing/#setting-up-a-scene). The published story does not include `@test` sections.
+- [Sound on the story's first screen](/images-and-files/#music-and-sound). Browsers do not play it until the player clicks something.
+
+Each problem has its file, line and column:
 
 ```text
 story.squiffy:12:5: warning: The section "cellar" has no way out, as it has no links to another section. If it's one of the story's endings, add @end to say so. [squiffy/dead-end]
@@ -94,21 +111,40 @@ story.squiffy:12:5: warning: The section "cellar" has no way out, as it has no l
 0 errors, 1 warning.
 ```
 
-The errors include mistakes in `{{...}}` text that would stop a section or passage being shown, such as an expression that needs an `=` (`{{round + 1}}` rather than `{{= round + 1}}`), or an `{{#unless}}` closed by `{{/if}}`. These stop the story building, as the build and the editor report them too:
+Some errors are mistakes in `{{...}}` text that stop Squiffy showing a section or passage. For example:
+
+- An expression without its `=`, such as `{{round + 1}}` in place of `{{= round + 1}}`.
+- An `{{#unless}}` that `{{/if}}` closes.
+
+These errors stop the story building, because the build and the editor also report them:
 
 ```text
 story.squiffy:7:19: error: In section 'start', {{round + 1}} isn't valid Handlebars. To show the result of an expression, start it with "=": {{= round + 1}} [squiffy/template-syntax]
 ```
 
-So is [JavaScript](/javascript/) that isn't valid, which would stop the whole published story from running. That's often a line of story text that's indented by mistake at the start of a section or passage, so it's read as JavaScript (`squiffy/javascript-syntax`).
+[JavaScript](/javascript/) that is not valid is also an error, because it stops the whole published story from running. Often, the cause is a line of story text that is indented by mistake at the start of a section or passage. Squiffy then reads that line as JavaScript (`squiffy/javascript-syntax`).
 
-The build, the editor and `--check` also warn about a `{{name}}` that isn't a helper when nothing in the story sets an attribute called `name`, as it shows nothing. That's usually a typo, such as `{{glod}}` for `{{gold}}`, or a [helper of your own](/javascript/#creating-custom-helpers) that hasn't been added. An attribute counts as set if the story sets it anywhere: with `@set`, `@inc`, a link, `{{set}}`, a [text box](/player-input/), an [embed](/basic-concepts/#parameters), or `squiffy.set("name", ...)` in its JavaScript.
+The build, the editor and `--check` also warn about a `{{name}}` that shows nothing. This is a `{{name}}` that is not a helper, when nothing in the story sets an attribute called `name`. Usually it is a typing mistake, such as `{{glod}}` for `{{gold}}`. Or it is a [helper of your own](/javascript/#creating-custom-helpers) that you did not add yet.
 
-It finishes with an exit code of 1 if there are any errors.
+An attribute counts as set if the story sets it anywhere. It can do this with:
+
+- `@set` or `@inc`
+- a link
+- `{{set}}`
+- a [text box](/player-input/)
+- an [embed](/basic-concepts/#parameters)
+- `squiffy.set("name", ...)` in the story's JavaScript
+
+If there are errors, Squiffy finishes with an exit code of 1.
 
 ### Turning off a warning
 
-A warning can be wrong about your story, or be something you've chosen to do. If the page your story is [embedded](/embedding/) in always has a click first, music on the first screen will play, and an attribute your JavaScript sets in a way Squiffy can't see, such as `squiffy.set(name, ...)` with a name that's worked out as it runs, is set after all. To turn a warning off, put a comment in the section it's about, naming the warning's code (what comes after `squiffy/` in the brackets):
+A warning can be incorrect for your story, or it can be about something that you did on purpose. For example:
+
+- Your story is [embedded](/embedding/) in a page where the player always clicks first. Then music on the first screen does play.
+- Your JavaScript sets an attribute in a way that Squiffy cannot see. An example is `squiffy.set(name, ...)`, where the story calculates `name` as it runs.
+
+To turn off a warning, put a comment in the section that the warning is about. In the comment, give the warning's code. The code is the text after `squiffy/` in the brackets:
 
 ```squiffy
 [[start]]:
@@ -117,16 +153,18 @@ A warning can be wrong about your story, or be something you've chosen to do. If
 Welcome aboard.
 ```
 
-That turns the warning off for that section and its passages. A comment in the [master section](/basic-concepts/#master-sections-and-passages) turns it off for the whole story. After the code, you can name which attributes an `unknown-name` warning is turned off for, so others are still reported:
+This turns off the warning for that section and its passages. A comment in the [master section](/basic-concepts/#master-sections-and-passages) turns it off for the whole story.
+
+For an `unknown-name` warning, you can give attributes after the code. Then the warning is off only for those attributes, and Squiffy still reports the others:
 
 ```squiffy
 [[]]:
 {{!-- squiffy-ignore unknown-name board score --}}
 ```
 
-Players don't see the comment. It's part of the section's text, so if the section has JavaScript, put it after that. In the editor, the quick fix for these warnings adds it for you. Errors can't be turned off.
+Players do not see the comment. It is part of the section's text, so if the section has JavaScript, put the comment after the JavaScript. In the editor, the quick fix for these warnings adds the comment for you. You cannot turn off errors.
 
-To turn a warning off for the whole story without a comment, list it in your [project file](/project-file/)'s `ignore`, in the same way as in a comment. For a short story where you don't mind sections having no way out, or for the stories you make from this site's samples, which are often only part of a story:
+You can also turn off a warning for the whole story without a comment. List it in your [project file](/project-file/)'s `ignore`, as you would in a comment. For example, do this for a short story where sections with no way out are not a problem. Or do it for stories that you make from this site's samples, which are often only part of a story:
 
 ```json
 "ignore": ["dead-end"]
@@ -134,7 +172,7 @@ To turn a warning off for the whole story without a comment, list it in your [pr
 
 ## Playing a story from the command line
 
-Use `--play` to play a story as text, without a browser. Squiffy shows the text the player would see, with the links they can click in `[brackets]`, and lists the links, with where each one goes:
+To play a story as text without a browser, use `--play`. Squiffy shows the text that the player sees, with the links in `[brackets]`. Then it lists the links, and where each one goes:
 
 ```bash
 npx @textadventures/squiffy-cli --play
@@ -150,7 +188,7 @@ Choices (in section "intro"):
   2. look around -> passage "look around"
 ```
 
-A section without a name of its own, one that starts with a `+++` or `---` line, is called by that line and the named section before it, such as `the "+++Continue..." after "cellar"`, or `the second "+++Continue..." after "cellar"` if there's more than one.
+Some sections have no name, because they start with a `+++` or `---` line. Squiffy calls such a section by that line and the named section before it. For example: `the "+++Continue..." after "cellar"`. If there is more than one, Squiffy counts them: `the second "+++Continue..." after "cellar"`.
 
 To click a link, add `--choose` with the link's text or its number:
 
@@ -158,11 +196,19 @@ To click a link, add `--choose` with the link's text or its number:
 npx @textadventures/squiffy-cli --play --choose "look around"
 ```
 
-You can add `--choose` as many times as you like, and the links are clicked in order. To click a lot of them, put them in a file, one on each line, and give it with `--choices links.txt`. Blank lines, and lines starting with `# `, are left out. The links in the file are clicked first, then any `--choose`.
+You can add `--choose` as many times as necessary. Squiffy clicks the links in order.
+
+To click a lot of links, put them in a file, one link on each line. Then give the file with `--choices links.txt`. Squiffy skips blank lines, and lines that start with `# `. It clicks the links in the file first, then the `--choose` links.
 
 ### Playing a few links at a time
 
-Add `--save` with a file name to carry on from where you left off. Squiffy loads the game saved in the file, if there is one, clicks the links you give it, and saves the game there again. So you can play a story a link or two at a time, deciding what to click next from what you see:
+To continue from where you stopped, add `--save` with a file name. Squiffy then does these things:
+
+1. If the file exists, Squiffy loads the game from it.
+2. Squiffy clicks the links that you give.
+3. Squiffy saves the game to the file again.
+
+So you can play a story one or two links at a time. Look at what Squiffy shows, then decide which link to click next:
 
 ```bash
 npx @textadventures/squiffy-cli --play --save game.json
@@ -170,61 +216,86 @@ npx @textadventures/squiffy-cli --play --save game.json --choose "Go inside"
 npx @textadventures/squiffy-cli --play --save game.json --choose 2
 ```
 
-The saved game keeps the text that's on the screen, so if you change the story, that text stays as it was, though what comes next is from your changes. Delete the file, or use `--start`, to start again. The file also keeps the story's [attributes that last between playthroughs](/attributes/#attributes-that-last-between-playthroughs), which `--start` carries on into the new game, so you can try playing the story a second time. Deleting the file clears them too.
+The saved game keeps the text that is on the screen. If you change the story, that text does not change, but what comes next uses your changes. To start again, delete the file or use `--start`.
+
+The file also keeps the story's [attributes that last between playthroughs](/attributes/#attributes-that-last-between-playthroughs). `--start` keeps these attributes in the new game, so you can try playing the story a second time. When you delete the file, you also delete them.
 
 ### Playing in one go
 
-Each `--play` loads the story and gets it ready to play, which takes a second or so. That's fine for a few links, but slow for a story that takes a hundred clicks to finish. Add `--interactive` to keep playing in one go instead: Squiffy shows the start, then reads a link to click from each line you type (or that a program writes to it), shows what happens, and waits for the next, until the input ends (Ctrl+D in a terminal).
+Each `--play` loads the story and gets it ready, which takes about a second. This is fine for a few links, but slow for a story that needs a hundred clicks. For a long story, add `--interactive` to play in one go:
 
 ```bash
 npx @textadventures/squiffy-cli --play --interactive
 ```
 
-Each line is a link's text or number, like `--choose`, or one of these:
+Squiffy shows the start of the story. Then it reads each line that you type, or that a program writes. It clicks the link on that line, shows what happens, and waits for the next line. It stops when the input ends. In a terminal, press Ctrl+D to end the input.
 
-- `:input attribute=value` puts text in a [text box](/player-input/), like `--input`: the one on the screen now, even if it's been filled in already, and any shown later.
+Each line is a link's text or number, as with `--choose`. It can also be one of these:
+
+- `:input attribute=value` puts text in a [text box](/player-input/), as `--input` does. This is the text box on the screen now, even if it has text already, and any text box shown later.
 - `:attributes` shows the story's [attributes](/attributes/).
 
-A link that isn't there doesn't stop play: Squiffy says what the links are, and reads the next line. `--choose` and `--choices` links are clicked first, before any lines are read, and with `--save`, the game is saved after every line. With `--record`, the test is recorded when the input ends, without any links that weren't there.
+If a link is not there, play does not stop. Squiffy tells you which links there are, then reads the next line.
 
-With `--json`, the output for each line is the same JSON as `--play --json`, all on one line, so a program, such as a script an AI agent writes to play a long story, can write a line and read a line back. Its `steps` are the steps that line took: none for a link that isn't there, or a `:input`.
+- Squiffy clicks the `--choose` and `--choices` links first, before it reads any lines.
+- With `--save`, Squiffy saves the game after every line.
+- With `--record`, Squiffy records the test when the input ends. The test does not include links that were not there.
+
+With `--json`, the output for each line is the same JSON as `--play --json`, on one line. So a program can write a line and read a line back. For example, an AI agent can write a script that plays a long story this way. The JSON's `steps` are the steps that the line took. A link that is not there, and an `:input` line, take no steps.
 
 ### Other options
 
-- `--input attribute=value` puts text in a [text box](/player-input/), when there is one for that attribute on the screen. Add it once for each text box.
-- `--start section` starts at another section.
+- `--input attribute=value` puts text in a [text box](/player-input/), if there is one for that attribute on the screen. Add it once for each text box.
+- `--start section` starts at a different section.
 - `--attributes` shows the story's [attributes](/attributes/) at the end.
-- `--seed 42` makes anything random in the story, such as [`{{random}}`](/dynamic-text/#random), happen the same way every time.
+- `--seed 42` makes random things in the story, such as [`{{random}}`](/dynamic-text/#random), happen the same way every time.
 
-Any errors in the story, such as a mistake in its JavaScript, are shown where they happen, and Squiffy finishes with an exit code of 1. Time passes at once: animations finish straight away, and a [`{{goto}}`](/basic-concepts/#go-to-another-section) with `after=` happens without waiting. [`{{#every}}`](/dynamic-text/#repeating-text) text is shown again and again too, until it stops, or until it has been shown 20 times in a row with nothing else to wait for, when play carries on with the text as it is then. Text from `{{#animate "continue"}}` is shown as a link to click. Script files that a story adds to its page aren't run.
+Squiffy shows errors in the story where they happen, such as a mistake in its JavaScript. Then it finishes with an exit code of 1.
+
+Time does not pass as it does in a browser:
+
+- Animations finish immediately.
+- A [`{{goto}}`](/basic-concepts/#go-to-another-section) with `after=` happens without a wait.
+- Squiffy shows [`{{#every}}`](/dynamic-text/#repeating-text) text again and again, until it stops. If it shows the text 20 times and there is nothing else to wait for, play continues with the text as it is then.
+- Squiffy shows text from `{{#animate "continue"}}` as a link to click.
+
+Squiffy does not run script files that a story adds to its page.
 
 ### Playing at random
 
-Use `--random` to play the story many times, clicking links at random, to find problems you might not come across yourself:
+To play the story many times, with random clicks, use `--random`. This can find problems that you possibly do not see yourself:
 
 ```bash
 npx @textadventures/squiffy-cli --random
 ```
 
-It plays 20 times, or as many as you say (`--random 100`), clicking up to 200 links each time, or as many as you say with `--steps`. Text boxes are filled in with something that fits. Then it lists the sections and passages it never got to, the endings it reached, and any problems: errors, and dead ends it got stuck at. For each problem, it gives the options to play the story to it again:
+By default, Squiffy plays 20 times. To change this, give a number, such as `--random 100`. Each time, Squiffy clicks a maximum of 200 links. To change this, use `--steps`. Squiffy puts suitable text in text boxes.
+
+At the end, Squiffy lists:
+
+- the sections and passages that it did not get to
+- the endings that it got to
+- the problems: errors, and dead ends where it could not continue
+
+For each problem, Squiffy gives the options that play the story to that problem again:
 
 ```text
 Error in section "shop" (4 times): gold is not defined
   To get there: --play --seed 1234 --choose 'Go inside' --choose 'Buy a coffee'
 ```
 
-When it takes more than five links to get to a problem, they're written to a file for `--choices`, in a `random` folder where the story is built (the `build` folder, or next to the file for a story without a `squiffy.json`):
+If it takes more than five links to get to a problem, Squiffy writes the links to a file for `--choices`. The file is in a `random` folder in the folder where the story is built. That is the `build` folder or, for a story without a `squiffy.json`, the story file's folder:
 
 ```text
 Dead end in section "Ending" (20 times): There are no links to click, and the section isn't marked @end.
   To get there: --play --seed 7 --choices build/random/problem-1.txt
 ```
 
-Use the same `--seed` to play the same way again.
+To play the same way again, use the same `--seed`.
 
 ## Testing a story
 
-A playthrough test is a way through your story that you've recorded, to play again after you've changed the story, to check it still goes the same way. Tests run from the command line, so they can run in a CI workflow too, such as GitHub Actions, every time you push a change.
+A playthrough test is a way through your story that you record. After you change the story, you play the test again, to make sure the story still goes the same way. Tests run from the command line. So they can also run in a CI workflow, such as GitHub Actions, each time you push a change.
 
 ### Recording a test
 
@@ -234,9 +305,13 @@ Add `--record` to `--play`, with the file to record the test to:
 npx @textadventures/squiffy-cli --play --input name=Sam --choose "Go inside" --choose "Buy a coffee" --record tests/coffee.squiffy-test
 ```
 
-Squiffy plays the story as usual, and writes down the links clicked, and after each one, the sections and passages it went to, and the [attributes](/attributes/) it changed. It also writes down the seed, any `--input` and any `--start`, so the test plays the story the same way every time, including anything random. Give a `--seed` to choose the seed, or Squiffy picks one. A test isn't recorded if play stops early, such as at a link that isn't there, or the story has an error.
+Squiffy plays the story as usual and records the links that it clicks. After each link, it records the sections and passages that the story went to, and the [attributes](/attributes/) that changed.
 
-The test is a text file, which you can read, and change by hand:
+Squiffy also records the seed, each `--input` and the `--start`. So the test plays the story the same way every time, including random things. To choose the seed, give a `--seed`. If you do not, Squiffy chooses one.
+
+Squiffy does not record a test if play stops early. For example, play stops at a link that is not there, or at an error in the story.
+
+The test is a text file, which you can read and change by hand:
 
 ```text
 # A playthrough of the story, recorded with --play --record.
@@ -256,34 +331,41 @@ set gold = 7
 set coffee = true
 ```
 
-A `> ` line is a link to click. `went` is a section the story went to, or a section and a passage. `set` is an attribute that changed, with its new value, and `unset` is one that was removed. The lines before the first `> ` are for the start of the story. The `turns`, `previous` and `previous_section` attributes, which change with every link clicked, are left out.
+- A `> ` line is a link to click.
+- `went` is a section that the story went to, or a section and a passage.
+- `set` is an attribute that changed, with its new value.
+- `unset` is an attribute that the story removed.
+
+The lines before the first `> ` are for the start of the story. The test does not include the `turns`, `previous` and `previous_section` attributes, because they change with every link.
 
 #### Ignoring attributes
 
-Some attributes are only the story's own bookkeeping, such as one that remembers whether some text has been shown. If you change how the story keeps track of that, the test fails, even though the story plays the same. To leave attributes out of a test, add `--ignore` when you record it, with the attributes' names. A `*` matches any characters, so `seen_*` ignores `seen_hall`, `seen_kitchen` and so on:
+Some attributes only help the story keep track of things. An example is an attribute that records whether the player saw some text. If you change how the story keeps track of this, the test fails, but the story plays the same.
+
+To leave attributes out of a test, add `--ignore` with their names when you record it. A `*` matches any characters. So `seen_*` ignores `seen_hall`, `seen_kitchen` and so on:
 
 ```bash
 npx @textadventures/squiffy-cli --play --choose "Go inside" --ignore told --ignore "seen_*" --record tests/coffee.squiffy-test
 ```
 
-This adds an `ignore` line to the test, before the first `went`, and the test doesn't record or compare those attributes:
+This adds an `ignore` line to the test, before the first `went`. The test does not record or compare those attributes:
 
 ```text
 seed 150030
 ignore told seen_*
 ```
 
-You can add an `ignore` line to a test you've already recorded too. `ignore *` ignores every attribute, so the test only checks the links, sections and passages. `--test --update` keeps a test's `ignore` lines when it records it again.
+You can also add an `ignore` line by hand to a test that you recorded before. `ignore *` ignores every attribute, so the test checks only the links, sections and passages. When `--test --update` records a test again, it keeps the test's `ignore` lines.
 
 ### Running the tests
 
-Use `--test` to run every `.squiffy-test` file in the story's folder, and the folders in it, apart from the `build` folder:
+To run every `.squiffy-test` file in the story's folder and its subfolders, use `--test`. Squiffy does not look in the `build` folder:
 
 ```bash
 npx @textadventures/squiffy-cli --test
 ```
 
-Add a file or folder to run just those tests: `--test tests/coffee.squiffy-test`. For each test that fails, Squiffy says where the story went differently, which is often enough to see what changed:
+To run only some tests, add a file or folder: `--test tests/coffee.squiffy-test`. For each test that fails, Squiffy shows where the story went a different way. Often this is enough to see what changed:
 
 ```text
 PASS tests/coffee.squiffy-test
@@ -294,54 +376,72 @@ FAIL tests/tea.squiffy-test
 2 tests: 1 passed, 1 failed.
 ```
 
-A test fails if a link it clicks isn't there any more, the story goes to a different section or passage, an attribute it doesn't ignore is set to something different, or there's an error. Squiffy finishes with an exit code of 1 if any test fails.
+A test fails if:
 
-A seed gives the same random choices with the same version of Squiffy. A later version may make them in a different way, such as shuffling a list differently, so a test whose story uses anything random can fail after updating Squiffy, even though the story hasn't changed. Check what's different, and record it again with `--update`.
+- a link that it clicks is not there now
+- the story goes to a different section or passage
+- an attribute that it does not ignore has a different value
+- there is an error
 
-If you changed the story on purpose, add `--update` to record the tests that fail again, as the story plays now. A test that stops at a link that isn't there any more, or has an error, can't be recorded again: change the link in the test file, or record it again with `--play --record`.
+If a test fails, Squiffy finishes with an exit code of 1.
+
+A seed gives the same random choices with the same version of Squiffy. A later version can make them in a different way, such as shuffling a list differently. So if your story uses random things, a test can fail after you update Squiffy, but the story did not change. Look at what is different, then record the test again with `--update`.
+
+If you changed the story on purpose, add `--update`. Squiffy then records each test that fails again, as the story plays now.
+
+Squiffy cannot record a test again if it stops at a link that is not there now, or at an error. Change the link in the test file, or record the test again with `--play --record`.
 
 ### For AI agents
 
-These options let an AI agent, such as Claude Code, check a story it's helping you write, and play through it, without a browser. Add `--json` to `--check`, `--play`, `--random` or `--test` to print the result as JSON, for the agent, or any other program, to read. To play a long story, a script can use [`--play --interactive --json`](#playing-in-one-go), which is much quicker than running `--play` again for every link. See [Writing with an AI agent](/writing-with-ai/), which also covers the Squiffy plugin for Claude Code.
+With these options, an AI agent such as Claude Code can check and play a story that it helps you write. It does not need a browser.
 
-Every `--json` result has `success`, which is `false` if the command found a problem. When something stops the command, such as a story that can't be found, the result is `{ "success": false, "errors": [...] }`, with a message for each problem. `--check` lists what it finds in `problems`, with `errorCount` and `warningCount`.
+- Add `--json` to `--check`, `--play`, `--random` or `--test` to get the result as JSON. The agent, or any other program, can read it.
+- To play a long story, a script can use [`--play --interactive --json`](#playing-in-one-go). This is much faster than running `--play` again for every link.
 
-To learn how to write a Squiffy story, an agent can read these docs as Markdown: [llms.txt](/llms.txt) introduces Squiffy and these options, [llms-full.txt](/llms-full.txt) has every page in one file, and [llms-small.txt](/llms-small.txt) leaves out the editor's pages and the long examples.
+See [Writing with an AI agent](/writing-with-ai/), which also tells you about the Squiffy plugin for Claude Code.
+
+Every `--json` result has `success`, which is `false` if the command found a problem. Sometimes a problem stops the command, such as a story that Squiffy cannot find. Then the result is `{ "success": false, "errors": [...] }`, with a message for each problem. `--check` lists what it finds in `problems`, with `errorCount` and `warningCount`.
+
+To learn how to write a Squiffy story, an agent can read these docs as Markdown:
+
+- [llms.txt](/llms.txt) introduces Squiffy and these options.
+- [llms-full.txt](/llms-full.txt) has every page in one file.
+- [llms-small.txt](/llms-small.txt) does not include the editor's pages and the long examples.
 
 ## Output Formats
 
-Squiffy supports different output formats depending on how you want to distribute your game.
+Squiffy has different output formats, for different ways to share your game.
 
 ### Standard (multiple files)
 
-The default output creates four separate files as described above. This is ideal for:
-- Hosting on a web server
-- Situations where you want to customize the HTML or CSS
-- Development and debugging (easier to inspect individual files)
+By default, Squiffy makes the four separate files that [Usage](#usage) describes. Use this format for:
+- a web server
+- an HTML page or CSS that you want to change
+- development and debugging, because each file is easier to look at
 
 ### Single HTML file (inline)
 
-Use `--inline` to create a single self-contained HTML file with all CSS, JavaScript, and story content embedded:
+To make one HTML file that contains all the CSS, the JavaScript and the story, use `--inline`:
 
 ```bash
 npx @textadventures/squiffy-cli --inline
 ```
 
-This creates just one file: `index.html`. This is ideal for:
-- Easy sharing (just send one file)
-- Uploading to platforms that only accept a single HTML file
-- Offline distribution
-- Embedding in other documents
+This makes only one file: `index.html`. Use this format to:
+- share the game easily, as one file
+- upload to a site that accepts only one HTML file
+- share the game offline
+- put the game in other documents
 
 ### Zip file
 
-Use `--zip` to also create a zip archive of the output files, called `output.zip`:
+To also make a zip file of the output files, use `--zip`. The zip file is called `output.zip`:
 
 ```bash
 npx @textadventures/squiffy-cli --zip
 ```
 
-You can combine this with `--inline` to create a zip containing just the single HTML file:
+You can use it with `--inline`, to make a zip file that contains only the one HTML file:
 
 ```bash
 npx @textadventures/squiffy-cli --inline --zip
@@ -349,25 +449,33 @@ npx @textadventures/squiffy-cli --inline --zip
 
 ### Images and other files
 
-Images, sounds and other files that your story [refers to](/images-and-files/) are included automatically, as long as they're in the story's folder or a folder below it:
+Squiffy includes the images, sounds and other files that your story [refers to](/images-and-files/). They must be in the story's folder, or in a folder below it.
 
-- With the standard output, they're copied into the `build` folder. For a story without a `squiffy.json`, they're already in the right place, next to `index.html`.
-- With `--zip`, they're added to `output.zip` at the same paths.
-- With `--inline`, they're embedded in `index.html` as data URIs, so the single file still works on its own. This makes the file about a third bigger than the files themselves, so large sound or video files are better shared with `--zip`.
+- With the standard output, Squiffy copies them into the `build` folder. For a story without a `squiffy.json`, they are already in the correct place, next to `index.html`.
+- With `--zip`, Squiffy adds them to `output.zip` at the same paths.
+- With `--inline`, Squiffy puts them in `index.html` as data URIs, so the one file still works by itself. This makes the file about a third bigger than the files themselves. So for large sound or video files, use `--zip`.
 
-Squiffy looks for file names in your story text, JavaScript and stylesheets with these extensions: `apng`, `avif`, `bmp`, `gif`, `ico`, `jpeg`, `jpg`, `png`, `svg`, `webp`, `aac`, `flac`, `m4a`, `mp3`, `oga`, `ogg`, `opus`, `wav`, `weba`, `m4v`, `mp4`, `ogv`, `webm`, `vtt`, `otf`, `ttf`, `woff`, `woff2` and `pdf`. File names with spaces aren't found, so either avoid spaces or write them as `%20` (e.g. `my%20cat.png`).
+Squiffy looks for file names in your story text, JavaScript and stylesheets. It finds file names with these extensions:
+
+- Images: `apng`, `avif`, `bmp`, `gif`, `ico`, `jpeg`, `jpg`, `png`, `svg`, `webp`
+- Sound: `aac`, `flac`, `m4a`, `mp3`, `oga`, `ogg`, `opus`, `wav`, `weba`
+- Video and subtitles: `m4v`, `mp4`, `ogv`, `webm`, `vtt`
+- Fonts: `otf`, `ttf`, `woff`, `woff2`
+- Documents: `pdf`
+
+Squiffy does not find file names that have spaces. Do not use spaces, or write each space as `%20`, for example `my%20cat.png`.
 
 ## Options
 
 ### HTTP Server
 
-Use `--serve` (or `-s`) to start a local HTTP server after compiling. Open the address it prints (e.g. `http://localhost:8282/`) in your browser to test your game:
+To start a local HTTP server after Squiffy compiles the story, use `--serve` (or `-s`). To test your game, open the address that Squiffy shows in your browser, such as `http://localhost:8282/`:
 
 ```bash
 npx @textadventures/squiffy-cli --serve
 ```
 
-Optionally specify a port using `--port` (or `-p`):
+To use a different port, add `--port` (or `-p`):
 
 ```bash
 npx @textadventures/squiffy-cli --serve --port 3000
@@ -375,63 +483,108 @@ npx @textadventures/squiffy-cli --serve --port 3000
 
 The default port is 8282.
 
-Only your computer can see the server. To play the story on a phone or another computer on the same network, use `--host 0.0.0.0`, then open the address with your computer's network address in place of `localhost` (such as `http://192.168.1.20:8282/`):
+Only your computer can see the server. To play the story on a phone or another computer on the same network:
 
-```bash
-npx @textadventures/squiffy-cli --serve --host 0.0.0.0
-```
+1. Add `--host 0.0.0.0`:
 
-A story served this way can [start at any section](/testing/#starting-at-a-later-section), to test a late scene without playing up to it: click the flag button above the story, or add `?start=` and a section's name to the address, such as `http://localhost:8282/?start=the vault`. The files in the `build` folder are the story [as it's published](/testing/#when-you-publish), which can't do this and doesn't have the story's `@test` sections, unless its `squiffy.json` sets `startAnywhere`.
+   ```bash
+   npx @textadventures/squiffy-cli --serve --host 0.0.0.0
+   ```
+
+2. Open the address, with your computer's network address in place of `localhost`, such as `http://192.168.1.20:8282/`.
+
+A story on this server can [start at any section](/testing/#starting-at-a-later-section). So you can test a late scene without playing up to it. Click the flag button above the story, or add `?start=` and a section's name to the address, such as `http://localhost:8282/?start=the vault`.
+
+The files in the `build` folder are the story [as you publish it](/testing/#when-you-publish). This version cannot start at any section, and does not include the story's `@test` sections. The exception is a story whose `squiffy.json` sets `startAnywhere`.
 
 ### Script only
 
-Use `--scriptonly` to generate *only* the `story.js` file, without overwriting the other files. This is useful when you've customized `index.html` and only want to update the story. (To change how the story looks, [use a stylesheet of your own](/styling/#where-to-put-your-styles) in place of editing `squiffy.css`, which is Squiffy's own styles, minified.)
+To make *only* the `story.js` file, use `--scriptonly`. Squiffy then does not overwrite the other files. Use this if you changed `index.html` and want to update only the story.
+
+To change how the story looks, do not edit `squiffy.css`, which is Squiffy's own styles, minified. [Use a stylesheet of your own](/styling/#where-to-put-your-styles).
 
 ```bash
 npx @textadventures/squiffy-cli --scriptonly
 ```
 
-You can optionally specify a custom filename:
+You can also give a file name:
 
 ```bash
 npx @textadventures/squiffy-cli --scriptonly myscript.js
 ```
+
 ### Converting from Twine
 
-Use `--convert-twine` to convert a [Twine](https://twinery.org/) story, written in Harlowe or SugarCube, to Squiffy. Give it Twine's published or archive HTML file, or a Twee file:
+To convert a [Twine](https://twinery.org/) story to Squiffy, use `--convert-twine`. The story can use Harlowe or SugarCube. Give Twine's published or archive HTML file, or a Twee file:
 
 ```bash
 npx @textadventures/squiffy-cli mygame.html --convert-twine
 ```
 
-This creates a folder next to the file, with the same name (`mygame` here), with the Squiffy story in it, and `twine-import.txt`, which lists anything that couldn't be converted exactly. To put it somewhere else, add `--out` and a folder that's empty or doesn't exist yet. See [Converting a Twine story](/converting-from-twine/) for what's converted, and how.
+Squiffy makes a folder next to the file, with the same name (`mygame` here). The folder contains:
+
+- the Squiffy story
+- `twine-import.txt`, which lists what Squiffy could not convert exactly
+
+To put the folder in a different place, add `--out` and a folder that is empty or does not exist yet. For what Squiffy converts, and how, see [Converting a Twine story](/converting-from-twine/).
 
 ### Converting from Quest
 
-Use `--convert-quest` to convert a gamebook made in [Quest Viva](https://questviva.com), or Quest 5 as it was known before, to Squiffy. Give it the `.quest` file, or the `.aslx` file Quest saves:
+To convert a gamebook made in [Quest Viva](https://questviva.com) to Squiffy, use `--convert-quest`. This also works for a gamebook made in Quest 5, which was Quest Viva's earlier name. Give the `.quest` file, or the `.aslx` file that Quest saves:
 
 ```bash
 npx @textadventures/squiffy-cli mygame.quest --convert-quest
 ```
 
-This creates a folder next to the file, with the same name (`mygame` here), with the Squiffy story in it, the images and sounds the gamebook uses, and `quest-import.txt`, which lists anything that couldn't be converted exactly. To put it somewhere else, add `--out` and a folder that's empty or doesn't exist yet. See [Converting a Quest gamebook](/converting-from-quest/) for what's converted, and how.
+Squiffy makes a folder next to the file, with the same name (`mygame` here). The folder contains:
+
+- the Squiffy story
+- the images and sounds that the gamebook uses
+- `quest-import.txt`, which lists what Squiffy could not convert exactly
+
+To put the folder in a different place, add `--out` and a folder that is empty or does not exist yet. For what Squiffy converts, and how, see [Converting a Quest gamebook](/converting-from-quest/).
 
 ### Converting from Squiffy 6
 
-In a story with a `squiffy.json`, text in `@set` and link assignments goes in quotes, and attributes are written without an `@` (see [Coming from Squiffy 6](/coming-from-squiffy-6/)). A Squiffy 6 story has no `squiffy.json`, so it keeps the old rules. When the CLI builds one whose assignments would need changing, it says so. Use `--convert-v6`, giving it the story's main file, to convert it and add a `squiffy.json`:
+In a story with a `squiffy.json`, `@set` and link assignments have different rules (see [Coming from Squiffy 6](/coming-from-squiffy-6/)):
+
+- Text goes in quotes.
+- Attributes do not have an `@`.
+
+A Squiffy 6 story has no `squiffy.json`, so it keeps the old rules. When the CLI builds a Squiffy 6 story whose assignments need changes, it tells you.
+
+To convert the story and add a `squiffy.json`, use `--convert-v6`, with the story's main file:
 
 ```bash
 npx @textadventures/squiffy-cli mygame.squiffy --convert-v6
 ```
 
-This converts the main file and every `.squiffy` file it `@import`s, keeping each original as a `.bak` file. The new `squiffy.json` leaves out any other `.squiffy`, `.css` and `.js` files in the folder, so the story is made of the same files as before. From then on, the story is built into a `build` folder, so you can delete the `index.html`, `style.css` (or `squiffy.css`), `story.js` and `squiffy.runtime.global.js` that earlier builds left next to it. Anything that can't be converted exactly is left as it is, and listed with its line number so you can update it by hand. If the story still has Squiffy 5 syntax, run `--convert-v5` first.
+Squiffy converts the main file and each `.squiffy` file that it `@import`s. It keeps each original as a `.bak` file. The new `squiffy.json` does not include the other `.squiffy`, `.css` and `.js` files in the folder. So the story has the same files as before.
+
+After this, Squiffy builds the story into a `build` folder. So you can delete the files that earlier builds put next to the story: `index.html`, `style.css` (or `squiffy.css`), `story.js` and `squiffy.runtime.global.js`.
+
+If Squiffy cannot convert something exactly, it does not change it. It lists it with its line number, so you can update it by hand. If the story still has Squiffy 5 syntax, run `--convert-v5` first.
 
 ### Converting from Squiffy 5
 
-Squiffy 6 replaced the Squiffy 5 text processor syntax, such as `{if x:...}` and `{x}`, with [Handlebars](/dynamic-text/). When the CLI sees Squiffy 5 syntax in a story, it warns about it. Use `--convert-v5` to convert a Squiffy 5 story:
+Squiffy 6 replaced the Squiffy 5 text processor syntax, such as `{if x:...}` and `{x}`, with [Handlebars](/dynamic-text/). When the CLI finds Squiffy 5 syntax in a story, it warns you. To convert a Squiffy 5 story, use `--convert-v5`:
 
 ```bash
 npx @textadventures/squiffy-cli mygame.squiffy --convert-v5
 ```
 
-This converts the text processor syntax in `mygame.squiffy` and every `.squiffy` file it `@import`s, then converts their setters to Squiffy 7's rules and adds a `squiffy.json`, as [`--convert-v6`](#converting-from-squiffy-6) does, keeping each original as a `.bak` file, such as `mygame.squiffy.bak`. It also converts links and lines with `@replace`, and the `jQuery("#name").val()` that Squiffy 5 stories used to read a text box: see [Coming from Squiffy 5](/coming-from-squiffy-5/#whats-changed). Anything that can't be converted reliably is left as it is, and listed with its file and line number so you can update it by hand. If some of the text processor syntax is left, the setters aren't converted yet: fix what's listed, then run `--convert-v6`, having moved the `.bak` files somewhere else first. Other JavaScript that uses jQuery is listed too, but doesn't stop the setters being converted.
+Squiffy converts `mygame.squiffy` and each `.squiffy` file that it `@import`s. It keeps each original as a `.bak` file, such as `mygame.squiffy.bak`. It converts:
+
+- the text processor syntax
+- links and lines with `@replace`
+- the `jQuery("#name").val()` that Squiffy 5 stories used to read a text box (see [Coming from Squiffy 5](/coming-from-squiffy-5/#whats-changed))
+
+Then Squiffy converts the setters to Squiffy 7's rules and adds a `squiffy.json`, as [`--convert-v6`](#converting-from-squiffy-6) does.
+
+If Squiffy cannot convert something reliably, it does not change it. It lists it with its file and line number, so you can update it by hand. Squiffy also lists other JavaScript that uses jQuery, but this does not stop it converting the setters.
+
+If some of the text processor syntax is left, Squiffy does not convert the setters yet. Then:
+
+1. Correct what Squiffy listed.
+2. Move the `.bak` files to a different place.
+3. Run `--convert-v6`.
