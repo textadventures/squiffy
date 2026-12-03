@@ -15,7 +15,7 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      testIgnore: ["editor/**", "player/**", "site/**", "desktop/**"],
+      testIgnore: ["editor/**", "player/**", "site/**", "desktop/**", "vscode/**"],
       use: { ...devices["Desktop Chrome"] },
     },
     // The editor (app/), from its dev server: `npx playwright test --project=editor`

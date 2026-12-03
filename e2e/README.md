@@ -65,6 +65,14 @@ npx playwright test examples-accessibility --project=chromium
 
 Every accessibility spec uses `checkAccessibility()` in `axe.ts`, which runs axe's WCAG 2.2 A and AA rules, after the page's CSS transitions and animations have finished. Every violation fails the test: nothing only warns. Anything axe reports that we've decided to live with goes in that file's `knownProblems`, with why, so all the exceptions are in one place.
 
+## The VS Code extension
+
+`vscode/` is a smoke test of the VS Code extension in VS Code for the web, on the story in `vscode/story/`: that the extension starts, its language server reports a broken link, and the preview and the story map open. It has its own config, `playwright.vscode.config.ts`, so it starts only VS Code, and it's the one end-to-end test that runs in CI (`.github/workflows/vscode-e2e.yml`, when something the extension is built from changes), to catch a dependency update that stops the extension starting. Build the compiler, runtime, packager, graph-map and the extension first.
+
+```bash
+npm run test:vscode
+```
+
 ## The docs' screenshots
 
 `screenshots/` isn't tests: it takes the screenshots of the editor and the VS Code extension that the docs show, with `npm run screenshots`. See `.claude/skills/docs-screenshots/SKILL.md`.

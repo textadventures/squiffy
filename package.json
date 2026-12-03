@@ -24,6 +24,7 @@
     "test": "lerna run test",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
+    "test:vscode": "playwright test --config playwright.vscode.config.ts",
     "test:all": "npm run test && npm run test:e2e",
     "publish:manual": "lerna publish from-package --no-private",
     "lint": "eslint .",
