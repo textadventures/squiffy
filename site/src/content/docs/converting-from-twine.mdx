@@ -6,58 +6,75 @@ description: Converting a Twine story, written in Harlowe or SugarCube, to Squif
 import {Aside} from "@astrojs/starlight/components";
 import Screenshot from "@components/Screenshot.astro";
 
-Squiffy can convert a [Twine](https://twinery.org/) story into a Squiffy story. It reads stories written in the two most popular story formats, **Harlowe** (Twine's default) and **SugarCube**, and converts their passages, links and macros to Squiffy's sections, links and helpers.
 
-If you're new to Squiffy, see [Coming from Twine](/coming-from-twine/) for how it compares to Twine.
+Squiffy can convert a [Twine](https://twinery.org/) story into a Squiffy story. It reads stories in Twine's two most popular story formats: **Harlowe**, which is Twine's default, and **SugarCube**. It converts their passages, links and macros to Squiffy's sections, links and helpers.
+
+If you are new to Squiffy, see [Coming from Twine](/coming-from-twine/). It tells you how Squiffy is different from Twine.
 
 ## Converting a story
 
-You can convert a story from either of the files Twine gives you:
+You can convert a story from either of the files that Twine makes:
 
-- **The published HTML file**, from **Build > Publish to File** in Twine, or an archive from **Library > Archive**. If you only have a game you've played online, this is the file to save.
-- **A Twee file** (`.twee` or `.tw`), from **Build > Export as Twee** in Twine 2.6 or later, or the file you build with [Tweego](https://www.motoslave.net/tweego/).
+- **The published HTML file**, from **Build > Publish to File** in Twine, or an archive from **Library > Archive**. If you only have a game that you played online, save this file.
+- **A Twee file** (`.twee` or `.tw`), from **Build > Export as Twee** in Twine 2.6 or later. You can also use the file that you build with [Tweego](https://www.motoslave.net/tweego/).
 
-Then either:
+Then do one of these:
 
-- In the [editor](/editor/), choose **Open file** on the home page, or **Import from Twine or Quest** from the **File** menu while you're editing a story, and pick the Twine file. The editor says what it is and asks before converting it. On the web, the converted story is kept in your browser. In the [desktop app](/desktop-app/), you choose a folder to put it in.
-- If you have your story as Twee text, or copied out of Twine, paste it into a story in the editor. The editor sees that it's a Twine story and offers to convert it into a new story, leaving the one you pasted into as it was. Choose **Paste it here** to paste it as it is instead.
-- In [VS Code](/vscode/#starting-a-story), choose **Squiffy: Convert Twine Story** from the Command Palette, or **Convert Twine Story** in the Squiffy sidebar of a folder with no story, pick the Twine file, and choose a folder to put the story in.
+- In the [editor](/editor/):
+  1. Choose **Open file** on the home page. Or, when you edit a story, choose **Import from Twine or Quest** from the **File** menu.
+  2. Choose the Twine file. The editor tells you what the file is, and asks before it converts it.
+
+  On the web, the editor keeps the converted story in your browser. In the [desktop app](/desktop-app/), you choose a folder for it.
+- If you have your story as Twee text, or you copied it from Twine, paste it into a story in the editor. The editor sees that it is a Twine story. It offers to convert it into a new story, and does not change the story that you pasted into. To paste the text with no changes, choose **Paste it here**.
+- In [VS Code](/vscode/#starting-a-story):
+  1. Choose **Squiffy: Convert Twine Story** from the Command Palette. Or, in a folder with no story, choose **Convert Twine Story** in the Squiffy sidebar.
+  2. Choose the Twine file.
+  3. Choose a folder for the story.
 - With the [command-line tool](/cli/#converting-from-twine), run:
 
   ```bash
   npx @textadventures/squiffy-cli mygame.html --convert-twine
   ```
 
-  This puts the converted story in a new folder next to the file, called `mygame`. Use `--out` to choose another folder.
+  This puts the converted story in a new folder next to the file, called `mygame`. To choose a different folder, use `--out`.
 
 <Screenshot name="twine-convert" alt="The editor asking whether to convert The Lighthouse, a Twine story in Harlowe 3.3.9 with 8 passages, to Squiffy" />
 
 ## What you get
 
-The converted story is a folder with:
+The converted story is a folder with these files:
 
-- `story.squiffy`, the story itself. Each Twine passage becomes a section with the same name.
-- `squiffy.json`, the [project file](/project-file/). It also keeps where the passages were on Twine's story map, so the editor's [story map](/story-map/) is laid out the way you arranged it in Twine, stretched sideways a little to fit the map's wider boxes. If you never arranged the passages in Twine, or the Twee file doesn't say where they go, the map lays the story out itself. **Lay out again**, above the map, swaps Twine's arrangement for the map's own. It has the story's [language](/publishing/#story-details) too: a published story's own, if its page says (`<html lang>`), or otherwise guessed from the text of its passages, which `twine-import.txt` says. If it can't tell, it leaves it out.
-- `story.css`, the story's stylesheet, with any `<style>`s from its passages, if it has one. It's part of the story: see [Styles](#styles).
-- `story.js`, the story's JavaScript, if it has some. It isn't part of the story yet: see [JavaScript](#javascript) below.
-- `twine-import.txt`, which lists everything that couldn't be converted exactly, passage by passage.
+- `story.squiffy` is the story. Each Twine passage becomes a section with the same name.
+- `squiffy.json` is the [project file](/project-file/). See below.
+- `story.css` is the story's stylesheet, with the `<style>`s from its passages. It is there only if the story has styles. It is part of the story: see [Styles](#styles).
+- `story.js` is the story's JavaScript. It is there only if the story has JavaScript. It is not part of the story yet: see [JavaScript](#javascript) below.
+- `twine-import.txt` lists everything that Squiffy could not convert exactly, passage by passage.
 
-Twine shows one passage at a time, so the story starts with a [master section](/basic-concepts/#master-sections-and-passages) that clears the screen before each section. Delete its `@clear` if you'd rather the story scrolled, as Squiffy stories usually do.
+`squiffy.json` also keeps the positions of the passages on Twine's story map. So the editor's [story map](/story-map/) has the layout that you made in Twine. The map makes the layout a little wider, because its boxes are wider.
 
-A passage with no links is one of the story's endings, so its section is marked with [`@end`](/basic-concepts/#endings), and the editor doesn't warn that it's a dead end. One with Twine code that couldn't be converted isn't, in case that code went somewhere.
+- If you did not arrange the passages in Twine, or the Twee file does not give their positions, the map makes its own layout.
+- **Lay out again**, above the map, replaces Twine's layout with the map's own layout.
 
-Anything that couldn't be converted at all is kept in the story as a comment, so nothing's lost:
+`squiffy.json` also has the story's [language](/publishing/#story-details). For a published story, this is the language that its page gives (`<html lang>`). If the page does not give one, Squiffy guesses the language from the text of the passages, and `twine-import.txt` tells you this. If Squiffy cannot guess, it does not give a language.
+
+Twine shows one passage at a time. So the story starts with a [master section](/basic-concepts/#master-sections-and-passages) that clears the screen before each section. If you want the story to scroll, as Squiffy stories usually do, delete its `@clear`.
+
+A passage with no links is one of the story's endings. So Squiffy marks its section with [`@end`](/basic-concepts/#endings), and the editor does not warn that it is a dead end. Squiffy does not mark a passage that has Twine code that it could not convert, because that code possibly went to a different passage.
+
+Squiffy keeps everything that it could not convert as a comment in the story, so nothing is lost:
 
 ```squiffy
 {{!-- Twine: (alert: "Watch out!") --}}
 ```
 
-Search for `Twine:` to find them all. A converted story opens on the editor's [story map](/story-map/), with **Map** chosen in the toolbar, as that's how you're used to seeing it. It's a good way to get to know the converted story, and to spot links that go nowhere. Double-click a section to [write it beside the map](/story-map/#writing-on-the-map), or choose **Code** or **Code + Map** in the toolbar to see the script.
+To find all these comments, search for `Twine:`.
+
+A converted story opens on the editor's [story map](/story-map/), with **Map** chosen in the toolbar, because you know the story in this view. The map is a good way to learn the converted story, and to find links that go nowhere. To [write a section beside the map](/story-map/#writing-on-the-map), double-click it. To see the script, choose **Code** or **Code + Map** in the toolbar.
 
 <Screenshot name="twine-map" alt="A converted Twine story on the story map, with its passages where they were on Twine's map, and its two endings marked as endings" />
 
 <Aside>
-Play the story through after converting it. Twine and Squiffy work differently in places, so some things are converted to the nearest thing Squiffy has, rather than exactly: these are listed in `twine-import.txt` too.
+Play the story through after you convert it. Twine and Squiffy work differently in some ways. So Squiffy converts some things to the nearest thing that Squiffy has, and not exactly. `twine-import.txt` also lists these things.
 </Aside>
 
 ## How Harlowe converts
@@ -75,7 +92,7 @@ Play the story through after converting it. Twine and Squiffy work differently i
 | `(round:)`, `(floor:)`, `(ceil:)`, `(abs:)`, `(min:)`, `(max:)` | `(round ...)`, `(floor ...)` and so on. On its own in the text, `(round: $money)` shows its value: `{{round money}}` |
 | `(cond: $hp > 0, "alive", "dead")` | `hp > 0 ? "alive" : "dead"` |
 | `(display: "Map")` | `{{embed "Map"}}` |
-| A custom macro: `(set: $say to (macro: str-type _who, [...]))`, `($say: "Ann")` | A section for the macro, `[[macro say]]:`, and `{{embed "macro say" who="Ann"}}`. Its parameters become the embed's [parameters](/basic-concepts/#parameters), and what it outputs with `(output:)` or `(output-data:)` is its text. A macro that takes any number of values (`...`), one kept in a temporary variable, and a call to a macro inside an expression, aren't converted |
+| A custom macro: `(set: $say to (macro: str-type _who, [...]))`, `($say: "Ann")` | A section for the macro, `[[macro say]]:`, and `{{embed "macro say" who="Ann"}}`. Its parameters become the embed's [parameters](/basic-concepts/#parameters), and what it outputs with `(output:)` or `(output-data:)` is its text. Squiffy does not convert a macro that takes any number of values (`...`), or one kept in a temporary variable. It also does not convert a call to a macro inside an expression |
 | `(go-to: "End")`, `(after: 2s)[(go-to: "End")]` | `{{goto "End"}}`, `{{goto "End" after=2000}}` |
 | `(after: $wait * 1s)[...]` | `{{#animate "fadeIn" start=(wait * 1000)}}...{{/animate}}` |
 | `(live: 1s)[...]`, `(stop:)` | [`{{#every 1000}}...{{/every}}`](/dynamic-text/#repeating-text), `{{stop}}` |
@@ -116,11 +133,11 @@ Play the story through after converting it. Twine and Squiffy work differently i
 | `Object.keys($hero).length` | `(length "hero")` |
 | `<<include "Map">>` | `{{embed "Map"}}` |
 | `<<goto "End">>`, `<<timed 2s>><<goto "End">><</timed>>` | `{{goto "End"}}`, `{{goto "End" after=2000}}` |
-| `<<timed $textSpeed>>...<<next>>...<</timed>>` | `{{#animate "fadeIn" start=textSpeed}}`, for each part. A delay like `"3s"` in a variable works as it is |
+| `<<timed $textSpeed>>...<<next>>...<</timed>>` | `{{#animate "fadeIn" start=textSpeed}}`, for each part. A delay such as `"3s"` in a variable works with no changes |
 | `<<repeat 1s>>...<</repeat>>`, `<<stop>>` | [`{{#every 1000 append=true}}...{{/every}}`](/dynamic-text/#repeating-text), `{{stop}}` |
 | `<<link "Buy" "Shop">><<set $gold -= 5>><</link>>` | `[[Buy]](Shop, gold -= 5)` |
 | `<<linkreplace "Open">>It's empty.<</linkreplace>>` | A passage link that replaces the link with the text |
-| `<<do tag "map">>...<</do>>`, and `<<redo "map">>` | `{{live "redo_map" passage="do"}}`, with what was in the `<<do>>` in the passage `[do]`, which `{{inc "redo_map"}}` shows again. `<<redo>>` with no tags shows every `<<do>>` again. One in a widget that uses `_args`, or in a loop, is shown once |
+| `<<do tag "map">>...<</do>>`, and `<<redo "map">>` | `{{live "redo_map" passage="do"}}`, with what was in the `<<do>>` in the passage `[do]`, which `{{inc "redo_map"}}` shows again. `<<redo>>` with no tags shows every `<<do>>` again. A `<<do>>` in a widget that uses `_args`, or in a loop, is shown only once |
 | `<span id="box">`, `<<replace "#box">>` | `{{#label "box"}}`, `{{#replace "box"}}` |
 | `either("a", "b")`, `random(1, 6)` | `(random (array "a" "b"))`, `(random (array 1 2 3 4 5 6))` |
 | `<<cycle "$size">>`, `<<textbox "$name">>`, `<<listbox>>` | `{{rotate ... set="size"}}`, `<input data-attribute="name">`, `<select>` |
@@ -128,57 +145,91 @@ Play the story through after converting it. Twine and Squiffy work differently i
 | `<<for _i, _item range $bag>>`, `<<for _i to 0; _i lt $bag.length; _i++>>` | [`{{#each bag}}`](/attributes/#going-through-an-array), with `_item` and `$bag[_i]` as `{{this}}`, and `_i` as `{{@index}}` |
 | `<<for _i to 1; _i lte $n; _i++>>`, counting up or down by 1 | `{{#each (range 1 n)}}`, with `_i` as `{{this}}` |
 | `<<for _i range 5>>`, going through a number | `{{#each (range 0 4)}}`, with `_i` as `{{this}}` |
-| `$bag.join()`, `.sort()`, `.shuffle()`, `.slice()`, `.indexOf()`, `.count()`, `.first()`, `.last()` | `(join bag ",")`, `(sort bag)`, `(shuffle bag)`, `(slice bag ...)`, `(indexof bag ...)`, `(count bag ...)`, `(first bag)`, `(last bag)`. Squiffy's `sort` and `shuffle` don't change the array, so `<<run $bag.sort()>>` on its own isn't converted |
+| `$bag.join()`, `.sort()`, `.shuffle()`, `.slice()`, `.indexOf()`, `.count()`, `.first()`, `.last()` | `(join bag ",")`, `(sort bag)`, `(shuffle bag)`, `(slice bag ...)`, `(indexof bag ...)`, `(count bag ...)`, `(first bag)`, `(last bag)`. Squiffy's `sort` and `shuffle` do not change the array. So Squiffy does not convert `<<run $bag.sort()>>` by itself |
 | `<<set $hero to { hp: 10 }>>`, `$hero.hp`, `$inv[_i].name` | `@set hero = { hp: 10 }`, `{{hero.hp}}`, `{{= inv[i].name}}`: see [Objects](/attributes/#objects) |
 | Widgets: `<<say "Ann">>` | A section for each widget, and `{{embed "widget say" args=(array "Ann")}}`, with the arguments as a [parameter](/basic-concepts/#parameters), so `_args[0]` is `args[0]` |
 | Container widgets: `<<say "Ann">>Hello!<</say>>`, and `_contents` | `{{#embed "widget say" args=(array "Ann")}}Hello!{{/embed}}`, and [`{{content}}`](/basic-concepts/#wrapping-text) |
 | `''bold''`, `//italic//`, `@@color:red;...@@` | Markdown and HTML |
 | A passage's tags, and stylesheet rules for them, like `body[data-tags~="dark"]` or `body.dark` | `@class dark`, and `body:has(.dark)`: see [Styles](#styles) |
-| `<<addclass "body" "dark">>`, `<<removeclass "body" "dark">>`, `<<toggleclass "body" "dark">>` | `{{addclass "dark"}}`, `{{removeclass "dark"}}`, `{{toggleclass "dark"}}`. On anything but the page (`body`, `html`, `#story` or `#passages`), they aren't converted |
+| `<<addclass "body" "dark">>`, `<<removeclass "body" "dark">>`, `<<toggleclass "body" "dark">>` | `{{addclass "dark"}}`, `{{removeclass "dark"}}`, `{{toggleclass "dark"}}`. Squiffy converts them only on the page: `body`, `html`, `#story` or `#passages` |
 | `StoryInit`, `PassageHeader`, `PassageFooter` | The start section, the master section, an `{{embed}}` at the end of each section |
-| `StoryCaption`, `StoryBanner` | A [panel](/buttons-panels-settings/#panels) beside the story, rendered again after each section and passage. Links in it don't work |
+| `StoryCaption`, `StoryBanner` | A [panel](/buttons-panels-settings/#panels) beside the story, rendered again after each section and passage. Links in it do not work |
 | `Setting.addToggle()`, `Setting.addList()`, `Setting.addRange()` in the story's JavaScript, and `settings.fontSize` | [Player settings](/buttons-panels-settings/#player-settings) in `squiffy.json`, and `settings.fontSize`: see [JavaScript](#javascript) |
-| `memorize("endings", ...)`, `recall("endings")`, `forget("endings")` | [Attributes that last between playthroughs](/attributes/#attributes-that-last-between-playthroughs), listed under `persistent` in `squiffy.json`: `@set endings = ...`, `endings`, `{{forget "endings"}}`. `memorize(key, Object.assign(recall(key, {}), { pebbles: true }))` is `@set endings.pebbles = true`. A `recall()` with a default value other than nothing isn't converted |
+| `memorize("endings", ...)`, `recall("endings")`, `forget("endings")` | [Attributes that last between playthroughs](/attributes/#attributes-that-last-between-playthroughs), listed under `persistent` in `squiffy.json`: `@set endings = ...`, `endings`, `{{forget "endings"}}`. `memorize(key, Object.assign(recall(key, {}), { pebbles: true }))` is `@set endings.pebbles = true`. Squiffy does not convert a `recall()` that has a default value |
 | `<<link "Options">><<run UI.settings()>><</link>>`, and the same with `UI.restart()` and `UI.saves()` | `{{settings text="Options"}}`, `{{restart text="..."}}`, `{{saves text="..."}}` |
 | `<<audio "theme" loop play>>`, `<<audio "theme" stop>>` | `@music theme.mp3`, `@music stop`, or `{{music "theme.mp3"}}` and `{{stopmusic}}` later on: see [Sound](#sound) |
 | `<<audio "door" play>>`, `<<audio "door" volume 0.5 play>>` | `@sound door.mp3`, `{{sound "door.mp3" volume=0.5}}` |
 | `<<audio "theme" fadeoverto 3 0>>` | `{{stopmusic fade=3}}` |
 | `<<audio "door" stop>>`, `<<masteraudio stop>>`, `(masteraudio: "stopall")` | `@sound stop` or `{{stopsounds}}`, which stops every sound playing once, and for `masteraudio`, `@music stop` or `{{stopmusic}}` too |
 
+
 ### Sound
 
-A track that the story sets to loop anywhere becomes [music](/images-and-files/#music-and-sound), which keeps playing from one section to the next until it's changed or stopped. Any other track becomes a sound, which plays once. At the start of a passage, they're `@music` and `@sound`, and later on, `{{music}}`, `{{stopmusic}}`, `{{sound}}` and `{{stopsounds}}`.
+If the story makes a track loop anywhere, the track becomes [music](/images-and-files/#music-and-sound). Music continues to play from one section to the next, until the story changes or stops it. Each other track becomes a sound, which plays once.
 
-The tracks get their files from SugarCube's `<<cacheaudio "theme" "music/theme.mp3">>`, or the Harlowe Audio Library's `hal.tracks` passage and `(newtrack:)`. Where a track has more than one file, the MP3 is used. The sound files aren't copied, so put them in the story's folder, where the converted story expects to find them.
+- At the start of a passage, Squiffy uses `@music` and `@sound`.
+- Later in a passage, it uses `{{music}}`, `{{stopmusic}}`, `{{sound}}` and `{{stopsounds}}`.
 
-Squiffy fades from one piece of music to the next by itself, and it can't pause a track or change the volume of music. Squiffy stops every sound that plays once at the same time, so stopping one track stops the others too: if the story has more than one, `twine-import.txt` says so. The volume of music is left out, and the rest are left as comments, and they're listed in `twine-import.txt` too.
+The tracks get their files from SugarCube's `<<cacheaudio "theme" "music/theme.mp3">>`, or from the Harlowe Audio Library's `hal.tracks` passage and `(newtrack:)`. If a track has more than one file, Squiffy uses the MP3 file. Squiffy does not copy the sound files. So put them in the story's folder, where the converted story looks for them.
+
+Some things work differently in Squiffy:
+
+- Squiffy fades from one piece of music to the next automatically.
+- Squiffy cannot pause a track, or change the volume of music. Squiffy does not convert the volume of music. It keeps the other commands as comments, and `twine-import.txt` lists them.
+- Squiffy stops all the sounds that play once together. So when the story stops one track, it stops the others too. If the story has more than one of these tracks, `twine-import.txt` tells you.
 
 ## What doesn't convert
 
-These are left as comments, and listed in `twine-import.txt`:
+Squiffy keeps these things as comments, and lists them in `twine-import.txt`:
 
-- **JavaScript written for Harlowe or SugarCube**, such as SugarCube's `<<script>>`, `setup` and `State`. Squiffy can't run it: see [JavaScript](#javascript).
-- **SugarCube's `StoryMenu`.** Its links go to other passages, which Squiffy's [panels](/buttons-panels-settings/#panels) don't do. A panel can show a passage from a button in the header instead.
-- **Playlists, audio groups and changing all the sound at once**, such as SugarCube's `<<playlist>>` and `<<masteraudio>>`, or the Harlowe Audio Library's `(playlist:)` and `(masteraudio:)`. Pausing, muting and starting a track part of the way through aren't converted either. See [Sound](#sound) for what is.
-- **`<<return>>` and `<<back>>`.** A screen the player visits and leaves, like an inventory, is better as a [panel](/buttons-panels-settings/#panels): see [Left out on purpose](/coming-from-twine/#left-out-on-purpose). Squiffy has its own Back button for undoing moves. Saving and loading from the story's text, such as Harlowe's `(save-game:)`, isn't converted either: players use Squiffy's **Save** button instead.
-- **Loops that don't go through an array or a number, or count by 1**, such as `<<for _i lt 4>>`, and `<<break>>` and `<<continue>>`. Rewrite them with [`{{#each}}`](/attributes/#going-through-an-array). A link in a loop can set attributes to the item, but not to a value inside it, and if it does more than that, it can't use the item, because what it does is in a passage or section of its own.
-- **Setting a value inside an object by a name or position in a variable**, such as `<<set $inv[_i].name to "rope">>`, anywhere but at the start of a passage, where it becomes an `@set`. Squiffy's `{{set}}` takes a fixed name.
+- **JavaScript written for Harlowe or SugarCube**, such as SugarCube's `<<script>>`, `setup` and `State`. Squiffy cannot run it: see [JavaScript](#javascript).
+- **SugarCube's `StoryMenu`.** Its links go to other passages, and Squiffy's [panels](/buttons-panels-settings/#panels) cannot do this. But a panel can show a passage from a button in the header.
+- **Playlists, audio groups and changes to all the sound together**, such as SugarCube's `<<playlist>>` and `<<masteraudio>>`, or the Harlowe Audio Library's `(playlist:)` and `(masteraudio:)`. Squiffy also does not convert pausing, muting, or starting a track part of the way through. See [Sound](#sound) for what it converts.
+- **`<<return>>` and `<<back>>`.** A [panel](/buttons-panels-settings/#panels) is better for a screen that the player goes to and then leaves, such as an inventory. See [Left out on purpose](/coming-from-twine/#left-out-on-purpose). Squiffy has its own Back button to undo moves.
+- **Saving and loading from the story's text**, such as Harlowe's `(save-game:)`. Players use Squiffy's **Save** button instead.
+- **Loops that do not go through an array or a number, or that do not count by 1**, such as `<<for _i lt 4>>`. Also `<<break>>` and `<<continue>>`. Write these loops again with [`{{#each}}`](/attributes/#going-through-an-array).
+- **Some links in loops.** A link in a loop is in a passage or section of its own. So it can set attributes to the loop's item, but not to a value inside the item. If the link does more than that, it cannot use the item.
+- **Setting a value inside an object by a name or position in a variable**, such as `<<set $inv[_i].name to "rope">>`. Squiffy's `{{set}}` takes a fixed name. At the start of a passage, Squiffy converts this to an `@set`, so it works there.
 - **Harlowe's datasets**, and JavaScript's object methods, such as `Object.keys()`.
-- **Harlowe's more unusual hooks and changers**, such as `(enchant:)` on anything but how text looks, and `(append:)` on a hook in another passage.
+- **Harlowe's less usual hooks and changers**, such as `(enchant:)` on anything other than how text looks, and `(append:)` on a hook in a different passage.
 
-Harlowe's `(text-style:)` styles become HTML tags (`"bold"` is `<b>`) or [`{{#style}}`](/dynamic-text/#text-effects) effects, such as `"shudder"`, `"emboss"` and `"double-underline"`. A `(transition:)` around a whole passage, as in `(t8n: "dissolve")+(t8n-time: 2s)[...]`, becomes [`@transition`](/dynamic-text/#transitions) in its section, as `@transition fade 2s`. Other changers that only change how something looks, such as `(link-style:)`, `(box:)`, transitions for part of a passage, and `(transition-arrive:)` and `(transition-depart:)` on links, are left out, and the text they changed is kept.
+Harlowe's `(text-style:)` styles become HTML tags or [`{{#style}}`](/dynamic-text/#text-effects) effects. For example, `"bold"` becomes `<b>`, and `"shudder"`, `"emboss"` and `"double-underline"` become effects.
+
+A `(transition:)` around a whole passage becomes [`@transition`](/dynamic-text/#transitions) in its section. For example, `(t8n: "dissolve")+(t8n-time: 2s)[...]` becomes `@transition fade 2s`.
+
+Squiffy does not convert other changers that only change how something looks, but it keeps the text that they changed. These changers include:
+
+- `(link-style:)` and `(box:)`
+- transitions for part of a passage
+- `(transition-arrive:)` and `(transition-depart:)` on links
 
 ### JavaScript
 
-A Twine story's JavaScript is written for its story format, so it won't work in Squiffy as it is. It's put in `story.js` so you have it, but `squiffy.json` leaves it out of the story. To use some of it, change it to use Squiffy's [JavaScript functions](/javascript/), then remove `story.js` from `exclude` in `squiffy.json` (in the editor, choose **Include in story** from its menu in the files list).
+A Twine story's JavaScript is written for its story format, so it does not work in Squiffy with no changes. Squiffy puts it in `story.js`, so you have it, but `squiffy.json` does not include it in the story. To use some of it:
 
-A `<script>` in a passage is different, as it's usually ordinary JavaScript that changes the page, such as text that types itself out. It runs when its section is shown, once the section's text is on the page, using [`squiffy.ui.afterWrite`](/javascript/#running-javascript-after-the-text). A `<script>` that uses the story format's JavaScript (such as `State`, `setup` or jQuery's `$`), or is inside a macro or hook, so it only ran some of the time, goes in `story.js` instead, with a comment saying which passage it was in. A `<script>` that loads a file, with `src`, is left as a comment.
+1. Change it to use Squiffy's [JavaScript functions](/javascript/).
+2. Remove `story.js` from `exclude` in `squiffy.json`. In the editor, choose **Include in story** from the file's menu in the files list.
 
-SugarCube's settings are the exception: `Setting.addToggle()`, `Setting.addList()` and `Setting.addRange()` become [player settings](/buttons-panels-settings/#player-settings) in `squiffy.json`, with their labels, defaults and lists of options (written in the call, or in a variable the script sets to a list). Their `onInit` and `onChange` functions are JavaScript, so they aren't converted, and `twine-import.txt` lists them. They usually change the page, such as its font size, which the setting's classes can do instead: a setting called `fontSize` puts a class such as `setting-fontSize-125-` on the story, which your stylesheet can use. See [Styling with settings](/buttons-panels-settings/#styling-with-settings).
+A `<script>` in a passage is different, because it is usually ordinary JavaScript that changes the page. An example is text that types itself out. The script runs when Squiffy shows its section, after the section's text is on the page. It uses [`squiffy.ui.afterWrite`](/javascript/#running-javascript-after-the-text) to do this.
+
+But some `<script>`s go in `story.js`, with a comment that tells you which passage they were in. These are:
+
+- a `<script>` that uses the story format's JavaScript, such as `State`, `setup` or jQuery's `$`
+- a `<script>` inside a macro or hook, because it ran only some of the time
+
+Squiffy keeps a `<script>` that loads a file, with `src`, as a comment.
+
+#### SugarCube's settings
+
+SugarCube's settings are different. `Setting.addToggle()`, `Setting.addList()` and `Setting.addRange()` become [player settings](/buttons-panels-settings/#player-settings) in `squiffy.json`. They keep their labels, defaults and lists of options. A list of options can be in the call, or in a variable that the script sets to a list.
+
+Their `onInit` and `onChange` functions are JavaScript, so Squiffy does not convert them, and `twine-import.txt` lists them. Usually these functions change the page, such as its font size. The setting's classes can do this instead. For example, a setting called `fontSize` puts a class such as `setting-fontSize-125-` on the story, and your stylesheet can use this class. See [Styling with settings](/buttons-panels-settings/#styling-with-settings).
 
 ### Styles
 
-The story's stylesheet is in `story.css`, which is part of the story. A `<style>` in a passage goes there too, with a comment saying which passage it was in, so it applies to the whole story, not only while that passage is shown.
+The story's stylesheet is in `story.css`, which is part of the story. Squiffy also puts each `<style>` from a passage there, with a comment that tells you which passage it was in. So the style applies to the whole story, not only when Squiffy shows that passage.
+
+Rules for Twine's own elements become rules for Squiffy's elements:
 
 Rules for Twine's own elements become rules for Squiffy's:
 
@@ -191,6 +242,15 @@ Rules for Twine's own elements become rules for Squiffy's:
 | `tw-link`, `.enchantment-link` | `.link-internal`, `.macro-link` | `.squiffy-link` |
 | `tw-sidebar` | | `#squiffy-header`, with the Back and Restart buttons |
 
-Only the selectors change, so check how it looks: a rule for `#story` that makes room for SugarCube's sidebar, for example, might not suit Squiffy's page. Rules for other parts of Twine's page, such as SugarCube's `#ui-bar` and dialogs, or Harlowe's `tw-hook`, have nothing to match in Squiffy, and `twine-import.txt` lists them. See [Customising styles](/styling/) for Squiffy's.
+Squiffy changes only the selectors, so check how the story looks. For example, a rule for `#story` that makes space for SugarCube's sidebar is possibly not correct for Squiffy's page.
 
-A passage's tags become [`@class`](/styling/#changing-the-look-for-a-scene) in its section, and [`@tag`](/basic-concepts/#listing-passages-and-tagging-them), so the story can list its sections by them, except the ones that mean something to Twine or the story format, such as `widget`, `nobr` and `Twine.image`. Rules for tags, such as Harlowe's `tw-story[tags~="dark"]` and SugarCube's `body[data-tags~="dark"]` and `body.dark`, become rules for the class: `body:has(.dark)` for the whole page, as `tw-story`, `body` and `html` are, and `.dark` for the passage, such as `tw-passage[tags~="dark"]` or `.passage[data-tags~="dark"]`. See [Changing the look for a scene](/styling/#changing-the-look-for-a-scene).
+Rules for other parts of Twine's page have nothing to match in Squiffy, and `twine-import.txt` lists them. Examples are SugarCube's `#ui-bar` and dialogs, and Harlowe's `tw-hook`. For Squiffy's own elements, see [Customising styles](/styling/).
+
+A passage's tags become [`@class`](/styling/#changing-the-look-for-a-scene) and [`@tag`](/basic-concepts/#listing-passages-and-tagging-them) in its section. With `@tag`, the story can list its sections by their tags. Squiffy does not convert tags that mean something to Twine or the story format, such as `widget`, `nobr` and `Twine.image`.
+
+Rules for tags become rules for the class:
+
+- A rule for the whole page becomes `body:has(.dark)`. Examples are Harlowe's `tw-story[tags~="dark"]`, and SugarCube's `body[data-tags~="dark"]` and `body.dark`. The rule can be on `tw-story`, `body` or `html`.
+- A rule for the passage becomes `.dark`. Examples are `tw-passage[tags~="dark"]` and `.passage[data-tags~="dark"]`.
+
+See [Changing the look for a scene](/styling/#changing-the-look-for-a-scene).

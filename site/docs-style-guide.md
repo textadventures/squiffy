@@ -22,6 +22,7 @@ documentation about stories.
 | --- | --- |
 | Every page not listed below | Yes |
 | `tutorial.mdx`, `tutorial-part-2.mdx` | Only for steps and words. Tutorials teach, and their voice is part of that. Write each set of clicks as numbered steps, use the words table, and keep the editor labels correct. The prose can keep its longer sentences. |
+| "Why Squiffy?" in `coming-from-twine.mdx` | Only for steps and words, as for the tutorials. It compares Squiffy with Twine, and its voice is part of that. |
 | `whats-new.mdx`, `index.mdx` | No |
 
 The agent skill in `plugins/squiffy/skills/squiffy/` will follow STE-lite too,
@@ -125,6 +126,11 @@ tutorials in `TUTORIAL_PAGES`, and the skill files in `SKILL_PAGES`, in
 and paragraph lengths and the words in the table above. On a tutorial page, it
 checks only the numbered steps and the words. CI runs it. A person must check
 the other rules.
+
+`LIGHT_SECTIONS` in the script lists sections that get the tutorials' lighter
+check on a page that is otherwise STE-lite. A section is a `## ` heading and
+the text under it, up to the next `## ` heading. If you rename a heading in
+`LIGHT_SECTIONS`, change it there too.
 
 When you rewrite a page, add it to `STE_PAGES`. To see the pages with the most
 long sentences, run `node scripts/check-style.mjs --report`.

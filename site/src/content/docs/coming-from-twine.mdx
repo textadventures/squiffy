@@ -7,24 +7,25 @@ import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
 import Sample from "@components/Sample.astro";
 import Screenshot from "@components/Screenshot.astro";
 
-If you've written stories with [Twine](https://twinery.org/), much of Squiffy will feel familiar: a story is made of named chunks of text, joined by links, with variables to remember what the player has done. This page explains what's different, and how to write in Squiffy the things you'd write in Harlowe or SugarCube.
 
-If you already have a Twine story, Squiffy can convert it for you: see [Converting a Twine story](/converting-from-twine/).
+If you wrote stories with [Twine](https://twinery.org/), a lot of Squiffy will be familiar. A story is made of named pieces of text, joined by links. Variables remember what the player did. This page tells you what is different, and how to write in Squiffy the things that you write in Harlowe or SugarCube.
+
+If you have a Twine story already, Squiffy can convert it for you: see [Converting a Twine story](/converting-from-twine/).
 
 ## Why Squiffy?
 
 Twine is a great tool with a big community, and if it's working well for you, there's no need to switch. But there are some things Squiffy does that Twine doesn't.
 
-- **It finds problems for you.** As you write, the [editor](/editor/) and the [story map](/story-map/) show sections the player can't reach and dead ends, as well as broken links, and attributes you've misspelled. From the [command line](/cli/), Squiffy can play your story hundreds of times at random, to find errors and dead ends you'd never come across yourself, and replay playthroughs you've recorded, to check the story still goes the way it did. Twine marks broken links on its story map, but the rest is up to you, or to scripts you find or write yourself.
+- **It finds problems for you.** As you write, the [editor](/editor/) and the [story map](/story-map/) show sections the player can't reach and dead ends, as well as broken links, and attributes you've misspelled. From the [command line](/cli/), Squiffy can play your story hundreds of times at random, to find errors and dead ends you'd never come across yourself. It can also replay playthroughs you've recorded, to check the story still goes the way it did. Twine marks broken links on its story map, but the rest is up to you, or to scripts you find or write yourself.
 
   <Screenshot name="editor-problems" alt="The problems list below the script: a link to a missing section, a dead end and a section nothing links to, each with a quick fix" />
 - **The map and the text, side by side.** The editor shows the [story map](/story-map/) beside your script, or on its own if you'd rather. You can add links and sections by dragging on the map, and write a section beside it, and whichever you change, the other follows. In Twine, the map is the story, and you open each passage from it to see its text.
 
   <Screenshot name="story-map" alt="The story map beside the script and the preview, with the way the player went in green" />
-- **Scenes the player can explore.** A section can have [passages](/basic-concepts/): pieces of text that appear in the same section when the player clicks their links, in any order, while the section's other links still work. They're made for looking around a room, or asking someone questions, and they close when the player moves on. In Twine, you'd build that yourself, out of link-reveal macros, or links back and forth between passages.
+- **Scenes the player can explore.** A section can have [passages](/basic-concepts/): pieces of text that appear in the same section when the player clicks their links. The player can click them in any order, and the section's other links still work. They're made for looking around a room, or asking someone questions, and they close when the player moves on. In Twine, you'd build that yourself, out of link-reveal macros, or links back and forth between passages.
 - **An AI agent can write it, play it and check it.** The command line can play a story a link at a time, check it and test it, and print the results for an agent to read. With the [Squiffy plugin for Claude Code](/writing-with-ai/), an agent can write a scene, play through it, and fix what it finds, without you clicking through it yourself.
 - **Publishing is built in.** The editor can put your story on [textadventures.co.uk](/publishing/#publishing-to-textadventurescouk), which hosts it for free and lists it for players to find, and update it there when you change it. Or it can turn a short story into [a link](/publishing/#sharing-a-link) you can send to anyone, with the story inside it: nothing to upload, and no account to make. Twine gives you an HTML file, and finding somewhere to put it is up to you.
-- **Your story is plain text.** A Squiffy story is a folder of `.squiffy` files, which you can split up however you like, write in the editor, in VS Code with [Squiffy's extension](/vscode/), or in any text editor, and keep in Git to see exactly what changed. A Twine story is an HTML file, unless you export it as Twee, or write in Twee with a compiler like Tweego.
+- **Your story is plain text.** A Squiffy story is a folder of `.squiffy` files, which you can split up however you like. You can write it in the editor, in VS Code with [Squiffy's extension](/vscode/), or in any text editor, and keep it in Git to see exactly what changed. A Twine story is an HTML file, unless you export it as Twee, or write in Twee with a compiler like Tweego.
 - **Formatting is Markdown.** You may know it already, from GitHub, Discord or Reddit, and so does any AI agent, and any text editor. Harlowe and SugarCube each have their own markup.
 - **There's one language.** Everything in the docs, the editor's help and the examples works in every Squiffy story. In Twine, what you can write depends on the story format you chose, and help written for one doesn't work in another.
 - **It fits into your own page or app.** A Squiffy story can be [embedded in a web page](/embedding/), or built into a web app [with Vite](/embedding/#using-vite), and controlled from your own JavaScript.
@@ -39,7 +40,7 @@ For the smaller differences in the language itself, see [What Twine has that Squ
 
 ## The same story, three ways
 
-Here's a short story in Harlowe, SugarCube and Squiffy. The player finds a key in a drawer, and needs it to open a door.
+Here is a short story in Harlowe, SugarCube and Squiffy. The player finds a key in a drawer, and needs the key to open a door.
 
 <Tabs>
 <TabItem label="Harlowe">
@@ -89,31 +90,32 @@ The door is locked. [[Go back]](Hall)
 @end
 Fresh air, at last."></Sample>
 
-A few things to notice:
 
-- Twine's passages are Squiffy's **sections**. A section starts with its name in double square brackets and a colon, `[[Hall]]:`, rather than a `::` line or a box on the story map.
-- The drawer is a Squiffy **passage**: a smaller piece of text that appears in the same section when the player clicks its link. Twine has nothing quite like it. The nearest thing is a link that reveals text, like `(link-reveal:)` or `<<linkappend>>`.
-- Variables don't start with `$`. Squiffy calls them **attributes**.
-- When the player goes back to the hall, it doesn't replace the door. It's added below it, and the drawer can be opened again. More on that in [The story scrolls](#the-story-scrolls) below.
+Some things to see:
+
+- Twine's passages are Squiffy's **sections**. A section starts with its name in double square brackets and a colon: `[[Hall]]:`. Twine uses a `::` line or a box on the story map.
+- The drawer is a Squiffy **passage**. A passage is a smaller piece of text that shows in the same section when the player clicks its link. Twine has nothing exactly the same. The nearest thing is a link that shows text, such as `(link-reveal:)` or `<<linkappend>>`.
+- Variables do not start with `$`. Squiffy calls them **attributes**.
+- When the player goes back to the hall, Squiffy does not replace the door. It adds the hall below the door, and the player can open the drawer again. See [The story scrolls](#the-story-scrolls) below.
 
 ## What's different
 
 ### "Passage" means something else
 
-This is the one to get used to first. Squiffy has two kinds of text block:
+Learn this difference first. Squiffy has two kinds of text block:
 
-- A **section**, `[[name]]:`, is what Twine calls a passage. Links to it use double square brackets, `[[name]]`, and following one moves the story on.
-- A **passage**, `[name]:`, is a smaller piece of text that belongs to a section. Links to it use single square brackets, `[name]`. Its text appears in the same section, and the section's other links still work, so the player can explore passages in any order.
+- A **section**, `[[name]]:`, is what Twine calls a passage. Links to a section use double square brackets: `[[name]]`. When the player clicks one, the story moves on.
+- A **passage**, `[name]:`, is a smaller piece of text that belongs to a section. Links to a passage use single square brackets: `[name]`. Its text shows in the same section, and the section's other links still work. So the player can explore passages in any order.
 
-Passages are good for looking around a room, asking a character questions, or anything else that doesn't move the story on. See [Basic concepts](/basic-concepts/).
+Passages are good for looking around a room, or asking a character questions. They are good for anything that does not move the story on. See [Basic concepts](/basic-concepts/).
 
 ### The story scrolls
 
-A Twine story usually shows one passage at a time. A Squiffy story is more like a transcript: each new section is added below the last, so the player can scroll back and read the story so far.
+A Twine story usually shows one passage at a time. A Squiffy story is more like a transcript. Squiffy adds each new section below the last one, so the player can scroll back and read the story so far.
 
-When the player moves to a new section, the links in the old ones stop working. To choose differently, the player can go back: see [Going back and saving](#going-back-and-saving).
+When the player moves to a new section, the links in the old sections stop working. To make a different choice, the player can go back: see [Going back and saving](#going-back-and-saving).
 
-If you'd rather show one section at a time, clear the screen before each one, with a [master section](/basic-concepts/#master-sections-and-passages), which runs before every section:
+To show one section at a time, clear the screen before each section. Do this in a [master section](/basic-concepts/#master-sections-and-passages), which runs before every section:
 
 ```squiffy
 [[]]:
@@ -122,13 +124,13 @@ If you'd rather show one section at a time, clear the screen before each one, wi
 
 ### Going back and saving
 
-As in Harlowe and SugarCube, players can undo their choices: a published Squiffy story has a **Back** button, which goes back a section or passage at a time, next to **Restart**. If you'd rather the player's choices were final, you can turn it off: see [The Back button](/buttons-panels-settings/#the-back-button).
+As in Harlowe and SugarCube, players can undo their choices. A published Squiffy story has a **Back** button next to **Restart**. It goes back one section or passage at a time. If you want the player's choices to be final, you can turn it off: see [The Back button](/buttons-panels-settings/#the-back-button).
 
-The player's progress is saved automatically in their browser, so they can close the page and carry on where they left off when they come back. They can also keep as many saved games as they like, with the **Save** button: see [Saved games](/buttons-panels-settings/#saved-games).
+Squiffy saves the player's progress in their browser automatically. So the player can close the page, then come back later and continue from the same place. Players can also keep as many saved games as they want, with the **Save** button: see [Saved games](/buttons-panels-settings/#saved-games).
 
 ### Setting attributes
 
-Attributes don't start with `$`, and you set them with `@set`, on a line of its own at the start of a section or passage:
+Attributes do not start with `$`. To set an attribute, use `@set` on a line by itself at the start of a section or passage:
 
 ```squiffy
 @set gold = 10
@@ -136,11 +138,11 @@ Attributes don't start with `$`, and you set them with `@set`, on a line of its 
 @set hasKey
 ```
 
-Text goes in quotes, but numbers don't, and `@set hasKey` on its own sets it to `true`. See [Attributes](/attributes/).
+Text goes in quotes, but numbers do not. `@set hasKey` by itself sets the attribute to `true`. See [Attributes](/attributes/).
 
 ### Setting up the story at the start
 
-Squiffy has no `startup` passage or `StoryInit`. The text before the first section is the start of the story, so put the `@set` lines that set up the story there, at the top:
+Squiffy has no `startup` passage or `StoryInit`. The text before the first section is the start of the story. So put the `@set` lines that set up the story there, at the top:
 
 ```squiffy
 @set gold = 10
@@ -152,7 +154,12 @@ You wake on a beach. [[Look around]](beach)
 ...
 ```
 
-An `@set` runs each time its section is shown, not just once. So if the story can come back to the start, or to a hub section with `@set` lines of its own, they set the attributes again, and the player's gold goes back to 10. Keep the setting up in a section the player never comes back to, and link on from there to the hub. Or, to set something only the first time a section is shown, use `{{set}}` inside an `{{#unless}}`, which only runs when its condition is false:
+An `@set` runs each time that Squiffy shows its section, not only once. The story can possibly come back to the start, or to a hub section with its own `@set` lines. Then those lines set the attributes again, and the player's gold goes back to 10.
+
+To prevent this, do one of these:
+
+- Set up the story in a section that the player never comes back to. Then link from there to the hub.
+- Use `{{set}}` inside an `{{#unless}}`, to set something only the first time that Squiffy shows a section. `{{#unless}}` runs only when its condition is false:
 
 ```squiffy
 [[hub]]:
@@ -161,34 +168,48 @@ You're in the village square.
 ```
 
 <Aside type="caution">
-An `@set` line always runs when its section or passage is shown, even if it's inside an `{{#if}}`. To change an attribute only when a condition is true, use the `{{set}}`, `{{inc}}` and `{{dec}}` helpers inside the `{{#if}}` instead, as you would `(set:)` or `<<set>>` in Twine. See [Conditional attribute changes](/attributes/#conditional-attribute-changes).
+An `@set` line always runs when Squiffy shows its section or passage, even if it is inside an `{{#if}}`. To change an attribute only when a condition is true, use the `{{set}}`, `{{inc}}` and `{{dec}}` helpers inside the `{{#if}}`. These work as `(set:)` and `<<set>>` do in Twine. See [Conditional attribute changes](/attributes/#conditional-attribute-changes).
 </Aside>
 
 ### Conditions and text
 
-Squiffy's dynamic text uses [Handlebars](https://handlebarsjs.com/): things in `{{double curly brackets}}`, with blocks like `{{#if}}...{{/if}}` in place of Harlowe's hooks or SugarCube's `<<if>>...<</if>>`. Comparisons use `=` and `!=`, rather than `is` or `eq`, and `and`, `or` and `not` work as you'd expect. SugarCube's `==`, `&&`, `||` and `!` work too. See [Dynamic text](/dynamic-text/).
+Squiffy's dynamic text uses [Handlebars](https://handlebarsjs.com/). It puts things in `{{double curly brackets}}`. Blocks such as `{{#if}}...{{/if}}` take the place of Harlowe's hooks and SugarCube's `<<if>>...<</if>>`.
+
+- Comparisons use `=` and `!=`, not `is` or `eq`.
+- `and`, `or` and `not` work as you expect.
+- SugarCube's `==`, `&&`, `||` and `!` also work.
+
+See [Dynamic text](/dynamic-text/).
 
 ### Formatting is Markdown
 
-Text is formatted with [Markdown](https://daringfireball.net/projects/markdown/syntax) and HTML, rather than Twine's markup: `**bold**` and `_italic_`, rather than `''bold''` and `//italic//`.
+Squiffy formats text with [Markdown](https://daringfireball.net/projects/markdown/syntax) and HTML, not with Twine's markup. For example, write `**bold**` and `_italic_`, not `''bold''` and `//italic//`.
 
-In Markdown, a single line break is just a space. Leave a blank line between paragraphs, as you would in an email.
+In Markdown, one line break is only a space. Put a blank line between paragraphs, as you do in an email.
 
 ### Indented lines are JavaScript
 
-Lines indented with four spaces or a tab, at the start of a section or passage, are [JavaScript](/javascript/). So don't indent the text of your story.
+At the start of a section or passage, lines indented with four spaces or a tab are [JavaScript](/javascript/). So do not indent the text of your story.
 
 ### One file, not boxes
 
-A Squiffy story is a text file, more like Twee than Twine's boxes. The [editor](/editor/) helps you find your way around it: the outline lists every section and passage, and the [story map](/story-map/) shows them as boxes with links between them, much like Twine's. You can add sections, passages and links from the map too, and rename or delete them. And if you'd rather write in boxes, as in Twine, choose **Map** in the toolbar and double-click a section to [write it there](/story-map/#writing-on-the-map), without the rest of the script around it. Twine adds a passage as soon as you type a link to it. In Squiffy, a link to a section that isn't there yet offers to add it, from a bar under the cursor (or press Ctrl+., Cmd+. on a Mac), so a typo never leaves a stray section behind. Out of habit, you may write a link as Twine does, `[[Go in->Cave]]` or `[[Go in|Cave]]`: the editor points it out, and offers to change it to Squiffy's `[[Go in]](Cave)`. The editor remembers that you work that way, and a story converted from Twine opens on the map to begin with.
+A Squiffy story is a text file. It is more like Twee than Twine's boxes. The [editor](/editor/) helps you find your way around it:
+
+- The outline lists every section and passage.
+- The [story map](/story-map/) shows them as boxes with links between them, much as Twine does. You can also add sections, passages and links from the map, and rename or delete them.
+- If you prefer to write in boxes, as in Twine, choose **Map** in the toolbar. Then double-click a section to [write it on the map](/story-map/#writing-on-the-map), without the remainder of the script around it. The editor remembers that you work this way. A story converted from Twine opens on the map at first.
+
+Twine adds a passage immediately when you type a link to it. In Squiffy, when you type a link to a section that does not exist yet, a bar under the cursor offers to add the section. The shortcut is Ctrl+. (Cmd+. on a Mac). So a typing mistake never leaves an unwanted section in your story.
+
+You possibly write a link in Twine's format from habit, such as `[[Go in->Cave]]` or `[[Go in|Cave]]`. The editor tells you, and offers to change it to Squiffy's format: `[[Go in]](Cave)`.
 
 ### One story format
 
-There's one Squiffy language, so there's no story format to choose.
+There is one Squiffy language, so there is no story format to choose.
 
 ## Phrasebook
 
-How to write in Squiffy what you'd write in Harlowe or SugarCube.
+How to write in Squiffy what you write in Harlowe or SugarCube.
 
 ### Links and passages
 
@@ -248,8 +269,8 @@ See [Dynamic text](/dynamic-text/) and [Player input](/player-input/).
 |---|---|---|---|
 | Make an array | `(set: $bag to (a: "key"))` | `<<set $bag to ["key"]>>` | `{{set "bag" (array "key")}}` |
 | Add to it | `(set: $bag to it + (a: "map"))` | `<<run $bag.push("map")>>` | `{{append "bag" "map"}}` |
-| Check what's in it | `$bag contains "key"` | `$bag.includes("key")` | `bag contains "key"` |
-| Count what's in it | `$bag's length` | `$bag.length` | `bag.length` |
+| Check what is in it | `$bag contains "key"` | `$bag.includes("key")` | `bag contains "key"` |
+| Count what is in it | `$bag's length` | `$bag.length` | `bag.length` |
 | Get an item | `$bag's 1st`, `$bag's last`, `$bag's ($i)` | `$bag[0]`, `$bag.last()`, `$bag[$i]` | `bag[0]`, `(last bag)`, `bag[i]` (positions start at 0) |
 | Write it as a list | `(joined: ", ", ...$bag)` | `$bag.join(", ")` | `(join bag ", " " and ")` |
 | Sort or shuffle it | `(sorted: ...$bag)`, `(shuffled: ...$bag)` | `$bag.sort()`, `$bag.shuffle()` | `(sort bag)`, `(shuffle bag)` |
@@ -320,17 +341,23 @@ Squiffy fades from one track to the next by itself, and players get a mute butto
 
 ## What Twine has that Squiffy doesn't
 
-Squiffy has nearly everything Harlowe and SugarCube have. The rest is left out on purpose, because Squiffy does it another way:
+Squiffy has almost everything that Harlowe and SugarCube have. It leaves out the other things on purpose, because it does them in a different way.
 
 ### Left out on purpose
 
-- **Temporary variables**, like SugarCube's `_name`. In Twine, they're mostly for loop counters and values worked out along the way. In Squiffy, `{{this}}` and `{{@index}}` give you a loop's item and position, and since every attribute is saved and undone by the Back button, a value can't be left behind out of step with the story. The one exception is an embed's [parameters](/basic-concepts/#parameters), which, like a widget's `_args`, only last while the embed is shown.
-- **Loops that aren't over an array**, like `<<for _i lt 10>>`, and `<<break>>` and `<<continue>>`. A section's text is worked out each time it's shown, and a loop that never ended would freeze the page. Go through an array with [`{{#each}}`](/attributes/#going-through-an-array), and use `{{#if}}` inside it to skip items.
-- **A link back to where the player came from**, like `<<return>>`. In Twine, it's mostly for screens the player visits and leaves, like an inventory, map or help page. Squiffy's story scrolls, so going back to a section shows it again below the screen the player left, rather than putting them back where they were. Use a [panel](/buttons-panels-settings/#panels) instead: it's beside the story or opened from a button in the header, so the player never leaves the story to see it. To link back from one section to the one before, use `{{section previous_section text="Return"}}`: see [Where the player came from](/attributes/#where-the-player-came-from).
-- **Harlowe's and SugarCube's JavaScript**, such as `State` and `setup`. It's written for those formats' engines. Squiffy has [its own JavaScript functions](/javascript/), which can do almost anything, including adding your own helpers.
+- **Temporary variables**, such as SugarCube's `_name`. In Twine, these are mostly for loop counters, and for values that the story calculates as it goes.
+  - In Squiffy, `{{this}}` and `{{@index}}` give you a loop's item and position.
+  - Squiffy saves every attribute, and the Back button undoes every attribute. So a value cannot stay behind when the story goes back.
+  - The one exception is an embed's [parameters](/basic-concepts/#parameters). As with a widget's `_args`, they last only while Squiffy shows the embed.
+- **Loops that are not over an array**, such as `<<for _i lt 10>>`, and `<<break>>` and `<<continue>>`. Squiffy calculates a section's text each time that it shows the section. A loop that never ended would stop the page working. To go through an array, use [`{{#each}}`](/attributes/#going-through-an-array). To skip items, use `{{#if}}` inside it.
+- **A link back to where the player came from**, such as `<<return>>`. In Twine, this is mostly for screens that the player goes to and leaves, such as an inventory, a map or a help page.
+  - Squiffy's story scrolls. So when the player goes back to a section, Squiffy shows it again below the screen that the player left. It does not put the player back where they were.
+  - Use a [panel](/buttons-panels-settings/#panels) instead. A panel is beside the story, or opens from a button in the header, so the player never leaves the story to see it.
+  - To link back from a section to the section before it, use `{{section previous_section text="Return"}}`: see [Where the player came from](/attributes/#where-the-player-came-from).
+- **Harlowe's and SugarCube's JavaScript**, such as `State` and `setup`. It is written for the engines of those story formats. Squiffy has [its own JavaScript functions](/javascript/), which can do almost anything. For example, you can add your own helpers.
 
 ## Next steps
 
 - Write a short story in Squiffy with the [tutorial](/tutorial/).
-- Bring a Twine story across: see [Converting a Twine story](/converting-from-twine/).
-- Read [Basic concepts](/basic-concepts/) and [Attributes](/attributes/) for the details.
+- Convert a Twine story: see [Converting a Twine story](/converting-from-twine/).
+- For the details, read [Basic concepts](/basic-concepts/) and [Attributes](/attributes/).
