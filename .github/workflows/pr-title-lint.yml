@@ -6,8 +6,15 @@ name: Lint PR title
 # must be one of these, so a typo doesn't make a new one: one product's
 # changes, which release-please shows in bold in the changelog, and main,
 # which release-please's own release PRs use. See CLAUDE.md's Releasing.
+#
+# pull_request, not pull_request_target: this only reads the PR, so the
+# read-only token a fork's PR gets is enough, and GitHub blocks
+# pull_request_target in public repositories unless an Actions policy allows
+# it. The catch: a PR runs its own copy of this file, so it could change the
+# check, and a first-time contributor's run waits for a maintainer's approval.
+# So this check is advisory: don't make it required.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
 permissions:
