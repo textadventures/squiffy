@@ -24,6 +24,9 @@
     "Luis Felipe Morales"
   ],
   "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
   "description": "",
   "dependencies": {
     "fflate": "^0.8.3",

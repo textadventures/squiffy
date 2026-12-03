@@ -37,6 +37,9 @@
   },
   "author": "Alex Warren",
   "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "@textadventures/squiffy-types": "^7.0.0",
     "glob": "^14.0.6",
