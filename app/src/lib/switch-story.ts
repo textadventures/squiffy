@@ -30,14 +30,17 @@ async function edit(kind: "story" | "folder", id: string) {
     await goto(`${base}/edit?${kind}=${encodeURIComponent(id)}`);
 }
 
-// A story in this browser, once it's made
+// A story in this browser, once it's made. If the open story isn't closed after all, the new one
+// is on the home page.
 async function editBrowserStory(id: string | null) {
-    if (!id) return;
-    await closeProject();
+    if (!id || !(await closeProject())) return;
     await edit("story", id);
 }
 
-export const newStory = () => run(async () => editBrowserStory(await newBrowserStory()));
+// Nothing's made until the open story is closed
+export const newStory = () => run(async () => {
+    if (await closeProject()) await edit("story", await newBrowserStory());
+});
 
 // A .squiffy file, a project zip, or a Twine story or Quest gamebook to convert, as the home
 // page's Open file

@@ -29,7 +29,10 @@ export async function openInEditor(pick: () => Promise<PickedFolder | null>, mis
             if (missing) showToast(missing, "info");
             return;
         }
-        await closeProject();
+        if (!(await closeProject())) {
+            void picked.fs.release().catch(() => {});
+            return;
+        }
         if (page.route.id === "/edit") await goto(`${base}/`, { replaceState: true });
         const id = await openPicked(picked);
         await goto(`${base}/edit?folder=${encodeURIComponent(id)}`);
@@ -94,8 +97,8 @@ async function handleAction(action: MenuAction) {
         case "share":
             return shareHandler?.();
         case "close-story":
-            await closeProject();
-            return goto(`${base}/`);
+            if (await closeProject()) await goto(`${base}/`);
+            return;
         case "settings":
             settings.open = true;
             return;
