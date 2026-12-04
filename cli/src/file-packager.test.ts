@@ -351,3 +351,43 @@ describe("external-files", () => {
         expect((await findStory(TEST_DIR)).storyFiles).toEqual([path.join(TEST_DIR, "fonts", "story", "story.css"), path.join(TEST_DIR, "my.css"), path.join(TEST_DIR, "my.js")]);
     });
 });
+
+// A story without a squiffy.json is built next to its main file (#802)
+describe("building beside the main file", () => {
+    const main = () => path.join(TEST_DIR, "game.squiffy");
+    const read = (name: string) => fs.readFile(path.join(TEST_DIR, name), "utf8");
+
+    test("doesn't write over a story.js the story @imports", async () => {
+        await fs.writeFile(main(), "@import story.js\n\nHello.\n");
+        await fs.writeFile(path.join(TEST_DIR, "story.js"), "squiffy.story.set(\"x\", 1); // MY SCRIPT\n");
+        expect(await createPackageFiles(main(), TEST_DIR)).toBe(false);
+        expect(await read("story.js")).toContain("MY SCRIPT");
+        expect(await writeScriptFile(main(), TEST_DIR, "story.js")).toBe(false);
+        expect(await read("story.js")).toContain("MY SCRIPT");
+    });
+
+    test("doesn't write over the author's own index.html or squiffy.css", async () => {
+        await fs.writeFile(main(), "Hello.\n");
+        await fs.writeFile(path.join(TEST_DIR, "index.html"), "<p>My page</p>\n");
+        await fs.writeFile(path.join(TEST_DIR, "squiffy.css"), "body { color: red; }\n");
+        expect(await createPackageFiles(main(), TEST_DIR)).toBe(false);
+        expect(await read("index.html")).toBe("<p>My page</p>\n");
+        expect(await read("squiffy.css")).toBe("body { color: red; }\n");
+        await expect(fs.access(path.join(TEST_DIR, "story.js"))).rejects.toThrow();
+    });
+
+    test("writes over an earlier build", async () => {
+        await fs.writeFile(main(), "Hello.\n");
+        expect(await createPackageFiles(main(), TEST_DIR)).toBe(true);
+        await fs.writeFile(main(), "Hello again.\n");
+        expect(await createPackageFiles(main(), TEST_DIR)).toBe(true);
+        expect(await read("story.js")).toContain("Hello again.");
+        expect(await writeScriptFile(main(), TEST_DIR, "story.js")).not.toBe(false);
+    });
+
+    test("writes anywhere in a build folder, whatever's there", async () => {
+        await fs.writeFile(main(), "Hello.\n");
+        await fs.writeFile(path.join(OUTPUT_DIR, "index.html"), "<p>Old</p>\n");
+        expect(await createPackageFiles(main(), OUTPUT_DIR)).toBe(true);
+    });
+});

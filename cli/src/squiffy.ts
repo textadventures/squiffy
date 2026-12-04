@@ -176,7 +176,7 @@ else if (argv.play || argv.random !== undefined) {
 else if (options.scriptOnly) {
     const story = await findStoryOrExit();
     const outputFilename = typeof options.scriptOnly === "string" ? options.scriptOnly : "story.js";
-    await writeScriptFile(story, outputPathFor(story), outputFilename);
+    if (await writeScriptFile(story, outputPathFor(story), outputFilename) === false) process.exitCode = 1;
 }
 else {
     const story = await findStoryOrExit();
@@ -189,6 +189,7 @@ else {
         strings: story.strings,
     };
     const result = await createPackageFiles(story, outputPath, { ...packageOptions, createZip: !!options.zip });
+    if (!result) process.exitCode = 1;
 
     if (result && options.serve) {
         const port = (argv.p as number) || 8282;

@@ -59,6 +59,46 @@ const logLoading = (story: StoryOnDisk) => {
     console.log("Loading " + (story.projectFile ?? story.mainFile));
 };
 
+// Every file a build writes says it was made by Squiffy, near its top: story.js and index.html
+// in a comment. Squiffy's stylesheet and runtime don't, so they count as an earlier build's when
+// the index.html beside them is one.
+const BUILD_MARKER = "Created with Squiffy";
+const madeBySquiffy = (filename: string) => {
+    try {
+        const fd = fs.openSync(filename, "r");
+        try {
+            const head = Buffer.alloc(1024);
+            const length = fs.readSync(fd, head, 0, head.length, 0);
+            return head.subarray(0, length).toString().includes(BUILD_MARKER);
+        } finally {
+            fs.closeSync(fd);
+        }
+    } catch {
+        return false;
+    }
+};
+
+// A story without a squiffy.json is built next to its main file, as in Squiffy 6, where the
+// author may have files of their own with the same names as the build's (#802). Returns the ones
+// a build would write over: those the story uses, such as an @imported story.js, and those an
+// earlier build didn't write.
+export function filesInTheWay(outputPath: string, names: string[], used: string[] = []): string[] {
+    const earlierBuild = madeBySquiffy(path.join(outputPath, "index.html"));
+    return names.filter(name => {
+        const filename = path.join(outputPath, name);
+        if (!fs.existsSync(filename)) return false;
+        if (used.includes(name)) return true;
+        if (madeBySquiffy(filename)) return false;
+        return !(earlierBuild && (name == "squiffy.css" || name == "squiffy.runtime.global.js"));
+    });
+}
+
+function reportFilesInTheWay(outputPath: string, names: string[]) {
+    const one = names.length == 1;
+    console.error(`Not built, as it would write over ${one ? "a file" : "files"} of your own in ${outputPath}: ${names.join(", ")}. `
+        + `Move or rename ${one ? "it" : "them"}, or add a squiffy.json, which builds the story into a build folder of its own.`);
+}
+
 export const writeScriptFile = async(input: string | StoryOnDisk, outputPath: string, outputFilename: string)=> {
     const story = toStory(input);
     logLoading(story);
@@ -68,6 +108,14 @@ export const writeScriptFile = async(input: string | StoryOnDisk, outputPath: st
     if (!result.success) {
         console.log("Failed.");
         return false;
+    }
+
+    if (path.resolve(outputPath) == path.resolve(path.dirname(story.mainFile))) {
+        const inTheWay = filesInTheWay(outputPath, [outputFilename], Object.keys(storyAssets(story.mainFile, result, story.cover)));
+        if (inTheWay.length) {
+            reportFilesInTheWay(outputPath, inTheWay);
+            return false;
+        }
     }
 
     console.log(`Writing ${outputFilename}`);
@@ -142,6 +190,15 @@ export const createPackageFiles = async (input: string | StoryOnDisk, outputPath
 
     const pkg = await createPackage(result, { ...storyDetails(story, assets), ...options, assets });
     const files = pkg.files;
+
+    const besideStory = path.resolve(outputPath) == path.resolve(path.dirname(inputFilename));
+    if (besideStory) {
+        const inTheWay = filesInTheWay(outputPath, Object.keys(files), assetPaths);
+        if (inTheWay.length) {
+            reportFilesInTheWay(outputPath, inTheWay);
+            return false;
+        }
+    }
 
     fs.mkdirSync(outputPath, { recursive: true });
     if (!options.inlineHtml && path.resolve(outputPath) != path.resolve(path.dirname(inputFilename))) {
