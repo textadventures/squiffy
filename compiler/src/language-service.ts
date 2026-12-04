@@ -927,19 +927,25 @@ export function createLanguageService(options: LanguageServiceOptions): Language
 
         async getPublishedFiles() {
             const { analysis, project } = await getIndex();
-            const there = new Set((await files.list()).map(f => f.path));
-            const fromMain = (name: string) => resolvePath(dirname(project.mainFile), name);
+            const paths = (await files.list()).map(f => f.path);
+            // Each file by its path, and by its path in lower case, as a story's names for its
+            // files match whatever case they have on Windows and macOS (as the CLI finds them)
+            const there = new Map<string, string>();
+            for (const path of paths) there.set(path.toLowerCase(), path);
+            for (const path of paths) there.set(path, path);
+            const actual = (path: string) => there.get(path) ?? there.get(path.toLowerCase());
+            const mainFolder = dirname(project.mainFile);
+            const fromMain = (name: string) => resolvePath(mainFolder, name);
             const story = new Set<string>([project.mainFile, PROJECT_FILENAME]);
             for (const file of analysis.files) if (file.filename) story.add(file.filename);
-            for (const name of [...analysis.stylesheets, ...analysis.scripts]) {
-                const path = fromMain(name);
-                if (path !== null) story.add(path);
-            }
+            // These are paths in the project already
+            for (const path of [...analysis.stylesheets, ...analysis.scripts]) story.add(path);
             const assets = new Set<string>();
             if (analysis.success) {
                 const { projectFile } = project;
-                const result = emit(analysis, { omitTestSections: !projectFile?.startAnywhere, panels: projectFile?.panels, settings: projectFile?.settings, persistent: projectFile?.persistent, headerTitle: projectFile?.headerTitle });
-                // The stylesheets and scripts it @imports, which analysis lists only in folder mode
+                // With the @test sections, which a link's player keeps, so their pictures are there
+                const result = emit(analysis, { panels: projectFile?.panels, settings: projectFile?.settings, persistent: projectFile?.persistent, headerTitle: projectFile?.headerTitle });
+                // The stylesheets and scripts it @imports, named from the main file's folder
                 const { externalStylesheets, externalScripts } = result.getUiInfo();
                 for (const name of [...externalStylesheets, ...externalScripts]) {
                     const path = fromMain(name);
@@ -947,15 +953,20 @@ export function createLanguageService(options: LanguageServiceOptions): Language
                 }
                 const read = async (name: string) => {
                     const path = fromMain(name);
-                    return path === null || !there.has(path) ? undefined : readFile(path).catch(() => undefined);
+                    const found = path === null ? undefined : actual(path);
+                    return found === undefined ? undefined : readFile(found).catch(() => undefined);
                 };
-                for (const name of await storyAssetPaths(result, read, projectFile?.cover)) {
+                // The files below the main file's folder, by their paths from it
+                const prefix = mainFolder ? mainFolder + "/" : "";
+                const candidates = paths.filter(path => path.startsWith(prefix)).map(path => path.slice(prefix.length));
+                for (const name of await storyAssetPaths(result, read, projectFile?.cover, candidates)) {
                     const path = fromMain(name);
-                    if (path !== null && !story.has(path)) assets.add(path);
+                    if (path !== null) assets.add(path);
                 }
             }
-            const existing = (paths: Set<string>) => [...paths].filter(path => there.has(path)).sort();
-            return { story: existing(story), assets: existing(assets) };
+            const existing = (names: Iterable<string>) => [...new Set([...names].map(actual).filter(path => path !== undefined))];
+            const storyFiles = existing(story);
+            return { story: storyFiles.sort(), assets: existing(assets).filter(path => !storyFiles.includes(path)).sort() };
         },
 
         async getDiagnostics(path) {

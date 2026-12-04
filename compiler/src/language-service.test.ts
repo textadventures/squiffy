@@ -988,4 +988,34 @@ describe("getPublishedFiles", () => {
             assets: ["cover.jpg", "intro.mp3", "map.svg"],
         });
     });
+    test("finds names the pattern can't: spaces, accents, brackets, as they are or encoded", async () => {
+        const files = memoryFiles({
+            "story.squiffy": "[[start]]:\n<img src=\"My Cat.png\"> <img src=\"ch%C3%A2teau.jpg\"> ![](photo (1).jpg)\n",
+            "My Cat.png": "", "château.jpg": "", "photo (1).jpg": "", "Not My Cat.png": "", "notes.txt": "",
+        });
+        const ls = createLanguageService({ files, mainFile: "story.squiffy" });
+        expect((await ls.getPublishedFiles()).assets).toEqual(["My Cat.png", "château.jpg", "photo (1).jpg"]);
+    });
+
+    test("finds names in @set values, @test sections, paths with .. that stay in the folder, and other cases", async () => {
+        const files = memoryFiles({
+            "story.squiffy": "@set picture = images/cat.png\n[[start]]:\n<img src=\"{{picture}}\"> <img src=\"images/../dog.png\"> <img src=\"Bird.PNG\">\n\n[[scene]]:\n@test\n<img src=\"test.png\">\n",
+            "images/cat.png": "", "dog.png": "", "bird.png": "", "test.png": "",
+        });
+        const ls = createLanguageService({ files, mainFile: "story.squiffy" });
+        expect((await ls.getPublishedFiles()).assets).toEqual(["bird.png", "dog.png", "images/cat.png", "test.png"]);
+    });
+
+    test("in folder mode with the main file in a subfolder, finds the story's files where they are", async () => {
+        const files = memoryFiles({
+            "squiffy.json": JSON.stringify({ version: 1, main: "src/story.squiffy" }),
+            "src/story.squiffy": "[[start]]:\n<img src=\"cat.png\">\n",
+            "src/style.css": "body {}", "top.css": "p {}", "src/cat.png": "",
+        });
+        const ls = createLanguageService({ files, mainFile: "src/story.squiffy" });
+        expect(await ls.getPublishedFiles()).toEqual({
+            story: ["squiffy.json", "src/story.squiffy", "src/style.css", "top.css"],
+            assets: ["src/cat.png"],
+        });
+    });
 });

@@ -45,7 +45,7 @@ With `squiffy.json`:
 - The main file comes first, then the others in path order. That decides `+++` numbering and, for duplicate section names, which wins (with a warning).
 - The story starts in the main file (first section, or `@start`). `@title` and `@start` in other files are ignored.
 - Links work between files. Paths to images and in `@import` are relative to the main file's folder.
-- Publishing, exporting and sharing take only the assets the story names, not every file in the folder. They're found in its text, stylesheets and scripts, and its cover. Write a space in a file name as `%20`.
+- Publishing, exporting and sharing take only the assets the story names, not every file in the folder. They're found in its text, `@set` values, stylesheets, scripts and cover. For the CLI, write a space in a file name as `%20`.
 - Stylesheets and scripts go in path order; `@import` one in the main file to put it first.
 - `@ui file.js` reads a script as start-up code instead of adding it to the page.
 - An old `index.html`, `story.js`, `style.css` or `squiffy.css`, `squiffy.runtime.global.js` next to the main file is treated as an old build and ignored.
