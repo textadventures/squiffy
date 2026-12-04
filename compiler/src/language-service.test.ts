@@ -559,6 +559,33 @@ describe("completion", () => {
             expect((await applied("{{#if (seen \"a\") and (", 23, "not")).text).toBe("{{#if (seen \"a\") and (not ${1:value})");
         });
 
+        test("attributes in a helper's arguments and in expressions (#697)", async () => {
+            const files = memoryFiles({ "s.squiffy": "[[a]]:\n@set score = 1\n@set hero.hp = 3\n@set has_key\n" });
+            const ls = createLanguageService({ files, mainFile: "s.squiffy" });
+            const labels = async (line: string, cursor = line.length) => {
+                ls.updateFile("s.squiffy", `[[a]]:\n@set score = 1\n@set hero.hp = 3\n@set has_key\n${line}`);
+                const items = await ls.getCompletions("s.squiffy", { line: 4, character: cursor });
+                return items.map(i => `${i.kind}:${i.label}:${i.range.end.character - i.range.start.character}`);
+            };
+            const all = (typed: number) => ["has_key", "hero", "hero.hp", "score"].map(name => `attribute:${name}:${typed}`);
+            expect(await labels("{{#if sc")).toEqual(all(2));
+            expect(await labels("{{#if score > 1 and h")).toEqual(all(1));
+            expect(await labels("{{#if ")).toEqual(all(0));
+            expect(await labels("{{= hero.h")).toEqual(all(6));
+            expect(await labels("{{=sc")).toEqual(all(2));
+            expect(await labels("{{set \"gold\" gold + sc}}", 22)).toEqual(all(2));
+            expect(await labels("{{goto \"x\" after=del")).toEqual(all(3));
+            expect(await labels("{{#if (gt sc")).toEqual(all(2));
+            expect(await labels("{{else if sc")).toEqual(all(2));
+            // Not in a string, after a number, in a comment, after {{/, or outside {{ }}
+            expect(await labels("{{#if name = \"sc")).toEqual([]);
+            expect(await labels("{{#if name = 'a b")).toEqual([]);
+            expect(await labels("{{#if score > 1")).toEqual([]);
+            expect(await labels("{{!-- if sc")).toEqual([]);
+            expect(await labels("{{/if sc")).toEqual([]);
+            expect(await labels("{{score}} and sc")).toEqual([]);
+        });
+
         test("not ( in text, a link or a comment", async () => {
             const files = memoryFiles({ "s.squiffy": "[[a]]:\nSome (aside\n[[a]](a\n{{!-- (x" });
             const ls = createLanguageService({ files, mainFile: "s.squiffy" });

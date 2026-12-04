@@ -732,7 +732,8 @@ export function formatProjectFile(project: { main: string; exclude?: string[]; m
 
 // Changes a project file's text, keeping any other properties it has. Returns undefined if the
 // text isn't a JSON object. A `map` with no positions removes it, as does an empty story detail.
-export function updateProjectFile(text: string, changes: { main?: string; exclude?: string[]; map?: MapPositions; id?: string } & Partial<Record<StoryDetail, string>>): string | undefined {
+// `ignore` is added to the warnings it turns off, if it isn't there already.
+export function updateProjectFile(text: string, changes: { main?: string; exclude?: string[]; map?: MapPositions; id?: string; ignore?: string } & Partial<Record<StoryDetail, string>>): string | undefined {
     let json: unknown;
     try {
         json = JSON.parse(text);
@@ -753,6 +754,10 @@ export function updateProjectFile(text: string, changes: { main?: string; exclud
     if (changes.exclude !== undefined) {
         if (changes.exclude.length) data.exclude = changes.exclude;
         else delete data.exclude;
+    }
+    if (changes.ignore !== undefined) {
+        const ignore = Array.isArray(data.ignore) ? data.ignore : [];
+        if (!ignore.includes(changes.ignore)) data.ignore = [...ignore, changes.ignore];
     }
     for (const name of STORY_DETAILS) {
         const value = changes[name];
