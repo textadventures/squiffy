@@ -59,6 +59,61 @@ const logLoading = (story: StoryOnDisk) => {
     console.log("Loading " + (story.projectFile ?? story.mainFile));
 };
 
+// story.js and index.html from a build say so at their top, in a comment: "// Created with
+// Squiffy" on story.js's first line, and "<!-- Created with Squiffy" in index.html's first few
+// lines (Squiffy 5 to 7). Squiffy's stylesheet, runtime and output.zip don't, so they count as an
+// earlier build's when both the story.js and the index.html beside them are one. (A build with
+// --inline writes only index.html.)
+const BUILD_MARKERS: Record<string, RegExp> = {
+    ".js": /^\/\/ Created with Squiffy /,
+    ".html": /^\s*(<!DOCTYPE[^>]*>\s*)?<html[^>]*>\s*<!--\s*Created with Squiffy /i,
+};
+const madeBySquiffy = (filename: string) => {
+    const marker = BUILD_MARKERS[path.extname(filename).toLowerCase()];
+    if (!marker) return false;
+    try {
+        const fd = fs.openSync(filename, "r");
+        try {
+            const head = Buffer.alloc(512);
+            const length = fs.readSync(fd, head, 0, head.length, 0);
+            return marker.test(head.subarray(0, length).toString());
+        } finally {
+            fs.closeSync(fd);
+        }
+    } catch {
+        return false;
+    }
+};
+
+// A story without a squiffy.json is built next to its main file, as in Squiffy 6, where the
+// author may have files of their own with the same names as the build's (#802). Returns the ones
+// a build would write over: those the story uses, such as an @imported story.js, and those an
+// earlier build didn't write. An earlier build's files are written over even if they've been
+// changed since, as they're the build's output: --scriptonly keeps a changed index.html.
+export function filesInTheWay(outputPath: string, names: string[], used: string[] = []): string[] {
+    const earlierBuild = madeBySquiffy(path.join(outputPath, "index.html")) && madeBySquiffy(path.join(outputPath, "story.js"));
+    return names.filter(name => {
+        const filename = path.join(outputPath, name);
+        if (!fs.existsSync(filename)) return false;
+        if (used.includes(name)) return true;
+        if (madeBySquiffy(filename)) return false;
+        return !(earlierBuild && ["squiffy.css", "squiffy.runtime.global.js", "output.zip"].includes(name));
+    });
+}
+
+// The story's own stylesheets and scripts, by their paths from its folder, which a build mustn't
+// write over
+const importedNames = (result: CompileSuccess) => {
+    const { externalStylesheets, externalScripts } = result.getUiInfo();
+    return [...externalStylesheets, ...externalScripts].map(name => name.replace(/\\/g, "/").replace(/^(\.\/)+/, ""));
+};
+
+function reportFilesInTheWay(outputPath: string, names: string[]) {
+    const one = names.length == 1;
+    console.error(`Not built, as it would write over ${one ? "a file" : "files"} of your own in ${outputPath}: ${names.join(", ")}. `
+        + `Move or rename ${one ? "it" : "them"}, or add a squiffy.json, which builds the story into a build folder of its own.`);
+}
+
 export const writeScriptFile = async(input: string | StoryOnDisk, outputPath: string, outputFilename: string)=> {
     const story = toStory(input);
     logLoading(story);
@@ -68,6 +123,14 @@ export const writeScriptFile = async(input: string | StoryOnDisk, outputPath: st
     if (!result.success) {
         console.log("Failed.");
         return false;
+    }
+
+    if (path.resolve(outputPath) == path.resolve(path.dirname(story.mainFile))) {
+        const inTheWay = filesInTheWay(outputPath, [outputFilename], importedNames(result));
+        if (inTheWay.length) {
+            reportFilesInTheWay(outputPath, inTheWay);
+            return false;
+        }
     }
 
     console.log(`Writing ${outputFilename}`);
@@ -142,6 +205,15 @@ export const createPackageFiles = async (input: string | StoryOnDisk, outputPath
 
     const pkg = await createPackage(result, { ...storyDetails(story, assets), ...options, assets });
     const files = pkg.files;
+
+    const besideStory = path.resolve(outputPath) == path.resolve(path.dirname(inputFilename));
+    if (besideStory) {
+        const inTheWay = filesInTheWay(outputPath, [...Object.keys(files), ...(options.createZip ? ["output.zip"] : [])], [...assetPaths, ...importedNames(result)]);
+        if (inTheWay.length) {
+            reportFilesInTheWay(outputPath, inTheWay);
+            return false;
+        }
+    }
 
     fs.mkdirSync(outputPath, { recursive: true });
     if (!options.inlineHtml && path.resolve(outputPath) != path.resolve(path.dirname(inputFilename))) {

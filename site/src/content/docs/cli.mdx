@@ -69,6 +69,10 @@ npx @textadventures/squiffy-cli mygame.squiffy
 
 Squiffy writes the four files next to the `.squiffy` file, not to a `build` folder, and tells you that it did this. So one folder can hold several separate stories.
 
+Each build replaces the files from the last build. If you changed one of them, the build undoes your change. To keep a changed `index.html`, use [`--scriptonly`](#script-only), which makes only `story.js`.
+
+Squiffy never replaces a file of your own, such as a `squiffy.css` that the story `@import`s. If one of your files has the same name as a file that Squiffy makes, Squiffy stops and does not build the story. Rename or move your file. Or add a `squiffy.json`, so that Squiffy builds into a `build` folder.
+
 A story without a `squiffy.json` uses Squiffy 6's rules for [setting attributes](/attributes/#setting-attributes). So Squiffy 6 stories still build with no changes. To update a Squiffy 6 story, see [Converting from Squiffy 6](#converting-from-squiffy-6).
 
 ### Errors and warnings

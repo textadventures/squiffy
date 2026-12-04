@@ -118,7 +118,7 @@ The Squiffy command-line tool runs with `npx` (Node.js required). Run it in the 
    - Add an `ignore told seen_*` line to the test file, before its first `went` line.
 
    `ignore *` checks only links, sections and passages. Sometimes a change to bookkeeping makes a test fail, but the story plays the same. Then suggest `--ignore` to the author, and not `--update`.
-4. **Build** the playable page when the author asks: `npx @textadventures/squiffy-cli`, with no options. With `squiffy.json`, it writes to `build/`. Without it, it writes next to the file. Other options:
+4. **Build** the playable page when the author asks: `npx @textadventures/squiffy-cli`, with no options. With `squiffy.json`, it writes to `build/`. Without it, it writes next to the file. It stops rather than replace a file of the author's own. Other options:
    - `--serve` serves the page on http://localhost:8282, for this computer only. For a phone on the same network, add `--host 0.0.0.0`.
    - In the served page, the author can start at any section. They add `?start=section name` to the address, or use the flag button's list. See references/project.md, "Starting at a later section".
    - `--inline` makes one HTML file.
