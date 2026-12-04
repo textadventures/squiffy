@@ -25,6 +25,9 @@ let nextOpensOnMap = false;
 export function openNextStoryOnMap() {
     nextOpensOnMap = true;
 }
+export function cancelOpenOnMap() {
+    nextOpensOnMap = false;
+}
 
 // How a story's map was left, by the story's (or folder's) id. Undefined if it isn't remembered.
 export function readMapLayout(id: string): MapLayout | undefined {

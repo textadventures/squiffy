@@ -29,7 +29,7 @@ import { newStoryDialog, newStoryText } from "./new-story.js";
 import { needsBackup, storagePersisted } from "./backup.js";
 import { changedPaths, readDisk, reconcile } from "./disk-changes.js";
 import { convertTwineFile, type ConvertedTwine, TWINE_FILE_PATTERN, twineImportMessage } from "./twine-import.js";
-import { openNextStoryOnMap } from "./map-layout.js";
+import { cancelOpenOnMap, openNextStoryOnMap } from "./map-layout.js";
 import { suggestedLanguage } from "./languages.js";
 import { convertQuestFile, findQuestGame, QUEST_FILE_PATTERN, questImportMessage } from "./quest-import.js";
 
@@ -406,22 +406,11 @@ class OpenProject {
         this.activePath = path;
     }
 
-    // Saves and closes a tab, showing its neighbour if it was the one showing. If the file was
-    // changed or deleted outside the editor while it had unsaved changes, asks which to keep.
+    // Saves and closes a tab, showing its neighbour if it was the one showing. If its changes
+    // can't be saved, asks first (readyToClose).
     async close(path: string) {
         const file = this.fileAt(path);
-        if (!file) return;
-        if (file.held && file.dirty) {
-            const choice = await chooseDialog(`${heldMessage(file)} Keep your changes?`, [
-                { label: "Cancel", value: null },
-                { label: "Discard them", value: "discard", danger: true },
-                { label: file.deleted ? "Save it again" : "Keep my changes", value: "keep" },
-            ]);
-            if (!choice) return;
-            if (choice === "keep") await file.keepMine();
-        } else {
-            await file.save();
-        }
+        if (!file || !(await this.readyToClose(file))) return;
         const index = this.openFiles.indexOf(file);
         if (index < 0) return;
         file.stop();
@@ -429,6 +418,34 @@ class OpenProject {
         if (this.activePath === path) {
             this.activePath = this.openFiles[Math.min(index, this.openFiles.length - 1)]?.path ?? "";
         }
+    }
+
+    // Saves a file before its tab or the story is closed, and says whether to go ahead. If the
+    // file was changed or deleted outside the editor while it had unsaved changes, asks which to
+    // keep; if saving it fails, asks before its changes are lost, and offers to download them.
+    // Dismissing either question (Escape, or a click outside) is Cancel, so nothing is lost.
+    async readyToClose(file: OpenFile): Promise<boolean> {
+        if (!file.held) await file.save();
+        if (file.held && file.dirty) {
+            const choice = await chooseDialog(`${heldMessage(file)} Keep your changes?`, [
+                { label: "Cancel", value: null },
+                { label: "Discard them", value: "discard", danger: true },
+                { label: file.deleted ? "Save it again" : "Keep my changes", value: "keep" },
+            ]);
+            if (!choice) return false;
+            if (choice === "discard") return true;
+            await file.keepMine();
+        }
+        if (file.dirty && file.saveError) {
+            const choice = await chooseDialog(`${file.path} couldn't be saved (${file.saveError}). If it's closed now, your changes are lost.`, [
+                { label: "Cancel", value: null },
+                { label: "Close without saving", value: "discard", danger: true },
+                { label: "Download a copy and close", value: "download" },
+            ]);
+            if (!choice) return false;
+            if (choice === "download") await downloadText(file.path, file.text);
+        }
+        return true;
     }
 
     // Moves a file's tab so it's at index in the tab order (counting before it's moved)
@@ -591,11 +608,6 @@ class OpenProject {
         return this.diskQueue;
     }
 
-    // Open files changed or deleted outside the editor while they had unsaved changes
-    get heldFiles(): OpenFile[] {
-        return this.openFiles.filter(f => f.held && f.dirty);
-    }
-
     closeAll() {
         this.unwatch?.();
         this.unwatch = undefined;
@@ -653,20 +665,35 @@ async function start(fs: ProjectFileSystem, source: ProjectSource, storedMainFil
     await opened.touch();
 }
 
-// Saves and closes the open project, if any
-export async function closeProject(): Promise<void> {
-    if (!current) return;
-    // Files changed or deleted outside the editor while they had unsaved changes aren't saved,
-    // unless the author says to
-    for (const file of current.heldFiles) {
-        const keep = await confirmDialog(`${heldMessage(file)} Keep your changes?`, {
-            cancelLabel: "Discard them",
-            confirmLabel: file.deleted ? "Save it again" : "Keep my changes",
-        });
-        if (keep) await file.keepMine();
+// Saves and closes the open project, if any. Returns false if the author chose not to close it,
+// as a file's changes couldn't be saved (readyToClose). A second call while one is asking gets
+// the same answer.
+let closing: Promise<boolean> | null = null;
+export function closeProject(): Promise<boolean> {
+    closing ??= closeCurrent().finally(() => { closing = null; });
+    return closing;
+}
+
+async function closeCurrent(): Promise<boolean> {
+    if (!current) return true;
+    const project = current;
+    if (!(await readyToCloseProject(project))) return false;
+    // Unless another story's been opened meanwhile, which closed this one
+    if (current === project) setCurrent(null);
+    return true;
+}
+
+// Saves every open file before the project's closed, asking about any whose changes can't be
+// saved. Returns false if the author cancelled.
+export async function readyToCloseProject(project: OpenProject): Promise<boolean> {
+    for (const file of [...project.openFiles]) {
+        if (!(await project.readyToClose(file))) {
+            // A story converted from Twine that was going to open on the map isn't opening now
+            cancelOpenOnMap();
+            return false;
+        }
     }
-    await current.save();
-    setCurrent(null);
+    return true;
 }
 
 // What converting a story's setters to Squiffy 7's rules did (#373): how many setters changed,
@@ -781,8 +808,9 @@ export async function browserStoryFromTwine(converted: ConvertedTwine): Promise<
 
 // Opens a folder with File System Access, and the main .squiffy file in it, and adds it to the
 // recent folders. Returns the folder's id there, or null if the user cancels. `beforeOpening` is
-// called once a folder is picked, before it's opened, to close the story that's open (#711).
-export async function openFolder(beforeOpening?: () => Promise<void>): Promise<string | null> {
+// called once a folder is picked, before it's opened, to close the story that's open (#711), and
+// returns false to leave it open.
+export async function openFolder(beforeOpening?: () => Promise<boolean>): Promise<string | null> {
     if (desktop) {
         const picked = await pickDesktopFolder();
         return picked && openPicked(picked);
@@ -791,8 +819,10 @@ export async function openFolder(beforeOpening?: () => Promise<void>): Promise<s
     if (!fs) return null;
     const mainFile = await chooseMainFile(fs);
     if (!mainFile) return null;
+    // Remembered first, as choosing the main file may have made one: if the open story isn't
+    // closed after all, the folder's in Recent folders
     const id = await rememberFolder(fs.root, mainFile);
-    await beforeOpening?.();
+    if (beforeOpening && !(await beforeOpening())) return null;
     await start(fs, { kind: "folder", id }, mainFile);
     return id;
 }
@@ -1003,6 +1033,16 @@ export async function pickDesktopRecent(id: string): Promise<PickedFolder | null
     return { fs, mainFile, recentId: id };
 }
 
+// Puts a picked folder in the recent folders without opening it, for when the story that's open
+// isn't closed after all: the pick may have made it (New story, or a converted story), and it
+// shouldn't be lost track of. Its name, to say where it is.
+export async function rememberPicked(picked: PickedFolder): Promise<string> {
+    if (!picked.recentId) await desktopOrThrow().desktop.recent.remember(picked.fs.rootId, picked.mainFile);
+    const name = picked.fs.name;
+    void picked.fs.release().catch(() => {});
+    return name;
+}
+
 // Opens a picked folder and puts it at the top of the recent folders. Returns its id there.
 export async function openPicked(picked: PickedFolder): Promise<string> {
     const { desktop: api } = desktopOrThrow();
@@ -1044,9 +1084,15 @@ async function chooseMainFile(fs: ProjectFileSystem): Promise<string | null> {
 export async function downloadFile(path: string): Promise<void> {
     if (!current) return;
     const open = current.fileAt(path);
-    const blob = open ? new Blob([open.text], { type: "text/plain" }) : new Blob([await current.fs.read(path) as BlobPart]);
+    if (open) return downloadText(path, open.text);
     const { saveBlob } = await import("./export.js");
-    saveBlob(blob, basename(path));
+    saveBlob(new Blob([await current.fs.read(path) as BlobPart]), basename(path));
+}
+
+// Offers a file's text, as the editor has it, as a download
+async function downloadText(path: string, text: string): Promise<void> {
+    const { saveBlob } = await import("./export.js");
+    saveBlob(new Blob([text], { type: "text/plain" }), basename(path));
 }
 
 export { relativePath, storyPath } from "./paths.js";

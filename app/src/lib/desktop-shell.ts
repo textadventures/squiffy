@@ -5,7 +5,7 @@ import { page } from "$app/state";
 import { base } from "./base-path.js";
 import { desktopApi, type MenuAction } from "./desktop.js";
 import {
-    closeProject, openPicked, pickDesktopFile, pickDesktopFolder, pickDesktopNewStory, pickDesktopRecent, project,
+    closeProject, openPicked, rememberPicked, pickDesktopFile, pickDesktopFolder, pickDesktopNewStory, pickDesktopRecent, project,
     type PickedFolder,
 } from "./project.svelte.js";
 import { settings } from "./settings.svelte.js";
@@ -29,7 +29,11 @@ export async function openInEditor(pick: () => Promise<PickedFolder | null>, mis
             if (missing) showToast(missing, "info");
             return;
         }
-        await closeProject();
+        if (!(await closeProject())) {
+            const name = await rememberPicked(picked);
+            showToast(`${name} is in Recent folders, on the home page.`, "info");
+            return;
+        }
         if (page.route.id === "/edit") await goto(`${base}/`, { replaceState: true });
         const id = await openPicked(picked);
         await goto(`${base}/edit?folder=${encodeURIComponent(id)}`);
@@ -94,8 +98,8 @@ async function handleAction(action: MenuAction) {
         case "share":
             return shareHandler?.();
         case "close-story":
-            await closeProject();
-            return goto(`${base}/`);
+            if (await closeProject()) await goto(`${base}/`);
+            return;
         case "settings":
             settings.open = true;
             return;

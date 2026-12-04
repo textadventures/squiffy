@@ -149,8 +149,7 @@
     }
 
     async function handleHome() {
-        await closeProject();
-        void goto(`${base}/`);
+        if (await closeProject()) void goto(`${base}/`);
     }
 
     // In the desktop app, the story's folder in Finder, Explorer or the file manager

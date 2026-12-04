@@ -1,5 +1,5 @@
 // Promise-based dialogs, rendered by ConfirmDialog.svelte (mounted once in +layout.svelte).
-import { writable } from "svelte/store";
+import { get, writable } from "svelte/store";
 
 export interface DialogChoice<T> {
     label: string;
@@ -28,11 +28,18 @@ export interface ChecklistItem {
 
 export const dialogState = writable<DialogState | null>(null);
 
+// Shows a dialog. Only one shows at a time, so one that's already showing is dismissed first, and
+// whatever was waiting on it goes on as if it had been cancelled, rather than waiting for ever.
+function show(state: DialogState) {
+    get(dialogState)?.resolve(null);
+    dialogState.set(state);
+}
+
 // Resolves with the chosen value, or null if dismissed with Escape or a click outside. The last
 // choice is the primary one.
 export function chooseDialog<T>(message: string, choices: DialogChoice<T>[]): Promise<T | null> {
     return new Promise(resolve => {
-        dialogState.set({
+        show({
             message,
             choices: choices as DialogChoice<unknown>[],
             resolve: resolve as (result: unknown) => void,
@@ -57,7 +64,7 @@ export async function confirmDialog(message: string, options?: ConfirmOptions): 
 // Asks for some text, e.g. a new name. Resolves with the text, or null if cancelled.
 export function promptDialog(message: string, initial = "", confirmLabel = "OK"): Promise<string | null> {
     return new Promise(resolve => {
-        dialogState.set({
+        show({
             message,
             choices: [
                 { label: "Cancel", value: false },
@@ -73,7 +80,7 @@ export function promptDialog(message: string, initial = "", confirmLabel = "OK")
 // ticked, or null if dismissed.
 export function checklistDialog<T>(message: string, items: ChecklistItem[], choices: DialogChoice<T>[]): Promise<{ value: T; checked: boolean[] } | null> {
     return new Promise(resolve => {
-        dialogState.set({
+        show({
             message,
             choices: choices as DialogChoice<unknown>[],
             checklist: items,
