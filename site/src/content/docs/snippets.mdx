@@ -6,11 +6,13 @@ import Sample from "@components/Sample.astro";
 import {Aside} from "@astrojs/starlight/components";
 import Screenshot from "@components/Screenshot.astro";
 
-Snippets are a feature of the [Editor](https://app.squiffystory.com), and let you insert commonly-used patterns into your story with a single click. The editor provides two kinds: **built-in snippets** for frequent Squiffy and Handlebars patterns, and **user-defined snippets** you declare in your `.squiffy` file for patterns specific to your game.
+Snippets are a feature of the [editor](https://app.squiffystory.com). With one click, a snippet puts a pattern that you use frequently into your story. The editor has two types:
+- **Built-in snippets** are for frequent Squiffy and Handlebars patterns.
+- **User-defined snippets** are patterns for your game, which you write in your `.squiffy` file.
 
 ## Built-in snippets
 
-The **Add** menu in the editor toolbar contains a set of ready-made templates for the most common patterns, under **Snippets**.
+In the editor's toolbar, the **Add** menu has ready-made templates for the most frequent patterns, under **Snippets**.
 
 <Screenshot name="snippets-menu" alt="The Add menu, with Section and Passage, and the built-in snippets below them" />
 
@@ -27,13 +29,13 @@ The **Add** menu in the editor toolbar contains a set of ready-made templates fo
 | Passage link | `passage` | `{{passage "name" text="label"}}` |
 | Embed | `embed` | `{{embed "name"}}` |
 
-Click a snippet to insert it at the current cursor position, then edit the placeholder values as needed. The ones that start with `@` only work on a line of their own, so they go on a new line if the cursor's line already has text on it. See [Attributes](/attributes/) for what `@set`, `@inc` and `@dec` can do, and [Dynamic text](/dynamic-text/) for `{{#if}}`.
+Click a snippet to put it at the cursor. Then change the placeholder values. The snippets that start with `@` work only on a line by themselves. So if the cursor's line has text already, they go on a new line. For what `@set`, `@inc` and `@dec` can do, see [Attributes](/attributes/). For `{{#if}}`, see [Dynamic text](/dynamic-text/).
 
-You can also type a snippet's name from the **Type** column at the start of a line, and press Tab to insert it. Tab then moves from one placeholder to the next.
+You can also type a snippet's name from the **Type** column at the start of a line. Then press Tab to put in the snippet. After that, Tab moves from one placeholder to the next.
 
 ## User-defined snippets
 
-For patterns you use repeatedly in a particular game, you can define your own snippets directly in your `.squiffy` file using the `[snippet: name]:` syntax:
+For patterns that you use many times in one game, you can make your own snippets in your `.squiffy` file. Use the `[snippet: name]:` syntax:
 
 ```squiffy
 [snippet: Heal player]:
@@ -44,15 +46,15 @@ For patterns you use repeatedly in a particular game, you can define your own sn
 [[Quest completed]](questbook)
 ```
 
-User-defined snippets appear under **My snippets** in the Add menu, below the built-in snippets. When you start typing at the beginning of a line, the editor also suggests them; press Tab to insert one.
+User-defined snippets are under **My snippets** in the Add menu, below the built-in snippets. When you start to type at the start of a line, the editor also suggests them. Press Tab to put one in.
 
 <Aside>
-Snippet blocks are stripped out by the compiler and never appear in the compiled output. They exist only in the editor as reusable text templates — you insert them, then edit the content in place.
+The compiler removes snippet blocks, so they are never in the compiled story. They are only text templates for the editor. When you put one in, the editor adds its text to the section, and you can change that text there.
 </Aside>
 
 ### Placement
 
-Snippet blocks can appear anywhere in your file — before, between, or after sections. They don't belong to any section or passage, and their content is ignored by the compiler.
+Snippet blocks can be at any place in your file: before, between or after sections. They do not belong to a section or passage, and the compiler ignores their text.
 
 ```squiffy
 [[intro]]:
@@ -72,7 +74,7 @@ You find a clearing.
 
 ### Example: health system
 
-Here's an example with two user-defined snippets — `Heal player` and `Take damage` — alongside the sections that use them. The snippet definitions are stripped by the compiler; the `{{inc}}` and `{{dec}}` calls inside each passage are what was inserted from those snippets:
+This example has two user-defined snippets, `Heal player` and `Take damage`, with the sections that use them. The compiler removes the snippets. The `{{inc}}` and `{{dec}}` in each passage are the text that the snippets put in:
 
 <Sample script="[snippet: Heal player]:
 {{inc &quot;health&quot; 2}}

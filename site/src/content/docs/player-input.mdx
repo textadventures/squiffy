@@ -5,7 +5,7 @@ description: Asking the player for their name, or anything else, with text boxes
 
 import Sample from "@components/Sample.astro";
 
-You can capture text input from players using HTML input elements. The value will be stored in an attribute that you can reference later in your story.
+To get text from the player, use HTML input elements. Squiffy keeps the value in an attribute, which you can use later in your story.
 
 <Sample script="What is your name?
 
@@ -16,17 +16,21 @@ You can capture text input from players using HTML input elements. The value wil
 [[Begin the adventure]]:
 Welcome, {{player_name}}! Your adventure begins now."></Sample>
 
-The `data-attribute` specifies which attribute will store the input value. You can then reference it using `{{player_name}}` or `{{get "player_name"}}`.
+`data-attribute` gives the attribute that keeps the value. Then you can show it with `{{player_name}}` or `{{get "player_name"}}`.
 
 It can also be a value inside an [object](/attributes/#objects), as in `data-attribute="hero.name"`.
 
-Give each box a label, so that a player using a screen reader knows what it's for. Put the box and the text before it in a `<label>`, as in `<label>Name: <input ...></label>`, or give the box an `aria-label`, as in `aria-label="Your name"`. A `placeholder` is better than nothing, but it goes as soon as the player starts typing.
+Give each box a label, so that a player with a screen reader knows what it is for. Do one of these:
+- Put the box and the text before it in a `<label>`, as in `<label>Name: <input ...></label>`.
+- Give the box an `aria-label`, as in `aria-label="Your name"`.
 
-Browsers and password managers such as 1Password are asked not to offer to fill in the story's text boxes, as they'd take a box asking for a name for a sign-up form. To let them, give the box an [`autocomplete`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete) attribute of your own, such as `autocomplete="given-name"`.
+A `placeholder` is better than nothing, but it goes away when the player starts to type.
+
+Squiffy tells browsers and password managers, such as 1Password, not to offer to fill in the story's text boxes. Otherwise, they could think that a box for a name is part of a sign-up form. To let them fill in a box, give the box an [`autocomplete`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete) attribute of your own, such as `autocomplete="given-name"`.
 
 ## Going on when Enter is pressed
 
-Add `data-section` to a text box, and pressing Enter in it goes to that section, just as clicking a link to it would. `data-passage` shows a passage instead. Either way, what the player typed is stored first, so the section or passage can use it.
+If you add `data-section` to a text box, Enter in the box goes to that section, as a link to it does. `data-passage` shows a passage instead. In both cases, Squiffy keeps what the player typed first, so the section or passage can use it.
 
 <Sample script="What is your name?
 
@@ -35,7 +39,7 @@ Add `data-section` to a text box, and pressing Enter in it goes to that section,
 [[begin]]:
 Welcome, {{player_name}}!"></Sample>
 
-Like a passage link, a text box with `data-passage` can only be used once, unless the passage has [`@repeat`](/basic-concepts/#passages-you-can-click-again), so the player can try again:
+As with a passage link, the player can use a text box with `data-passage` only once. If the passage has [`@repeat`](/basic-concepts/#passages-you-can-click-again), the player can try again:
 
 <Sample script="I'm thinking of a number between 1 and 10. &lt;input type=&quot;number&quot; data-attribute=&quot;guess&quot; data-passage=&quot;check&quot; aria-label=&quot;Your guess&quot;&gt;
 
@@ -43,18 +47,18 @@ Like a passage link, a text box with `data-passage` can only be used once, unles
 @repeat
 {{#if guess = &quot;7&quot;}}You got it!{{else}}It's not {{guess}}. Try again.{{/if}}"></Sample>
 
-Enter doesn't do anything until every text box in the section is [filled in properly](#input-validation). A `<textarea>` doesn't go anywhere when Enter is pressed, as Enter starts a new line in it.
+Enter does nothing until every text box in the section is [filled in correctly](#input-validation). Enter in a `<textarea>` does not go anywhere, because Enter starts a new line in it.
 
 ## Input Validation
 
-Squiffy supports HTML5 input validation attributes. When validation attributes are present, section and passage links will be automatically disabled until all inputs pass validation.
+Squiffy supports HTML5's validation attributes. If a text box has these attributes, section and passage links do not work until all the boxes are valid.
 
-Supported validation attributes include:
-- `required` - field must be filled
-- `minlength` / `maxlength` - text length constraints
-- `min` / `max` - numeric constraints
-- `pattern` - regular expression validation
-- `type` - format validation (email, url, number, etc.)
+The validation attributes include:
+- `required`: the player must fill in the box
+- `minlength` and `maxlength`: limits for the length of the text
+- `min` and `max`: limits for a number
+- `pattern`: a regular expression that the text must match
+- `type`: a format, such as `email`, `url` or `number`
 
 <Sample script="Please tell us about yourself:
 
@@ -73,14 +77,14 @@ Age: {{age}}
 
 Email: {{email}}"></Sample>
 
-In this example, the [[Submit]] link will be disabled (grayed out and unclickable) until:
-- The name is at least 2 characters long
-- The age is a number between 1 and 120
-- The email is in a valid email format
+In this example, the player cannot click the Submit link, which is grey, until:
+- the name has at least 2 characters
+- the age is a number from 1 to 120
+- the email is a valid email address
 
-Invalid inputs are highlighted with a red border, while an input with a rule shows a green border once the player has filled it in properly. As the player types, the validation updates in real-time, and links automatically become clickable once all inputs are valid.
+A box that is not valid has a red border. A box with a rule has a green border when the player fills it in correctly. The validation updates while the player types, and the links work when all the boxes are valid.
 
-You can use other HTML input types as well:
+You can also use other HTML input elements:
 
 <Sample script="Choose your preferences:
 

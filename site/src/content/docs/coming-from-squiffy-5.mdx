@@ -3,27 +3,32 @@ title: Coming from Squiffy 5
 description: Opening a Squiffy 5 story in Squiffy 7, and converting its text processor syntax
 ---
 
-Squiffy 6 was a complete rewrite of Squiffy 5, and Squiffy 7 builds on it. Stories that only use sections, passages, links and simple attributes should work without changes. The main difference is the text processor, for things like `{if ...}`, which Squiffy can convert for you.
+Squiffy 6 was a complete rewrite of Squiffy 5, and Squiffy 7 continues from Squiffy 6. Stories that use only sections, passages, links and simple attributes usually work with no changes. The main difference is the text processor, for syntax such as `{if ...}`. Squiffy can convert it for you.
 
 ## What's changed
 
 - **The text processor.** Squiffy 5 had its own syntax for dynamic text. Squiffy now uses [Handlebars](https://handlebarsjs.com/), with `{{...}}`: see [Dynamic text](/dynamic-text/) and the [Helpers reference](/helpers-reference/).
-- **No account needed.** The old web editor needed a textadventures.co.uk account, and kept your stories on the server. The [editor](/editor/) at [app.squiffystory.com](https://app.squiffystory.com/) keeps them in your browser, or in a folder on your computer, and there's a [desktop app](/desktop-app/) too.
-- **Setting attributes.** Text in `@set` and in links now goes in quotes: `@set weapon = "sword"`. This changed in Squiffy 7, and is converted too: see [Coming from Squiffy 6](/coming-from-squiffy-6/#setting-attributes).
-- **No jQuery.** Squiffy 5 loaded [jQuery](https://jquery.com/), and many stories' JavaScript used it. Squiffy 7 doesn't, so `jQuery(...)` and `$(...)` stop with an error. The way the Squiffy 5 docs read a text box, `squiffy.set("name", jQuery("#name").val())`, is converted to the browser's own `document.getElementById("name")?.value`, but anything else that uses jQuery is listed for you to change by hand. For a text box, `<input type="text" data-attribute="name">` sets the attribute without any JavaScript: see [Player input](/player-input/).
-- **Replacing labels from a link.** In Squiffy 5, a link could replace a label as it was clicked: `[eat it](@replace 1=nothing)`. Now a passage's text does that, with `{{#replace "1"}}nothing{{/replace}}`, so a link like that is converted to a link to a new passage, at the end of the section, that does it. A link with `@replace` that goes to a passage or section of its own is listed for you to change by hand: move the `{{#replace}}` into the text of where it goes.
+- **No account necessary.** The old web editor needed a textadventures.co.uk account, and kept your stories on the server. The [editor](/editor/) at [app.squiffystory.com](https://app.squiffystory.com/) keeps them in your browser, or in a folder on your computer. There is also a [desktop app](/desktop-app/).
+- **Setting attributes.** Text in `@set` and in links now goes in quotes: `@set weapon = "sword"`. This changed in Squiffy 7, and Squiffy converts it too: see [Coming from Squiffy 6](/coming-from-squiffy-6/#setting-attributes).
+- **No jQuery.** Squiffy 5 loaded [jQuery](https://jquery.com/), and the JavaScript in many stories used it. Squiffy 7 does not, so `jQuery(...)` and `$(...)` stop with an error.
+  - The Squiffy 5 docs read a text box with `squiffy.set("name", jQuery("#name").val())`. Squiffy converts this to the browser's own `document.getElementById("name")?.value`.
+  - Squiffy lists other JavaScript that uses jQuery, so that you can change it by hand.
+  - For a text box, `<input type="text" data-attribute="name">` sets the attribute with no JavaScript: see [Player input](/player-input/).
+- **Replacing labels from a link.** In Squiffy 5, a link could replace a label when the player clicked it: `[eat it](@replace 1=nothing)`. Now a passage's text does this, with `{{#replace "1"}}nothing{{/replace}}`.
+  - Squiffy converts such a link to a link to a new passage, at the end of the section. The new passage does the replace.
+  - If the link with `@replace` goes to a passage or section of its own, Squiffy lists it, so that you can change it by hand. Move the `{{#replace}}` into the text of the passage or section that the link goes to.
 
-For everything that's new since Squiffy 5, such as [animation](/dynamic-text/#animation), [live text](/dynamic-text/#live), [player input](/player-input/), the [story map](/story-map/) and single-file publishing, see [What's new in Squiffy 7](/whats-new/) and the rest of these docs.
+For everything that is new since Squiffy 5, see [What's new in Squiffy 7](/whats-new/) and the rest of these docs. New things include [animation](/dynamic-text/#animation), [live text](/dynamic-text/#live), [player input](/player-input/), the [story map](/story-map/) and single-file publishing.
 
 ## Converting a story
 
-- **Editor:** open your `.squiffy` file with **Open file**, or open the folder it's in. If the story uses Squiffy 5 syntax, the editor offers to convert it. Review the changes afterwards, and use Undo if you want to go back. Anything that can't be converted automatically is marked as a problem.
-- **Command line:** run with `--convert-v5` to convert the file, and Squiffy 7's rules for setting attributes, keeping a backup of the original. See [Converting from Squiffy 5](/cli/#converting-from-squiffy-5).
+- **Editor:** open your `.squiffy` file with **Open file**, or open its folder. If the story uses Squiffy 5 syntax, the editor offers to convert it. After the conversion, look at the changes. To go back, use Undo. The editor marks as a problem each thing that it cannot convert automatically.
+- **Command line:** run with `--convert-v5`. This converts the file's text processor syntax and its setters to Squiffy 7's rules, and keeps a copy of the original. See [Converting from Squiffy 5](/cli/#converting-from-squiffy-5).
 - **VS Code:** with a file open, choose **Squiffy: Convert from Squiffy 5** from the Command Palette. It converts the text processor syntax, but not the rules for setting attributes. See [VS Code](/vscode/#squiffy-5-stories).
 
-Anything that can't be converted reliably is left as it is and listed with its line number. For example, an `{else:...}` belongs to the last `{if ...:...}` before it, but if something between them could have changed what the `{if}` depends on, it's not clear whether it would show. Squiffy also shows a warning when it builds a story that still contains Squiffy 5 syntax.
+If Squiffy cannot convert something reliably, it does not change it, and lists it with its line number. For example, an `{else:...}` belongs to the last `{if ...:...}` before it. But something between them can change what the `{if}` checks. Then Squiffy cannot know if the `{else}` text would show. Squiffy also warns you when it builds a story that still has Squiffy 5 syntax.
 
-Then play the story through, in the editor or with the command-line tool's `--serve`, to check that everything works.
+Then play the story through, in the editor or with the command-line tool's `--serve`, to make sure that everything works.
 
 ## Squiffy 5 syntax and what replaces it
 
@@ -55,6 +60,6 @@ squiffy mygame.squiffy
 npx @textadventures/squiffy-cli mygame.squiffy
 ```
 
-The options are much the same, and there are some new ones, such as `--inline` for a single HTML file. See [Using Squiffy from the command line](/cli/).
+The options are almost the same, and there are some new ones, such as `--inline` for one HTML file. See [Using Squiffy from the command line](/cli/).
 
-If you run into a problem converting a story, please [report it on GitHub](https://github.com/textadventures/squiffy/issues).
+If you have a problem when you convert a story, please [report it on GitHub](https://github.com/textadventures/squiffy/issues).
