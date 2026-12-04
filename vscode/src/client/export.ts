@@ -8,7 +8,7 @@ import type { BaseLanguageClient } from "vscode-languageclient";
 import { strToU8, zipSync } from "fflate";
 import { BUILD_FOLDER } from "squiffy-compiler";
 import { EXPORT_STORY, type ExportStoryParams, type ExportStoryResult, toBase64 } from "../protocol.js";
-import { isStoryFile, listFiles } from "./files.js";
+import { isStoryFile } from "./files.js";
 
 // A file name from a story's title, e.g. "The Cave" -> "The Cave.zip", as the editor names it
 // (app/src/lib/export.ts)
@@ -51,20 +51,32 @@ const exists = async (uri: vscode.Uri) => {
     }
 };
 
-// What the published story needs besides its own code: every file other than the story's own
-// (.squiffy files, squiffy.json, tests and backups) in the main file's folder, by its path from
-// there. Where the story's being exported to is left out when that's in the story's folder (a
-// build folder, or the zip), so an earlier export isn't copied in.
-export async function storyAssets(root: vscode.Uri, target: vscode.Uri): Promise<Record<string, Uint8Array>> {
+// What the published story needs besides its own code: its stylesheets, scripts and the assets it
+// refers to (the server's `published` list, #803), by their paths from the main file's folder. Not
+// every file in the folder, which could be Downloads. Where the story's being exported to is left
+// out when that's in the story's folder (a build folder, or the zip), so an earlier export isn't
+// copied in.
+export async function storyAssets(story: ExportedStory, target: vscode.Uri): Promise<Record<string, Uint8Array>> {
+    const storyRoot = vscode.Uri.parse(story.storyRoot);
+    const root = vscode.Uri.parse(story.root);
     const skip = isIn(target, root) && !sameFolder(target, root) ? target : undefined;
+    const mainFolder = story.mainFile.slice(0, story.mainFile.lastIndexOf("/") + 1);
     const assets: Record<string, Uint8Array> = {};
-    for (const path of await listFiles(root)) {
-        const uri = vscode.Uri.joinPath(root, path);
-        if (isStoryFile(path) || (skip && isIn(uri, skip))) continue;
-        assets[path] = await vscode.workspace.fs.readFile(uri);
+    for (const path of [...story.published.story, ...story.published.assets]) {
+        if (isStoryFile(path) || !path.startsWith(mainFolder)) continue;
+        const uri = vscode.Uri.joinPath(storyRoot, path);
+        if (skip && isIn(uri, skip)) continue;
+        try {
+            assets[path.slice(mainFolder.length)] = await vscode.workspace.fs.readFile(uri);
+        }
+        catch {
+            // Gone since the list was made
+        }
     }
     return assets;
 }
+
+type ExportedStory = Extract<ExportStoryResult, { success: true }>;
 
 const request = (client: BaseLanguageClient, params: ExportStoryParams) => client.sendRequest<ExportStoryResult>(EXPORT_STORY, params);
 
@@ -104,7 +116,7 @@ export async function exportStory(client: BaseLanguageClient, storyUri: vscode.U
     if (choice.to == "html") {
         const target = await saveDialog(root, "Export the story as a single HTML file", fileName(result.title, ".html"), { "HTML files": ["html"] });
         if (!target) return;
-        const assets = await storyAssets(root, target);
+        const assets = await storyAssets(result, target);
         const single = await request(client, {
             uri: storyUri.toString(),
             inlineAssets: Object.fromEntries(Object.entries(assets).map(([path, bytes]) => [path, toBase64(bytes)])),
@@ -124,7 +136,7 @@ export async function exportStory(client: BaseLanguageClient, storyUri: vscode.U
     if (choice.to == "zip") {
         const target = await saveDialog(root, "Export the story as a zip", fileName(result.title, ".zip"), { "Zip files": ["zip"] });
         if (!target) return;
-        const assets = await storyAssets(root, target);
+        const assets = await storyAssets(result, target);
         const zip = zipSync({
             ...assets,
             // The packager's files take precedence over any asset with the same name, as in its zip
@@ -179,7 +191,7 @@ export async function exportStory(client: BaseLanguageClient, storyUri: vscode.U
     if (!folder) return;
     const intoRoot = sameFolder(folder, root);
     // Its assets are already in the story's own folder
-    const assets = intoRoot ? {} : await storyAssets(root, folder);
+    const assets = intoRoot ? {} : await storyAssets(result, folder);
     const clashes = [];
     for (const name of new Set([...Object.keys(result.files), ...Object.keys(assets)])) {
         if (await exists(vscode.Uri.joinPath(folder, name))) clashes.push(name);

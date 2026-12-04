@@ -277,6 +277,7 @@ export function startServer(connection: Connection) {
         return {
             success: true, files: pkg.files, root, title: result.getUiInfo().title || undefined,
             storyRoot: story.root, mainFile, projectFile: story.project ? toUri(story.root, "squiffy.json") : undefined, id: projectFile?.id,
+            published: await story.service.getPublishedFiles(),
         };
     });
 

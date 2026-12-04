@@ -948,3 +948,44 @@ describe("preview story", () => {
         if (!story.success) expect(story.errors.length).toBeGreaterThan(0);
     });
 });
+
+// #803: what publishing, exporting and sharing take is the story and what it refers to, not
+// everything in its folder
+describe("getPublishedFiles", () => {
+    test("lists the story's own files and the assets it refers to, and nothing else", async () => {
+        const files = memoryFiles({
+            "game/story.squiffy": "@import more.squiffy\n@import style.css\n@title T\n[[start]]:\n<img src=\"images/cat.png\"> {{sound \"sounds/meow.mp3\"}} [[go]]\n",
+            "game/more.squiffy": "[[go]]:\n<img src=\"./dog.jpg\">\n",
+            "game/style.css": "@font-face { src: url(fonts/f.woff2); }\nbody { background: url(\"../outside.png\"); }",
+            "game/images/cat.png": "",
+            "game/dog.jpg": "",
+            "game/fonts/f.woff2": "",
+            "game/sounds/meow.mp3": "",
+            "game/tax-return.pdf": "",
+            "game/holiday.png": "",
+            "game/notes.txt": "",
+            "outside.png": "",
+        });
+        const ls = createLanguageService({ files, mainFile: "game/story.squiffy" });
+        expect(await ls.getPublishedFiles()).toEqual({
+            story: ["game/more.squiffy", "game/story.squiffy", "game/style.css"],
+            assets: ["game/dog.jpg", "game/fonts/f.woff2", "game/images/cat.png", "game/sounds/meow.mp3"],
+        });
+    });
+
+    test("in folder mode, includes squiffy.json, every story file and the cover, but not excluded files", async () => {
+        const files = memoryFiles({
+            "squiffy.json": JSON.stringify({ version: 1, main: "story.squiffy", exclude: ["drafts/**"], cover: "cover.jpg" }),
+            "story.squiffy": "[[start]]:\nHello.\n",
+            "chapter.squiffy": "[[two]]:\n<img src=\"map.svg\">\n",
+            "script.js": "squiffy.story.go('start'); // intro.mp3",
+            "drafts/old.squiffy": "[[old]]:\n<img src=\"secret.png\">\n",
+            "map.svg": "", "intro.mp3": "", "secret.png": "", "cover.jpg": "", "private.docx": "",
+        });
+        const ls = createLanguageService({ files, mainFile: "story.squiffy" });
+        expect(await ls.getPublishedFiles()).toEqual({
+            story: ["chapter.squiffy", "script.js", "squiffy.json", "story.squiffy"],
+            assets: ["cover.jpg", "intro.mp3", "map.svg"],
+        });
+    });
+});

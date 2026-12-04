@@ -9,7 +9,7 @@ import { BUILD_FOLDER } from "squiffy-compiler";
 import { isStoryText } from "@textadventures/squiffy-player/link";
 import { createStoryLink, MAX_ASSET_BYTES, playerFolder, SHORT_LINK_LENGTH, type StoryLink } from "@textadventures/squiffy-app/story-link";
 import { EXPORT_STORY, type ExportStoryParams, type ExportStoryResult } from "../protocol.js";
-import { listFiles, readText } from "./files.js";
+import { readText } from "./files.js";
 
 // Where stories are played from a link. The editor's development build uses a local player, but
 // the extension's links are always for the real one, as they're for sending to people.
@@ -49,7 +49,8 @@ async function makeLink(client: BaseLanguageClient, storyUri: vscode.Uri, versio
     }
     const root = vscode.Uri.parse(result.storyRoot);
     const files = new Map<string, string | Uint8Array>();
-    for (const path of linkPaths(await listFiles(root), result.mainFile)) {
+    // Only the story's own files and the assets they refer to, not everything in its folder (#803)
+    for (const path of linkPaths([...result.published.story, ...result.published.assets], result.mainFile)) {
         const uri = vscode.Uri.joinPath(root, path);
         // Text with any unsaved changes, as the preview plays it
         files.set(path, isStoryText(path) ? await readText(uri) : await vscode.workspace.fs.readFile(uri));

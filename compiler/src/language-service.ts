@@ -17,6 +17,7 @@ import { ignoredDiagnostics } from "./ignore.js";
 import { emit } from "./emit.js";
 import { formatDiagnostic } from "./syntax.js";
 import { resolveCssUrl, rewriteCssUrls } from "./css-urls.js";
+import { storyAssetPaths } from "./story-assets.js";
 import { insertHeaderEdit, placeNewSection } from "./placement.js";
 import { buildStoryGraph, firstScreenSoundDiagnostics, GraphUsage, StoryGraph, storyGraphDiagnostics } from "./story-graph.js";
 import { squiffyLinkFor, twineLinkParts } from "./twine/link-syntax.js";
@@ -188,6 +189,15 @@ export interface LanguageService {
     // The story compiled for the preview, with the project's panels and settings, from the
     // analysis the service already has, so the story isn't parsed again
     getPreviewStory(): Promise<PreviewStory>;
+    // The files that publishing, exporting or sharing the story takes, by their paths in the
+    // project (#803): its own (the main file, squiffy.json, its other .squiffy files, stylesheets
+    // and scripts), and the assets those refer to (storyAssetPaths). Only files that are there.
+    getPublishedFiles(): Promise<PublishedFiles>;
+}
+
+export interface PublishedFiles {
+    story: string[];
+    assets: string[];
 }
 
 // ---- What a position refers to ----
@@ -913,6 +923,39 @@ export function createLanguageService(options: LanguageServiceOptions): Language
             };
             const [css, scripts] = await Promise.all([readAll(info.externalStylesheets, true), readAll(info.externalScripts, false)]);
             return { success: true, js: await result.getJs(true), css, scripts };
+        },
+
+        async getPublishedFiles() {
+            const { analysis, project } = await getIndex();
+            const there = new Set((await files.list()).map(f => f.path));
+            const fromMain = (name: string) => resolvePath(dirname(project.mainFile), name);
+            const story = new Set<string>([project.mainFile, PROJECT_FILENAME]);
+            for (const file of analysis.files) if (file.filename) story.add(file.filename);
+            for (const name of [...analysis.stylesheets, ...analysis.scripts]) {
+                const path = fromMain(name);
+                if (path !== null) story.add(path);
+            }
+            const assets = new Set<string>();
+            if (analysis.success) {
+                const { projectFile } = project;
+                const result = emit(analysis, { omitTestSections: !projectFile?.startAnywhere, panels: projectFile?.panels, settings: projectFile?.settings, persistent: projectFile?.persistent, headerTitle: projectFile?.headerTitle });
+                // The stylesheets and scripts it @imports, which analysis lists only in folder mode
+                const { externalStylesheets, externalScripts } = result.getUiInfo();
+                for (const name of [...externalStylesheets, ...externalScripts]) {
+                    const path = fromMain(name);
+                    if (path !== null) story.add(path);
+                }
+                const read = async (name: string) => {
+                    const path = fromMain(name);
+                    return path === null || !there.has(path) ? undefined : readFile(path).catch(() => undefined);
+                };
+                for (const name of await storyAssetPaths(result, read, projectFile?.cover)) {
+                    const path = fromMain(name);
+                    if (path !== null && !story.has(path)) assets.add(path);
+                }
+            }
+            const existing = (paths: Set<string>) => [...paths].filter(path => there.has(path)).sort();
+            return { story: existing(story), assets: existing(assets) };
         },
 
         async getDiagnostics(path) {

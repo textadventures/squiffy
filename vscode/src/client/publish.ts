@@ -136,7 +136,7 @@ export async function publishOnline(client: BaseLanguageClient, storyUri: vscode
     const files = result.files;
     const title = result.title;
     // As Export's zip, without an earlier export in the build folder
-    const assets = await storyAssets(root, vscode.Uri.joinPath(root, BUILD_FOLDER));
+    const assets = await storyAssets(result, vscode.Uri.joinPath(root, BUILD_FOLDER));
     const zip = zipSync({ ...assets, ...Object.fromEntries(Object.entries(files).map(([name, text]) => [name, strToU8(text)])) });
 
     let upload: Upload;

@@ -7,6 +7,7 @@ import { parseProjectFile, PROJECT_FILENAME, unzipSizeLimit, ZipTooBigError } fr
 import { isSquiffyFile, isTextFile } from "./file-types.js";
 import { storyPath } from "./paths.js";
 import type { OpenProject } from "./project.svelte.js";
+import type { PublishedFiles } from "squiffy-compiler/language-service";
 
 // Offers a file to save, as a download
 export function saveBlob(blob: Blob, filename: string) {
@@ -24,29 +25,36 @@ export function fileName(title: string, extension: string) {
     return `${name}${extension}`;
 }
 
-// Every file in the project, with the editor's unsaved text for open files
-async function projectFiles(project: OpenProject): Promise<Map<string, Uint8Array>> {
+// Files in the project, with the editor's unsaved text for open files: all of them, or only
+// those in `paths`
+async function projectFiles(project: OpenProject, paths?: string[]): Promise<Map<string, Uint8Array>> {
+    const wanted = paths && new Set(paths);
     const files = new Map<string, Uint8Array>();
     for (const { path } of project.files) {
+        if (wanted && !wanted.has(path)) continue;
         const open = project.fileAt(path);
         files.set(path, open ? strToU8(open.text) : await project.fs.read(path));
     }
     return files;
 }
 
-// Every file in the project, with its text files as text: what a link to the story is made from
-// (share-link.ts)
-export async function projectContents(project: OpenProject): Promise<Map<string, string | Uint8Array>> {
+// What a link to the story is made from (share-link.ts): the story's own files and the assets it
+// refers to (the language service's getPublishedFiles), with its text files as text. Not every
+// file in its folder, which could have anything in it (#803).
+export async function projectContents(project: OpenProject, published: PublishedFiles): Promise<Map<string, string | Uint8Array>> {
     const files = new Map<string, string | Uint8Array>();
-    for (const [path, data] of await projectFiles(project)) files.set(path, isTextFile(path) ? strFromU8(data) : data);
+    for (const [path, data] of await projectFiles(project, [...published.story, ...published.assets])) {
+        files.set(path, isTextFile(path) ? strFromU8(data) : data);
+    }
     return files;
 }
 
-// What the published story needs besides its own code: every file other than .squiffy ones (and
-// squiffy.json) in the main file's folder, by its path from there, as the story refers to it
-export async function storyAssets(project: OpenProject): Promise<Record<string, Uint8Array>> {
+// What the published story needs besides its own code: its stylesheets, scripts and the assets it
+// refers to (getPublishedFiles), by their paths from the main file's folder, as the story refers
+// to them
+export async function storyAssets(project: OpenProject, published: PublishedFiles): Promise<Record<string, Uint8Array>> {
     const assets: Record<string, Uint8Array> = {};
-    for (const [path, data] of await projectFiles(project)) {
+    for (const [path, data] of await projectFiles(project, [...published.story, ...published.assets])) {
         const relative = storyPath(project, path);
         if (!isSquiffyFile(path) && path !== PROJECT_FILENAME && !relative.startsWith("../")) assets[relative] = data;
     }

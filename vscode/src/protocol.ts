@@ -37,6 +37,10 @@ export type ExportStoryResult =
         // The story's own folder (squiffy.json's, if it has one), its main file's path there, its
         // squiffy.json, and the ID that's in it, for a link to the story and for publishing it
         storyRoot: string; mainFile: string; projectFile?: string; id?: string;
+        // The files that publishing, exporting and sharing the story take, by their paths from
+        // storyRoot: its own, and the assets they refer to (the language service's
+        // getPublishedFiles). Not every file in its folder (#803).
+        published: { story: string[]; assets: string[] };
     }
     | { success: false; errors: string[] };
 
