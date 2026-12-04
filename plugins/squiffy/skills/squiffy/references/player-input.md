@@ -19,7 +19,7 @@ Welcome, {{player_name}}!
 
 Give every box a label for screen readers: wrap it with the text before it, `<label>Name: <input ...></label>`, or give it an `aria-label="Your name"`. A `placeholder` alone disappears once the player types. `data-attribute` can be a value inside an object: `data-attribute="hero.name"`.
 
-The runtime gives text boxes `autocomplete="off"` and the attributes that tell password managers (1Password, LastPass, Bitwarden, Dashlane) not to fill them in, unless the box has an `autocomplete` attribute of its own, such as `autocomplete="given-name"`.
+The runtime gives text boxes `autocomplete="off"`, and the attributes that tell password managers not to fill them in. These are 1Password, LastPass, Bitwarden and Dashlane. To let them fill in a box, give the box its own `autocomplete` attribute, such as `autocomplete="given-name"`.
 
 ## Going on when Enter is pressed
 
@@ -52,8 +52,8 @@ Supported: `required`, `minlength`, `maxlength`, `min`, `max`, `pattern`, and `t
 ## Using the input
 
 - Input is text. `+` treats text holding a number as a number, so `age + 1` works. Compare with `lower` to ignore case: `{{#if (lower answer) = "yes"}}`.
-- `{{player_name}}` escapes the text, so it's safe to show. A custom helper that builds HTML must escape input itself (javascript.md).
+- `{{player_name}}` escapes the text, so it is safe to show. A custom helper that builds HTML must escape input itself (javascript.md).
 
 ## Testing
 
-`--play --input player_name=Ann` fills the text box for `player_name` when it's on screen. A text box that goes somewhere when Enter is pressed is one of the choices, "Press Enter in the text box for player_name", which `--choose` takes by that text or its number. Give one `--input` for each box. `--random` fills boxes with something that fits their validation.
+`--play --input player_name=Ann` fills the text box for `player_name` when it is on screen. A text box that goes somewhere when Enter is pressed is one of the choices, "Press Enter in the text box for player_name", which `--choose` takes by that text or its number. Give one `--input` for each box. `--random` fills boxes with something that fits their validation.

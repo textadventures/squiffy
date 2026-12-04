@@ -4,7 +4,7 @@ A story is a web page styled with CSS. Docs: https://squiffystory.com/styling/
 
 ## Where styles go
 
-Put a `.css` file in the story's folder. With `squiffy.json` it's included automatically; without, add `@import style.css`. Only include the properties you change.
+Put a `.css` file in the story's folder. With `squiffy.json` it is included automatically; without, add `@import style.css`. Only include the properties you change.
 
 ## Variables
 
@@ -22,7 +22,14 @@ Put a `.css` file in the story's folder. With `squiffy.json` it's included autom
 }
 ```
 
-Other colour variables: `--squiffy-muted` (header buttons, links awaiting valid input), `--squiffy-border` (lines between sections), `--squiffy-input-border` (text boxes, lists and buttons in the story, which are styled to match it; the rules are in `:where()`, so the story's own `input { ... }` overrides them), `--squiffy-error`, `--squiffy-success` (input validation). `--squiffy-side-width` is the side panel width (16rem).
+Other colour variables:
+
+- `--squiffy-muted`: header buttons, and links that wait for valid input
+- `--squiffy-border`: lines between sections
+- `--squiffy-input-border`: text boxes, lists and buttons in the story. Squiffy styles these to match the story. The rules are in `:where()`, so the story's own `input { ... }` overrides them.
+- `--squiffy-error`, `--squiffy-success`: input validation
+
+`--squiffy-side-width` is the side panel's width (16rem).
 
 ## Light and dark mode
 
@@ -43,15 +50,25 @@ body:has(.dark) {
 }
 ```
 
-`@class` puts classes on the story's element while the section is current; in a passage, they're added until the player leaves the section. Use `body:has(.class)` to change page colours. `{{addclass}}`, `{{removeclass}}`, `{{toggleclass}}` and `(hasclass ...)` change classes mid-section or keep them across sections (helpers.md). Use class names not used elsewhere in the text. Player settings add classes too, such as `setting-textSize-Large` (project.md).
+`@class` puts classes on the story's element while the section is current; in a passage, they are added until the player leaves the section. Use `body:has(.class)` to change page colours. `{{addclass}}`, `{{removeclass}}`, `{{toggleclass}}` and `(hasclass ...)` change classes mid-section or keep them across sections (helpers.md). Use class names not used elsewhere in the text. Player settings add classes too, such as `setting-textSize-Large` (project.md).
 
 ## Transitions
 
-While a `@transition` (dynamic-text.md) plays, the element has classes `squiffy-transition` and the name, and `--squiffy-transition-time`, so CSS can add one: `.squiffy-transition.swirl { animation-name: swirl; }` with `@keyframes swirl { from { opacity: 0; transform: rotate(-10deg); } }`. `@leave` plays the same animation reversed, with `squiffy-leave` too; for a different one (e.g. one that moves across), style `.squiffy-transition.squiffy-leave.train { animation-name: train-out; animation-direction: normal; }` with `@keyframes train-out { to { transform: translateX(-100vw); } }`. Built-in slides already leave the way they're named. `--squiffy-slide-distance` (default 2em up/down, 3em sideways) sets how far slides move; `100%` goes all the way across.
+While a `@transition` (dynamic-text.md) plays, the element has classes `squiffy-transition` and the name, and `--squiffy-transition-time`, so CSS can add one: `.squiffy-transition.swirl { animation-name: swirl; }` with `@keyframes swirl { from { opacity: 0; transform: rotate(-10deg); } }`. `@leave` plays the same animation reversed, with `squiffy-leave` too; for a different one (e.g. one that moves across), style `.squiffy-transition.squiffy-leave.train { animation-name: train-out; animation-direction: normal; }` with `@keyframes train-out { to { transform: translateX(-100vw); } }`. Built-in slides already leave the way they are named. `--squiffy-slide-distance` (default 2em up/down, 3em sideways) sets how far slides move; `100%` goes all the way across.
 
 ## Styling some text
 
-`{{#style "warning"}}KEEP OUT{{/style}}` puts the text in `<span class="squiffy-style warning">` (a `<div>` if it has blank lines), so `.warning { color: red; }` styles it. Several classes, or an attribute, work: `{{#style "warning big"}}`, `{{#style mood}}`. Built-in effects use the same helper: `shake`, `shudder`, `rumble`, `sway`, `buoy`, `pulse`, `fade-in-out`, `blink`, `flicker`, `blur`, `blurrier`, `smear`, `mirror`, `upside-down`, `shadow`, `emboss`, `outline`, `condense`, `expand`, `tall`, `flat`, `double-underline`, `wavy-underline`, `double-strike`, `wavy-strike` (styled as `.squiffy-style.shudder`; moving ones stop under reduced motion). Effects combine: each after the first goes on a nested element of its own. Don't use those names for your own classes.
+`{{#style "warning"}}KEEP OUT{{/style}}` puts the text in `<span class="squiffy-style warning">`, or a `<div>` if it has blank lines. So `.warning { color: red; }` styles it. Several classes, or an attribute, work: `{{#style "warning big"}}`, `{{#style mood}}`.
+
+The built-in effects use the same helper. They are styled as `.squiffy-style.shudder`, and the effects that move stop under reduced motion:
+
+- movement: `shake`, `shudder`, `rumble`, `sway`, `buoy`
+- fading and blinking: `pulse`, `fade-in-out`, `blink`, `flicker`
+- focus and shape: `blur`, `blurrier`, `smear`, `mirror`, `upside-down`, `condense`, `expand`, `tall`, `flat`
+- shadows and outlines: `shadow`, `emboss`, `outline`
+- lines: `double-underline`, `wavy-underline`, `double-strike`, `wavy-strike`
+
+Effects combine: each effect after the first goes on its own nested element. Do not use these names for your own classes.
 
 ## Useful selectors
 
