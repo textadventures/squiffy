@@ -47,6 +47,20 @@ describe("findAssets", () => {
         expect(new Uint8Array(assets["cat.png"])).toEqual(pngBytes);
     });
 
+    test("finds names with spaces and accents, as they are, as the editor does", async () => {
+        await writeFile("My Cat.png");
+        await writeFile("images/château.jpg");
+        await writeFile("sounds/big bang.mp3");
+        await writeFile("Unused Cat.png");
+        await writeFile(".hidden/My Cat.png");
+
+        const assets = findAssets(storyFile, `<img src="my cat.png">
+<img src="images/château.jpg">
+    squiffy.set("sound", "sounds/big bang.mp3");`);
+
+        expect(Object.keys(assets).sort()).toEqual(["My Cat.png", "images/château.jpg", "sounds/big bang.mp3"]);
+    });
+
     test("ignores missing files, absolute URLs, non-asset files and files outside the story folder", async () => {
         await writeFile("cat.png");
         await writeFile("notes.txt", "notes");

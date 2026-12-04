@@ -15,7 +15,7 @@ const ASSET_EXTENSIONS = [
 ];
 
 // Matches things that look like a relative path to an asset file, e.g. "cat.png", "images/cat.png",
-// "./sounds/meow.mp3" or "my%20cat.png". Paths containing spaces aren't matched, so use %20 for those.
+// "./sounds/meow.mp3" or "my%20cat.png". Paths with spaces aren't matched: mentionedFiles finds those.
 const ASSET_PATH = new RegExp(
     String.raw`(?<![\w%./:\\-])((?:\.\/)?[\w%.-]+(?:\/[\w%.-]+)*\.(?:${ASSET_EXTENSIONS.join("|")}))(?![\w%/-])`,
     "gi");
