@@ -6,28 +6,33 @@ description: Download Squiffy for Mac, Windows or Linux
 import DownloadButton from "@components/DownloadButton.astro";
 import Screenshot from "@components/Screenshot.astro";
 
-Squiffy is also a desktop app, for Mac, Windows and Linux. It's the same editor as at [app.squiffystory.com](https://app.squiffystory.com/), with the same features, as an app of its own that keeps your stories in folders on your computer.
+Squiffy is also a desktop app, for Mac, Windows and Linux. It is the same editor as at [app.squiffystory.com](https://app.squiffystory.com/), with the same features. But it is an app of its own, and it keeps your stories in folders on your computer.
 
 <DownloadButton />
 
-The Mac app is for Macs with Apple silicon (M1 and later). On Linux, the `.deb` package adds Squiffy to your list of apps. The AppImage runs from wherever you save it.
+The Mac app is for Macs with Apple silicon (M1 and later). On Linux, the `.deb` package adds Squiffy to your list of apps. The AppImage runs from the place where you save it.
 
-The Windows installer isn't signed, so Windows may warn you about it the first time. Choose **More info**, then **Run anyway**.
+The Windows installer is not signed, so Windows might warn you about it the first time. If it does:
+
+1. Choose **More info**.
+2. Choose **Run anyway**.
 
 ## How it differs from the web editor
 
-- **New story** asks for the story's name, and makes a folder of that name with a story file and a `squiffy.json` project file in it. The folder goes in a **Squiffy** folder in your Documents folder, unless you choose **Change location…**. The app remembers the last location you used.
+- **New story** asks for the story's name. Then it makes a folder with that name, which contains a story file and a `squiffy.json` project file. The folder goes in a **Squiffy** folder in your Documents folder, unless you choose **Change location…**. The app remembers the last location that you used.
 
   <Screenshot name="desktop-new-story" alt="The desktop app's New story dialog, asking for the story's name, with the folder it will be made in and a link to change the location" />
 
-- **Open folder** opens a story's folder, and **Open file** opens the folder of a `.squiffy` file. **Open file** can also open a project `.zip`, from **Download project** in the web editor, and asks for a folder to unpack it into. That's how to move a story from the web editor to the desktop app. **Open file** also converts a [Twine story](/converting-from-twine/) or a [Quest 5 or Quest Viva gamebook](/converting-from-quest/), into a folder you choose, as does **File > Import from Twine or Quest**, which only offers those.
-- Stories aren't kept in the app's own storage, as they are in the web editor. Everything is saved to the files themselves, a moment after you stop typing.
-- The folders you've opened are listed under **Recent folders** on the home page and in **File > Open Recent**, and open without asking for permission again.
+- **Open folder** opens a story's folder. **Open file** opens the folder of a `.squiffy` file.
+- **Open file** can also open a project `.zip`, from **Download project** in the web editor. It asks for a folder to unzip it into. This is how to move a story from the web editor to the desktop app.
+- **Open file** also converts a [Twine story](/converting-from-twine/) or a [Quest 5 or Quest Viva gamebook](/converting-from-quest/) into a folder that you choose. **File > Import from Twine or Quest** does the same, but opens only those files.
+- The app does not keep stories in its own storage, as the web editor does. It saves everything to the files, a moment after you stop typing.
+- The home page lists the folders that you opened under **Recent folders**. **File > Open Recent** lists them too. They open without a new request for permission.
 - Double-click a `.squiffy` file to open it in Squiffy.
-- **File > Show in Finder** (**Show in Explorer** on Windows) opens the story's folder, and the same command in a file's **⋯** menu shows that file.
+- **File > Show in Finder** (**Show in Explorer** on Windows) opens the story's folder. The same command in a file's **⋯** menu shows that file.
 
-When a new version of Squiffy is out, the app tells you, with a link to download it.
+When there is a new version of Squiffy, the app tells you, with a link to download it.
 
 ## Squiffy Beta
 
-Betas of the next version are a separate app, Squiffy Beta, which you can install beside Squiffy. It keeps its own list of recent folders and settings. Download it from the [releases on GitHub](https://github.com/textadventures/squiffy/releases): it's the newest one marked "Pre-release".
+Betas of the next version are a separate app, Squiffy Beta, which you can install next to Squiffy. It keeps its own list of recent folders and its own settings. Download it from the [releases on GitHub](https://github.com/textadventures/squiffy/releases). It is the newest release marked "Pre-release".
