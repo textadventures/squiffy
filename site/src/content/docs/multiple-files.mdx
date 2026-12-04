@@ -23,7 +23,7 @@ Then every `.squiffy` file in the folder and its subfolders is part of the story
 - The main file comes first, then the other files in the order of their paths. This order sets the numbers of `+++` sections. It also sets which section Squiffy uses if two sections have the same name, and Squiffy warns you about this.
 - The story starts in the main file, at its first section or its [`@start`](/basic-concepts/#set-the-start-section) section. The main file's `@title` is the story's title. Squiffy ignores `@title` and `@start` in other files, and warns you.
 - A section in one file can link to a section in any other file.
-- Paths to images and other files, and paths in `@import`, are relative to the main file's folder, even in the other files. So you can move a file into a subfolder and not change it.
+- Paths to images and other files, and paths in `@import`, are relative to the main file's folder, even in the other files. So you can move a file into a subfolder without changing it.
 
 This is a story in two files. The link in `story.squiffy` goes to a section in `chapter2.squiffy`:
 
@@ -46,7 +46,7 @@ More rules:
 
 ## Leaving files out
 
-You can keep a `.squiffy`, `.css` or `.js` file in the folder, but not make it part of the story. To do this, list it under `exclude`. In the editor, choose **Exclude from story** from the file's menu in the files list.
+To leave a `.squiffy`, `.css` or `.js` file out of the story, but keep it in the folder, list it under `exclude`. In the editor, choose **Exclude from story** from the file's menu in the files list.
 
 <Screenshot name="files-excluded" alt="A stylesheet left out of the story, greyed out and marked excluded in the files list, with its menu open at Include in story" />
 
