@@ -1,9 +1,12 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import {
-    categoryIn, chooseFaces, chooseWeights, fallbackFor, fontCss, fontFamilyIn, isStoryFont, setStoryFontIn, subsetLabel,
-    type FontDetails,
+    addLocalFont, categoryIn, chooseFaces, chooseWeights, fallbackFor, fontCss, fontFamilyIn, isStoryFont, localFaceFileNames,
+    localFontCss, localFontId, setStoryFontIn, storyFonts, subsetLabel,
+    type FontDetails, type LocalFontFace,
 } from "./fonts.js";
 import { faceFileName } from "@textadventures/fonts";
+import { MemoryFileSystem, MemoryStore } from "@textadventures/project-fs";
+import { OpenProject } from "./project.svelte.js";
 
 const file = (name: string) => ({ url: { woff2: `https://cdn.example/${name}.woff2`, woff: `https://cdn.example/${name}.woff` } });
 
@@ -100,5 +103,62 @@ describe("fonts", () => {
     test("names subsets", () => {
         expect(subsetLabel("latin-ext")).toBe("Latin Extended");
         expect(subsetLabel("cyrillic")).toBe("Cyrillic");
+    });
+
+    describe("from the author's own files", () => {
+        const face = (name: string, format: LocalFontFace["format"], weight: number, style: "normal" | "italic"): LocalFontFace =>
+            ({ name, bytes: new Uint8Array([1, 2, 3]), format, weight, style });
+        const faces = [
+            face("MyFont-Regular.ttf", "truetype", 400, "normal"),
+            face("MyFont-BoldItalic.woff2", "woff2", 700, "italic"),
+            face("MyFont-Bold.otf", "opentype", 700, "normal"),
+            face("Another-Bold.otf", "opentype", 700, "normal"),
+        ];
+
+        test("names the folder and files as a Fontsource font's are", () => {
+            expect(localFontId("My Font")).toBe("my-font");
+            expect(localFontId("★")).toBe("font");
+            expect(localFaceFileNames(faces)).toEqual(["400-normal.ttf", "700-italic.woff2", "700-normal.otf", "700-normal-2.otf"]);
+        });
+
+        test("writes a stylesheet that says what kind of font it is, and that its licence has to allow publishing it", () => {
+            const css = localFontCss({ family: "My */ Font", category: "display" }, faces.slice(0, 3), localFaceFileNames(faces.slice(0, 3)), { storyFont: true });
+            expect(css).toMatch(/^\/\* My \* \/ Font, a display font from your own files\.\n {3}Its licence has to allow you to publish it with your story\. \*\/\n/);
+            expect(categoryIn(css)).toBe("display");
+            expect(fontFamilyIn(css)).toBe("My */ Font");
+            expect(isStoryFont(css)).toBe(true);
+            expect(css).toContain(":root {\n    --squiffy-font-family: \"My */ Font\", Georgia, serif;\n}");
+            expect(css).toContain(`@font-face {
+    font-family: "My */ Font";
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+    src: url("700-italic.woff2") format("woff2");
+}`);
+            expect(css).toContain("src: url(\"400-normal.ttf\") format(\"truetype\");");
+            expect(css).toContain("src: url(\"700-normal.otf\") format(\"opentype\");");
+            expect(categoryIn(localFontCss({ family: "Mono", category: "monospace" }, [], [], { storyFont: false }))).toBe("monospace");
+        });
+
+        test("copies the files into fonts/<id>/, in place of what was there, and makes it the story's only font", async () => {
+            const fs = new MemoryFileSystem("story", new MemoryStore());
+            await fs.write("story.squiffy", "Hello");
+            await fs.write("fonts/lora/lora.css", fontCss(literata, chooseFaces(literata, ["latin"]), { storyFont: true, licence: false }).replace(/Literata/g, "Lora"));
+            await fs.write("fonts/my-font/old.woff2", new Uint8Array([9]));
+            const project = new OpenProject(fs, { kind: "browser", id: "test" }, "story.squiffy");
+            // Not a story in the browser's list of stories, so nothing to keep the time it changed for
+            vi.spyOn(project, "touch").mockResolvedValue();
+            await project.refreshFiles();
+
+            const css = await addLocalFont(project, { family: "  My Font ", category: "sans-serif", faces: faces.slice(0, 2) }, { storyFont: true });
+            expect(css).toBe("fonts/my-font/my-font.css");
+            expect(project.files.map(f => f.path).filter(path => path.startsWith("fonts/my-font/")).sort())
+                .toEqual(["fonts/my-font/400-normal.ttf", "fonts/my-font/700-italic.woff2", "fonts/my-font/my-font.css"]);
+            expect(await fs.read("fonts/my-font/400-normal.ttf")).toEqual(new Uint8Array([1, 2, 3]));
+            const fonts = await storyFonts(project);
+            expect(fonts.map(f => [f.family, f.storyFont])).toEqual([["Lora", false], ["My Font", true]]);
+            expect(await fs.readText(css)).toContain("--squiffy-font-family: \"My Font\", system-ui, sans-serif;");
+            project.closeAll();
+        });
     });
 });
