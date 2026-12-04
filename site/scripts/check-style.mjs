@@ -39,14 +39,17 @@ const skillDir = join(__dirname, "..", "..", "plugins", "squiffy", "skills", "sq
 // Pages written to STE's sentence-length rules. Add a page here when it is
 // rewritten to them.
 const STE_PAGES = [
+  "accessibility.mdx",
   "attributes.mdx",
   "basic-concepts.mdx",
   "buttons-panels-settings.mdx",
   "cli.mdx",
   "coming-from-twine.mdx",
+  "converting-from-quest.mdx",
   "converting-from-twine.mdx",
   "editor.mdx",
   "embedding.mdx",
+  "images-and-files.mdx",
   "publishing.mdx",
   "story-map.mdx",
   "styling.mdx",
