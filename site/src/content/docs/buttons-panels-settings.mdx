@@ -11,11 +11,19 @@ import settings from "../../samples/panels/settings.squiffy?raw";
 import settingsJson from "../../samples/panels/settings.json?raw";
 import settingsCss from "../../samples/panels/settings.css?raw";
 
-A published story has buttons above it for going back, saving, restarting and switching between light and dark. You can show the story's [title](#the-title-in-the-header) beside them, change what's there, add [panels](#panels) that are always to hand, give the player [settings](#player-settings) to choose, and put the page's text into another language. All of these are set in the story's project file, `squiffy.json`: see [The project file](/project-file/) for what it is and how to add one.
+A published story has buttons above it to go back, save, restart, and change between light and dark. You can:
+
+- show the story's [title](#the-title-in-the-header) next to them
+- change which buttons there are
+- add [panels](#panels) that the player can always see or open
+- give the player [settings](#player-settings) to choose
+- put the page's text into a different language
+
+You set all of these in the story's project file, `squiffy.json`. To find out what it is and how to add one, see [The project file](/project-file/).
 
 ## The title in the header
 
-The bar of buttons above a published story can show a title at its left, which stays in view as the player scrolls. It's off unless you turn it on, as many stories show their title in their first section. To show the story's [`@title`](/basic-concepts/#set-the-title) there, set `headerTitle` to `true`:
+The bar of buttons above a published story can show a title on its left. The title stays on the screen when the player scrolls. It is off by default, because many stories show their title in their first section. To show the story's [`@title`](/basic-concepts/#set-the-title) there, set `headerTitle` to `true`:
 
 ```json
 {
@@ -25,22 +33,22 @@ The bar of buttons above a published story can show a title at its left, which s
 }
 ```
 
-The story can change the title at any point with `{{headertitle}}`, for example to show which chapter the player is in. This works whether or not `headerTitle` is on:
+The story can change the title at any time with `{{headertitle}}`. For example, use it to show the player's chapter. This works if `headerTitle` is on or off:
 
 ```squiffy
 [[chapter2]]:
 {{headertitle "Chapter 2: The Cave"}}You step inside.
 ```
 
-`{{headertitle ""}}` hides the title, and `{{headertitle}}` on its own goes back to the story's `@title`, or to no title if `headerTitle` isn't on. The Back button and saved games put the title back as it was. A title too long for the space the buttons leave, as on a phone, is cut short with "…".
+`{{headertitle ""}}` hides the title. `{{headertitle}}` by itself changes it back to the story's `@title`, or to no title if `headerTitle` is not on. The Back button and saved games put the title back as it was. If the title is too long for the space next to the buttons, as on a phone, it ends with "…".
 
-The editor's preview shows the title too, as does a story shared as a link, which shows the story's `@title` there even without `headerTitle`.
+The editor's preview shows the title too. A story shared as a link always shows the story's `@title` there, even without `headerTitle`.
 
 <Screenshot name="player" alt="The game show from the Examples, as players see it: the story, a scoreboard panel beside it, and buttons above it for the prizes, help, going back, saving, restarting, settings and sound" caption="The game show from the Examples has a scoreboard panel beside the story, and buttons for its prizes, help and settings." />
 
 ## The Back button
 
-A published story has a **Back** button, which lets the player undo their choices, a section or passage at a time. To leave it out, so that the player's choices are final, set `backButton` to `false`:
+A published story has a **Back** button. With it, the player can undo their choices, one section or passage at a time. To remove it, so that the player cannot change their choices, set `backButton` to `false`:
 
 ```json
 {
@@ -52,17 +60,17 @@ A published story has a **Back** button, which lets the player undo their choice
 
 ## Saved games
 
-A published story has a **Save** button, which opens the player's list of saved games. They can save as often as they like, optionally giving each save a name, and later load, overwrite, rename or delete them. A save without a name is shown by the start of the text the player was reading, or by the heading it starts with. The player can also save the game to a file, and load it from a file, to keep it safe or carry on in another browser.
+A published story has a **Save** button, which opens the player's list of saved games. The player can save as many times as they want, and give each save a name if they want. Later, they can load, overwrite, rename or delete their saves. A save without a name shows the start of the text that the player was reading, or the heading at its start. The player can also save the game to a file, and load it from a file. They can do this to keep it safe, or to continue in a different browser.
 
-Saved games are kept in the player's browser, separately for each story. They're as well as the automatic save, which lets the player close the page and carry on where they left off: loading a saved game replaces it.
+The player's browser keeps the saved games, separately for each story. They are in addition to the automatic save, which lets the player close the page and continue later from the same place. When the player loads a saved game, it replaces the automatic save.
 
-A saved game from a different story isn't loaded: the player is told it's for a different story. Squiffy tells them apart by their [`id`](/project-file/#id). A story without an `id` loads any saved game, so give yours one if it hasn't got one: any text will do, as long as no other story has it.
+The story does not load a saved game from a different story, and it tells the player why. Squiffy identifies the story by its [`id`](/project-file/#id). A story without an `id` loads all saved games. So if your story has no `id`, give it one. The `id` can be any text that no other story uses.
 
-If you publish a new version of your story, players can still load their saved games, carrying on with the new version from where they were. If the section they were in has gone, the story starts again from the beginning, keeping their attributes.
+If you publish a new version of your story, players can still load their saved games. They continue with the new version from the same place. If their section is not in the new version, the story starts again from the beginning, and keeps their attributes.
 
-You can also put a link in your story that opens the Saved games dialog, such as "Save your game" in a place the player keeps coming back to: see [Restarting and saving from the story](/basic-concepts/#restarting-and-saving-from-the-story).
+You can also put a link in your story that opens the Saved games dialog. For example, put "Save your game" in a place that the player comes back to many times. See [Restarting and saving from the story](/basic-concepts/#restarting-and-saving-from-the-story).
 
-To leave out the Save button, set `saveButton` to `false`. A `{{saves}}` link still opens the dialog, so you can leave saving to the story:
+To remove the Save button, set `saveButton` to `false`. A `{{saves}}` link still opens the dialog, so the story can control when the player saves:
 
 ```json
 {
@@ -74,7 +82,7 @@ To leave out the Save button, set `saveButton` to `false`. A `{{saves}}` link st
 
 ## Panels
 
-A panel shows a passage that's always to hand, such as the player's stats, their inventory, a map or some help. It's rendered again each time the story moves on, so it's always up to date. There are two steps:
+A panel shows a passage that the player can always see or open, such as the player's stats, their inventory, a map or some help. Squiffy shows it again each time that the story moves on, so it is always up to date. To add panels:
 
 1. In the [master section](/basic-concepts/#master-sections-and-passages), `[[]]:`, write each panel's text as a passage:
 
@@ -90,7 +98,7 @@ A panel shows a passage that's always to hand, such as the player's stats, their
    {{/each}}
    ```
 
-2. List your panels under `panels` in `squiffy.json`, giving each one's `passage` and `label`:
+2. List your panels under `panels` in `squiffy.json`, with each panel's `passage` and `label`:
 
    ```json
    {
@@ -102,39 +110,50 @@ A panel shows a passage that's always to hand, such as the player's stats, their
    }
    ```
 
-Here's a story with three panels. `story.squiffy` is the script and `squiffy.json` the project file:
+This is a story with three panels. `story.squiffy` is the script and `squiffy.json` is the project file:
 
 <Sample script={panels} files={{ "squiffy.json": panelsJson }}></Sample>
 
-The sample is too narrow for a panel beside the story, so all three are buttons at the top: try them before and after you buy the sword.
+The sample is too narrow for a panel next to the story, so all three panels are buttons at the top. Try them before and after you buy the sword.
 
-- `"position": "side"` shows the panel beside the story. On a narrower screen, such as a phone's, it's a button in the header instead, which shows the panel in a dialog.
-- Any other panel is a button in the header, next to the Back and Restart buttons, which shows its passage in a dialog. The dialog follows the story while it's open.
-- `label` is the button's text. To show an icon instead, with the label as its tooltip, give an `icon`: `bag`, `person`, `map`, `help`, `info`, `list`, `book`, `star` or `heart`.
+- `"position": "side"` shows the panel next to the story. On a narrower screen, such as a phone's, it is a button in the header. The button shows the panel in a dialog.
+- All other panels are buttons in the header, next to the Back and Restart buttons. Each button shows its passage in a dialog. While the dialog is open, it changes when the story changes.
+- `label` is the button's text. To show an icon in its place, with the label as its tooltip, give an `icon`. The icons are `bag`, `person`, `map`, `help`, `info`, `list`, `book`, `star` or `heart`.
 
-A panel only shows its passage: it doesn't change the story. `{{set}}`, `{{goto}}` and the like are ignored, the passage's `@set` and JavaScript don't run, and its links don't work. Opening a panel isn't a move, so Back doesn't go back to it. A side panel whose text comes out empty is hidden, so `{{#if}}` can hide it until it has something to show.
+A panel only shows its passage. It does not change the story:
+- It ignores `{{set}}`, `{{goto}}` and similar helpers.
+- The passage's `@set` and JavaScript do not run.
+- Its links do not work.
+
+Opening a panel is not a move, so Back does not go back to it. If a side panel's text is empty, the page hides it. So `{{#if}}` can hide a side panel until it has something to show.
 
 To change how panels look, see [Panels](/styling/#panels) in Styling.
 
 ## Player settings
 
-Settings are options the player can change at any time, such as the size of the text, whether to show content warnings, or how fast text appears. You choose what they are, and your story reads what the player chose. List them under `settings`:
+Settings are options that the player can change at any time, such as text size, content warnings, or text speed. You choose what they are, and your story reads what the player chose. List them under `settings`:
 
 <Sample script={settings} files={{ "squiffy.json": settingsJson }}></Sample>
 
-The published story then has a Settings button in the header, which opens a dialog where the player changes them. In the sample, it's the cog at the top: turn off content warnings, or turn up the text speed, and then set sail. You can also put a link to the dialog in your story with [`{{settings}}`](/basic-concepts/#restarting-and-saving-from-the-story), for example on the first screen.
+The published story then has a Settings button in the header. It opens a dialog where the player changes the settings. In the sample, it is the cog at the top. Turn off content warnings, or increase the text speed, and then set sail. You can also put a link to the dialog in your story with [`{{settings}}`](/basic-concepts/#restarting-and-saving-from-the-story), for example on the first screen.
 
 <Screenshot name="player-settings" alt="The game show's Settings dialog, with a switch for timed rounds and a list to choose the studio lights" />
 
-Each setting has a `name`, which your story uses to read it, and a `label`, which the dialog shows, with an optional `description` under it. Its `type` is one of:
+Each setting has:
+- a `name`, which your story uses to read it
+- a `label`, which the dialog shows
+- a `description` under the label, if you want one
+- a `type`
 
-- `toggle`, or leaving `type` out: on or off, which the story reads as `true` or `false`. It's off unless its `default` is `true`.
-- `list`: one of its `options`, shown as a drop-down. An option is text, or a `value` for the story to read and a `label` for the dialog, such as `{ "value": "large", "label": "Large text" }`. It's the first option unless you give a `default`.
-- `range`: a number from `min` to `max`, shown as a slider, going up in `step`s if you give one. It's `min` unless you give a `default`.
+Its `type` is one of these:
+
+- `toggle`, or no `type`: on or off, which the story reads as `true` or `false`. It is off, unless its `default` is `true`.
+- `list`: one of its `options`, in a drop-down list. An option is text, or a `value` for the story to read and a `label` for the dialog, such as `{ "value": "large", "label": "Large text" }`. It is the first option, unless you give a `default`.
+- `range`: a number from `min` to `max`, on a slider. If you give a `step`, it goes up in steps of that size. It is `min`, unless you give a `default`.
 
 ### Reading settings in the story
 
-Your story reads a setting as `settings.` and its name, like any other [attribute](/attributes/):
+Your story reads a setting as `settings.` and its name, as it reads other [attributes](/attributes/):
 
 ```squiffy
 {{#if settings.warnings}}
@@ -144,21 +163,27 @@ Your story reads a setting as `settings.` and its name, like any other [attribut
 {{#if settings.speed > 3}}The storm comes quickly.{{else}}The storm gathers slowly.{{/if}}
 ```
 
-Settings belong to the player, not to the game. Your story can read them but not change them, and going back, restarting or loading a [saved game](#saved-games) leaves them as they are. They're remembered for your story in the player's browser, like the light or dark theme. A change shows in text that's shown afterwards, in [panels](#panels), and in [`{{live "settings.speed"}}`](/dynamic-text/#live), but text already on the screen stays as it was.
+Settings belong to the player, not to the game. Your story can read them, but cannot change them. Going back, a restart or loading a [saved game](#saved-games) does not change them. The player's browser remembers them for your story, as it remembers the light or dark theme. A change affects text that the story shows after it, on [panels](#panels), and on [`{{live "settings.speed"}}`](/dynamic-text/#live). Text that is already on the screen does not change.
 
 ### Styling with settings
 
-Each setting also puts a class on the story's element, so your stylesheet can follow it without the story doing anything. A toggle adds `setting-` and its name while it's on, such as `setting-warnings`. A list or range adds its name and value, such as `setting-textSize-Large` or `setting-speed-3`, with anything in the value other than letters, digits, `-` and `_` made a `-`. For example, to make the text bigger:
+Each setting also puts a class on the story's element. So your stylesheet can use the setting, and the story does not have to do anything. A toggle adds `setting-` and its name while it is on, such as `setting-warnings`. A list or range adds its name and value, such as `setting-textSize-Large` or `setting-speed-3`. In the value, each character that is not a letter, a digit, `-` or `_` changes to `-`. For example, to make the text bigger:
 
 <Sample script={settings} files={{ "style.css": settingsCss, "squiffy.json": settingsJson }}></Sample>
 
-Open the Settings, with the cog, and choose a text size: the story's text changes straight away.
+Open the Settings with the cog, and choose a text size. The story's text changes immediately.
 
-See [Styling](/styling/) for the classes and variables you can use.
+For the classes and variables that you can use, see [Styling](/styling/).
 
 ## The page's text in another language
 
-A published story's buttons are icons, with a tooltip that says what each one does, which screen readers read out too. Clicking Restart asks the player whether they're sure. This text, and the text of the [Saved games](#saved-games) and [Settings](#player-settings) dialogs, the [panels'](#panels) Close button, and the [`{{restart}}`, `{{saves}}` and `{{settings}}` links](/basic-concepts/#restarting-and-saving-from-the-story), is in English unless you give your own under `strings`. Set `language` too, so the page says what language it's in, for screen readers and browsers (see [Story details](/publishing/#story-details)):
+A published story's buttons are icons. Each one has a tooltip that says what it does, and screen readers read it too. When the player clicks Restart, the page asks if they are sure. This text is in English, unless you give your own under `strings`. This is also true for the text of:
+
+- the [Saved games](#saved-games) and [Settings](#player-settings) dialogs
+- the [panels'](#panels) Close button
+- the [`{{restart}}`, `{{saves}}` and `{{settings}}` links](/basic-concepts/#restarting-and-saving-from-the-story)
+
+Set `language` too, so that the page tells screen readers and browsers its language (see [Story details](/publishing/#story-details)):
 
 ```json
 {
@@ -216,6 +241,6 @@ A published story's buttons are icons, with a tooltip that says what each one do
 | `allSections` | All sections |
 | `noSection` | There's no section called "[name]". |
 
-`[name]` is replaced with the name of the save, or of the section, and `[time]` with the time it was saved. `watchOnYouTube` is the link to a [video](/images-and-files/#videos) where it can't play in the page. The last six are for the list of sections that a story with [`startAnywhere`](/testing/#when-you-publish) has.
+`[name]` changes to the save's name, or the section's name. `[time]` changes to the time of the save. `watchOnYouTube` is the link to a [video](/images-and-files/#videos) that cannot play in the page. The last six are for the list of sections in a story with [`startAnywhere`](/testing/#when-you-publish).
 
-Anything you leave out stays in English. A story without a `squiffy.json` is always in English.
+Text that you do not give stays in English. A story without a `squiffy.json` is always in English.
