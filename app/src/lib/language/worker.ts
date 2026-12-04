@@ -98,6 +98,7 @@ const handlers: WorkerApi = {
     getDocumentSymbols: path => current().getDocumentSymbols(path),
     getDefinition: (path, position) => current().getDefinition(path, position),
     getReferences: (path, position, includeDeclaration) => current().getReferences(path, position, includeDeclaration),
+    getReferencesTo: target => current().getReferencesTo(target),
     getRenameTarget: (path, position) => current().getRenameTarget(path, position),
     getRenameEdits: (path, position, newName) => current().getRenameEdits(path, position, newName),
     getCompletions: (path, position) => current().getCompletions(path, position),

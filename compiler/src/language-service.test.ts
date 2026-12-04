@@ -330,9 +330,10 @@ describe("definition and references", () => {
         expect(toNotes.map(r => r.range.start.line)).toEqual([positionOf(main, "{{embed").line]);
         expect(await ls.getReferencesTo({ section: "start", passage: "missing" })).toEqual([]);
         expect(await ls.getReferencesTo({ section: "missing room" })).toEqual([]);
-        // The cached list isn't handed out to be changed
+        // What's handed out can be changed without changing what later calls give
         toStart.pop();
-        expect((await ls.getReferencesTo({ section: "start" })).length).toBe(3);
+        toStart[0].file = "changed";
+        expect((await ls.getReferencesTo({ section: "start" })).map(r => r.file)).toEqual(["story.squiffy", "chapters/cellar.squiffy", "chapters/cellar.squiffy"]);
     });
 });
 

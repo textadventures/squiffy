@@ -838,8 +838,13 @@ export function createLanguageService(options: LanguageServiceOptions): Language
             const definition = definitionOf(index, symbol);
             if (definition) result.push(definition);
         }
-        result.push(...referencesByKey(index).get(symbolKey(symbol)) ?? []);
+        result.push(...linksTo(index, symbol));
         return result;
+    }
+
+    // New Location objects each time, as the cached ones are shared between calls
+    function linksTo(index: Index, symbol: SymbolRef): Location[] {
+        return (referencesByKey(index).get(symbolKey(symbol)) ?? []).map(location => ({ ...location }));
     }
 
     function referencesByKey(index: Index): Map<string, Location[]> {
@@ -1071,8 +1076,7 @@ export function createLanguageService(options: LanguageServiceOptions): Language
         async getReferencesTo({ section, passage }) {
             const index = await getIndex();
             const symbol: SymbolRef = passage === undefined ? { kind: "section", name: section } : { kind: "passage", section, name: passage };
-            // A copy, as the cached list is shared
-            return [...referencesByKey(index).get(symbolKey(symbol)) ?? []];
+            return linksTo(index, symbol);
         },
 
         async getRenameTarget(path, position) {
