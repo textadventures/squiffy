@@ -218,6 +218,27 @@ describe("squiffy-ignore comments", () => {
         expect(left).toEqual([["more.squiffy", 1], ["s.squiffy", 7]]);
     });
 
+    test("everywhere, in a story without a master section, with squiffy.json's \"ignore\" (#697)", async () => {
+        const project = "{\n    \"version\": 1,\n    \"main\": \"s.squiffy\",\n    \"ignore\": [\"dead-end\"]\n}\n";
+        const text = "Hello {{who}}.\n[[b]]\n\n[[b]]:\n{{who}} and {{board}}.\n@end";
+        const ls = service({ "squiffy.json": project, "s.squiffy": text });
+        const diagnostic = (await ls.getAllDiagnostics()).find(d => d.code == "squiffy/unknown-name")!;
+        const actions = await ls.getCodeActions("s.squiffy", diagnostic.range);
+        expect(actions.map(a => a.title)).toEqual(["Ignore {{who}} in this section", "Ignore {{who}} everywhere"]);
+        // Only the "ignore" list changes, not the rest of the file, which may have changed in an editor since
+        expect(actions[1].edit["squiffy.json"]).toHaveLength(1);
+        expect(actions[1].edit["squiffy.json"][0].range.start.line).toBe(3);
+        const updated = apply(project, actions[1].edit["squiffy.json"]);
+        expect(updated).toBe("{\n    \"version\": 1,\n    \"main\": \"s.squiffy\",\n    \"ignore\": [\n        \"dead-end\",\n        \"unknown-name who\"\n    ]\n}\n");
+        ls.updateFile("squiffy.json", updated);
+        expect((await ls.getAllDiagnostics()).filter(d => d.code == "squiffy/unknown-name").map(d => d.subject)).toEqual(["board"]);
+
+        // Not without a squiffy.json, which would change how the story's setters work
+        const plain = service({ "s.squiffy": text });
+        const first = (await plain.getAllDiagnostics()).find(d => d.code == "squiffy/unknown-name")!;
+        expect((await plain.getCodeActions("s.squiffy", first.range)).map(a => a.title)).toEqual(["Ignore {{who}} in this section"]);
+    });
+
     test("a quick fix turns off sound on the first screen", async () => {
         const text = "[[a]]:\n@music theme.mp3\n[[b]]\n\n[[b]]:\n@end";
         const ls = service({ "s.squiffy": text });

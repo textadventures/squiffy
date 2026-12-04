@@ -10,7 +10,7 @@ import { analyse, Analysis, ExternalFiles, ParseCache } from "./analyse.js";
 import type {
     DeactivateNode, Diagnostic, EmbedNode, GotoNode, LinkNode, PassageNode, Position, Range, SectionNode, SeenNode, SnippetNode, SquiffyFile,
 } from "./syntax.js";
-import { getStoryFiles, globToRegExp, parseProjectFile, PROJECT_FILENAME, ProjectFile, storyFileList } from "./project.js";
+import { getStoryFiles, globToRegExp, parseProjectFile, PROJECT_FILENAME, ProjectFile, storyFileList, updateProjectFile } from "./project.js";
 import { convertV5Syntax, findV5Syntax } from "./v5.js";
 import { findUnquotedText, splitWithOffsets } from "./setters.js";
 import { ignoredDiagnostics } from "./ignore.js";
@@ -336,6 +336,17 @@ const endOfText = (text: string): Position => {
     return { line: lines.length - 1, character: lines[lines.length - 1].length };
 };
 
+// The one edit that turns `from` into `to`: what differs between them, after the start and
+// before the end they share. So a change to one property of squiffy.json leaves the rest of the
+// file alone, even if the author has changed it in an editor since it was saved (#697).
+function changedPart(from: string, to: string): TextEdit {
+    let start = 0;
+    while (start < from.length && start < to.length && from[start] == to[start]) start++;
+    let end = 0;
+    while (end < from.length - start && end < to.length - start && from[from.length - 1 - end] == to[to.length - 1 - end]) end++;
+    return { range: { start: endOfText(from.substring(0, start)), end: endOfText(from.substring(0, from.length - end)) }, newText: to.substring(start, to.length - end) };
+}
+
 const lineRange = (line: number, start: number, end: number): Range => ({
     start: { line, character: start },
     end: { line, character: end },
@@ -460,6 +471,40 @@ function helperCompletions(before: string, after: string, position: Position, at
         if (!isSubexpression) items.push(plain({ label: "else", kind: "keyword", detail: "The text to show otherwise, in an {{#if}} or {{#unless}}" }));
     }
     return items;
+}
+
+// Completion of attribute names in a helper's arguments and in expressions inside {{ }}, as in
+// {{#if score > 1 and has_k}} or {{= gold * 2}} (#697), or undefined if the cursor isn't at one.
+// `before` is the line up to the cursor, and `after` the rest of it: only {{ on the same line
+// counts, so a {{ left open earlier in the file doesn't make the text after it an expression.
+// Not the helper's own name (see helperCompletions), nor in a string, a comment or a closing {{/name}}.
+function argumentCompletions(before: string, after: string, position: Position, attributes: string[]): CompletionItem[] | undefined {
+    // In a comment, which may have {{ in it
+    const comment = before.lastIndexOf("{{!");
+    if (comment >= 0 && !before.substring(comment).includes(before.startsWith("{{!--", comment) ? "--}}" : "}}")) return undefined;
+    const open = before.lastIndexOf("{{");
+    if (open < 0 || before.indexOf("}}", open) >= 0) return undefined;
+    const inside = before.substring(open + 2);
+    if (/^~?\s*[!/]/.test(inside)) return undefined;
+    // An attribute name, or a path such as hero.hp, after something that isn't part of a word
+    const match = /(?<=[^\w."'])((?:[A-Za-z_$][\w$]*\.)*(?:[A-Za-z_$][\w$]*)?)$/.exec(inside);
+    if (!match) return undefined;
+    // After the first word: the helper's name, or = for {{= }}
+    if (!/^~?\s*\S/.test(inside.substring(0, match.index))) return undefined;
+    // Not in a string
+    let quote: string | undefined;
+    for (const char of inside.substring(0, match.index)) {
+        if (quote) { if (char == quote) quote = undefined; }
+        else if (char == "\"" || char == "'") quote = char;
+    }
+    if (quote) return undefined;
+    const typed = match[1];
+    // The rest of the name, if the cursor's in the middle of one
+    const rest = /^[\w$]*/.exec(after)![0];
+    const range = lineRange(position.line, position.character - typed.length, position.character + rest.length);
+    return [...attributes].sort()
+        .filter(name => /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/.test(name))
+        .map(name => ({ label: name, kind: "attribute", range }));
 }
 
 export function createLanguageService(options: LanguageServiceOptions): LanguageService {
@@ -1189,9 +1234,11 @@ export function createLanguageService(options: LanguageServiceOptions): Language
             if ((match = /(?<![![])\[([^[\]]*)$/.exec(prefix))) {
                 return passageItems(match[1]);
             }
-            const helpers = helperCompletions(
-                [...lines.slice(0, position.line), prefix].join("\n"), lineText.substring(position.character), position, [...index.attributes], docsUrl);
+            const textBefore = [...lines.slice(0, position.line), prefix].join("\n");
+            const helpers = helperCompletions(textBefore, lineText.substring(position.character), position, [...index.attributes], docsUrl);
             if (helpers) return helpers;
+            const args = argumentCompletions(prefix, lineText.substring(position.character), position, [...index.attributes]);
+            if (args) return args;
             if ((match = /^\s*(@\w*)$/.exec(prefix))) {
                 return DIRECTIVES.map(([name, detail]) => ({
                     label: `@${name}`, kind: "directive", detail, range: replace(match![1]),
@@ -1379,8 +1426,11 @@ export function createLanguageService(options: LanguageServiceOptions): Language
             }
 
             // A warning that may be what the author meant can be turned off with a squiffy-ignore
-            // comment, in the section it's in, and an unknown name in the master section too,
-            // which turns it off everywhere. (Any warning can, but for the others there's a fix.)
+            // comment, in the section it's in, and an unknown name everywhere: with a comment in
+            // the master section, or, in a story without one, in squiffy.json's "ignore" (#697).
+            // (Any warning can, but for the others there's a fix.)
+            const projectText = index.project.projectFile && diagnostics.some(d => d.code == "squiffy/unknown-name")
+                ? await readFile(PROJECT_FILENAME).catch(() => undefined) : undefined;
             for (const diagnostic of diagnostics) {
                 if (!IGNORE_ACTION_CODES.has(diagnostic.code)) continue;
                 const { section } = containerAt(tree.file, diagnostic.range.start);
@@ -1397,9 +1447,16 @@ export function createLanguageService(options: LanguageServiceOptions): Language
                 if (diagnostic.code == "squiffy/unknown-name") {
                     const master = masterSection(index);
                     const masterText = master && index.texts.get(master.file);
-                    if (!master || masterText === undefined) continue;
                     const edit: WorkspaceEdit = {};
-                    addEdit(edit, master.file, ignoreCommentEdit(master.node, masterText.replace(/\r/g, "").split("\n"), comment));
+                    if (master && masterText !== undefined) {
+                        addEdit(edit, master.file, ignoreCommentEdit(master.node, masterText.replace(/\r/g, "").split("\n"), comment));
+                    }
+                    else if (projectText !== undefined) {
+                        const updated = updateProjectFile(projectText, { ignore: `${code}${diagnostic.subject ? ` ${diagnostic.subject}` : ""}` });
+                        if (updated === undefined) continue;
+                        addEdit(edit, PROJECT_FILENAME, changedPart(projectText, updated));
+                    }
+                    else continue;
                     actions.push({ title: `Ignore ${what} everywhere`, kind: "quickfix", diagnostic, edit });
                 }
             }

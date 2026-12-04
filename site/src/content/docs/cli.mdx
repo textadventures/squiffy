@@ -166,7 +166,7 @@ For an `unknown-name` warning, you can give attributes after the code. Then the 
 {{!-- squiffy-ignore unknown-name board score --}}
 ```
 
-Players do not see the comment. It is part of the section's text, so if the section has JavaScript, put the comment after the JavaScript. In the editor, the quick fix for these warnings adds the comment for you. You cannot turn off errors.
+Players do not see the comment. It is part of the section's text, so if the section has JavaScript, put the comment after the JavaScript. In the editor and in VS Code, the quick fix for these warnings adds the comment for you. For a `{{name}}`, a quick fix also turns off the warning everywhere. If the story has no master section, that quick fix adds it to `ignore` in your project file. You cannot turn off errors.
 
 You can also turn off a warning for the whole story without a comment. List it in your [project file](/project-file/)'s `ignore`, as you would in a comment. For example, do this for a short story where sections with no way out are not a problem. Or do it for stories that you make from this site's samples, which are often only part of a story:
 
