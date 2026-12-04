@@ -318,6 +318,23 @@ describe("definition and references", () => {
         const fromLink = await ls.getReferences("chapters/cellar.squiffy", positionOf(cellar, "(start)", 2), false);
         expect(fromLink.length).toBe(3);
     });
+
+    test("references to a section or passage by name, as from its header", async () => {
+        const { ls } = project();
+        const toStart = await ls.getReferencesTo({ section: "start" });
+        expect(toStart).toEqual(await ls.getReferences("story.squiffy", positionOf(main, "[[start]]:", 3), false));
+        expect(toStart.length).toBe(3);
+        // A next-section link, and a passage
+        expect(await ls.getReferencesTo({ section: "outside" })).toEqual(await ls.getReferences("story.squiffy", positionOf(main, "[[outside]]:", 3), false));
+        const toNotes = await ls.getReferencesTo({ section: "start", passage: "notes" });
+        expect(toNotes.map(r => r.range.start.line)).toEqual([positionOf(main, "{{embed").line]);
+        expect(await ls.getReferencesTo({ section: "start", passage: "missing" })).toEqual([]);
+        expect(await ls.getReferencesTo({ section: "missing room" })).toEqual([]);
+        // What's handed out can be changed without changing what later calls give
+        toStart.pop();
+        toStart[0].file = "changed";
+        expect((await ls.getReferencesTo({ section: "start" })).map(r => r.file)).toEqual(["story.squiffy", "chapters/cellar.squiffy", "chapters/cellar.squiffy"]);
+    });
 });
 
 describe("rename", () => {

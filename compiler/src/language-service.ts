@@ -177,6 +177,9 @@ export interface LanguageService {
     getDocumentSymbols(path: string): Promise<DocumentSymbol[]>;
     getDefinition(path: string, position: Position): Promise<Location | undefined>;
     getReferences(path: string, position: Position, includeDeclaration?: boolean): Promise<Location[]>;
+    // The links to a section, or to a passage in it, not counting its header: what
+    // getReferences gives for its name, without searching for what's at a position
+    getReferencesTo(target: SectionAt): Promise<Location[]>;
     getRenameTarget(path: string, position: Position): Promise<RenameTarget | undefined>;
     getRenameEdits(path: string, position: Position, newName: string): Promise<RenameResult | undefined>;
     getCompletions(path: string, position: Position): Promise<CompletionItem[]>;
@@ -241,7 +244,16 @@ interface Index {
     snippets: { file: string; node: SnippetNode }[];
     // Built when it's first needed
     graph?: { graph: StoryGraph; diagnostics: Diagnostic[] };
+    // The links to each section and passage, by symbolKey, built when first needed, so that
+    // finding the links to every section (as VS Code's code lenses do) is one pass, not one per
+    // section (#703)
+    references?: Map<string, Location[]>;
+    // Section name -> its place in sectionNames, for next-section links, built when first needed
+    sectionOrder?: Map<string, number>;
 }
+
+const symbolKey = (symbol: SymbolRef) =>
+    JSON.stringify(symbol.kind == "section" ? [symbol.name] : [symbol.section, symbol.name]);
 
 // Directives, for completion, with what they do
 const DIRECTIVES: [string, string][] = [
@@ -737,7 +749,12 @@ export function createLanguageService(options: LanguageServiceOptions): Language
         if (link.linkType == "section") {
             if (link.form == "next") {
                 if (sectionName === undefined) return undefined;
-                const next = index.sectionNames[index.sectionNames.indexOf(sectionName) + 1];
+                if (!index.sectionOrder) {
+                    // The first place of each name, as indexOf would give
+                    index.sectionOrder = new Map();
+                    index.sectionNames.forEach((name, i) => { if (!index.sectionOrder!.has(name)) index.sectionOrder!.set(name, i); });
+                }
+                const next = index.sectionNames[(index.sectionOrder.get(sectionName) ?? -1) + 1];
                 return next === undefined ? undefined : { kind: "section", name: next };
             }
             const name = resolveName(link.target, n => index.sections.has(n));
@@ -821,13 +838,28 @@ export function createLanguageService(options: LanguageServiceOptions): Language
             const definition = definitionOf(index, symbol);
             if (definition) result.push(definition);
         }
-        for (const usage of index.usages) {
-            const target = resolveUsage(index, usage);
-            if (target && sameSymbol(target, symbol)) {
-                result.push({ file: usage.file, range: usageRange(usage) });
+        result.push(...linksTo(index, symbol));
+        return result;
+    }
+
+    // New Location objects each time, as the cached ones are shared between calls
+    function linksTo(index: Index, symbol: SymbolRef): Location[] {
+        return (referencesByKey(index).get(symbolKey(symbol)) ?? []).map(location => ({ ...location }));
+    }
+
+    function referencesByKey(index: Index): Map<string, Location[]> {
+        if (!index.references) {
+            index.references = new Map();
+            for (const usage of index.usages) {
+                const target = resolveUsage(index, usage);
+                if (!target) continue;
+                const key = symbolKey(target);
+                let locations = index.references.get(key);
+                if (!locations) index.references.set(key, locations = []);
+                locations.push({ file: usage.file, range: usageRange(usage) });
             }
         }
-        return result;
+        return index.references;
     }
 
     function addEdit(edit: WorkspaceEdit, file: string, textEdit: TextEdit) {
@@ -1039,6 +1071,12 @@ export function createLanguageService(options: LanguageServiceOptions): Language
             const index = await getIndex();
             const found = await symbolAt(index, path, position);
             return found ? referencesTo(index, found.symbol, includeDeclaration) : [];
+        },
+
+        async getReferencesTo({ section, passage }) {
+            const index = await getIndex();
+            const symbol: SymbolRef = passage === undefined ? { kind: "section", name: section } : { kind: "passage", section, name: passage };
+            return linksTo(index, symbol);
         },
 
         async getRenameTarget(path, position) {
