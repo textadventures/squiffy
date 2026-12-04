@@ -11,11 +11,11 @@ import visit from "../../samples/javascript/visit.squiffy?raw";
 import spin from "../../samples/javascript/spin.squiffy?raw";
 import blackout from "../../samples/javascript/blackout.squiffy?raw";
 
-You can write a whole story without any JavaScript. When you need more, you can run JavaScript in any section or passage, and add your own [helpers](/helpers-reference/) and animations.
+You can write a whole story without JavaScript. When you need more, you can run JavaScript in any section or passage, and add your own [helpers](/helpers-reference/) and animations.
 
 ## JavaScript in a section or passage
 
-Any section or passage can run some JavaScript when it is displayed. Indent it with four spaces or a tab, before the text.
+Any section or passage can run JavaScript when Squiffy shows it. Put the JavaScript before the text, and indent it with four spaces or a tab.
 
 <Sample script="Clicking this [link] will show an alert.
 
@@ -28,7 +28,7 @@ Only indented lines at the start of a section or passage are JavaScript. An inde
 
 ## Running JavaScript after the text
 
-The JavaScript runs before the text is shown. To run some once the text is on the page, with its `{{...}}` worked out, give a function to `squiffy.ui.afterWrite`:
+The JavaScript runs before Squiffy shows the text. To run JavaScript after the text is on the page, with its `{{...}}` worked out, give a function to `squiffy.ui.afterWrite`:
 
 <Sample script="@set gold = 20
 
@@ -42,7 +42,7 @@ You have {{gold}} gold. [Count it]
 
 You count &lt;span id=&quot;gold-again&quot;&gt;{{gold}}&lt;/span&gt; gold."></Sample>
 
-You can call it more than once, and the functions run in that order. Calling `squiffy.story.go` from one of them works like [`{{goto}}`](/basic-concepts/#go-to-another-section): the rest of the section or passage is shown first, and then the story moves on.
+You can call `squiffy.ui.afterWrite` more than once, and the functions run in that order. A call to `squiffy.story.go` in one of these functions works like [`{{goto}}`](/basic-concepts/#go-to-another-section). Squiffy shows the rest of the section or passage first, and then the story moves on.
 
 ## Functions you can use
 
@@ -55,19 +55,19 @@ Your JavaScript can use these functions:
 | `squiffy.story.go("section")` | Go to a section |
 | `squiffy.story.seen("name")` | Returns `true` if the player has seen a section or passage |
 | `squiffy.story.visits("name")` | Returns the number of times the player has visited a section or passage, or 0 |
-| `squiffy.story.lastVisited("name")` | Returns how many turns ago the player was last at a section or passage: 0 if they're there now, -1 if never |
-| `squiffy.story.passages("section", { tagged, untagged })` | Returns the names of a section's passages, as the [`passages` helper](/basic-concepts/#listing-passages-and-tagging-them) does. Both are optional: with no section, this section's and the master section's. `tagged` and `untagged` are tags separated by spaces, or an array |
+| `squiffy.story.lastVisited("name")` | Returns how many turns ago the player was last at a section or passage: 0 if they are there now, -1 if never |
+| `squiffy.story.passages("section", { tagged, untagged })` | Returns the names of a section's passages, as the [`passages` helper](/basic-concepts/#listing-passages-and-tagging-them) does. Both arguments are optional. With no section, it returns this section's passages and the master section's. `tagged` and `untagged` are tags separated by spaces, or an array |
 | `squiffy.story.sections({ tagged, untagged })` | Returns the names of the story's sections, apart from the master section |
 | `squiffy.story.tags("name")` | Returns a passage's or section's `@tag` tags, or this section's with no name |
-| `squiffy.ui.write("text")` | Write some text, which can include Markdown and `{{...}}` |
-| `squiffy.ui.transition(fn)` | Run a transition effect, such as fading the screen to black. `fn` returns a Promise that resolves when the effect has finished, and links can't be clicked until then. See [Transitions](#transitions) |
+| `squiffy.ui.write("text")` | Show some text, which can include Markdown and `{{...}}` |
+| `squiffy.ui.transition(fn)` | Run a transition effect, such as fading the screen to black. `fn` returns a Promise that resolves when the effect has finished. Until then, the player cannot click links. See [Transitions](#transitions) |
 | `squiffy.ui.afterWrite(fn)` | Run `fn` once the section or passage's text is on the page. See [Running JavaScript after the text](#running-javascript-after-the-text) |
 | `squiffy.ui.scrollToEnd()` | Scroll to the end of the story |
 | `squiffy.element` | The HTML element that contains the story |
 | `squiffy.registerHelper(name, fn)` | Add a helper. See [Creating custom helpers](#creating-custom-helpers) |
 | `squiffy.registerAnimation(name, fn)` | Add an animation for `{{#animate}}`. See [Custom animations](#custom-animations) |
 
-`get` and `set` are also available on their own, so `get("score")` is the same as `squiffy.get("score")`.
+You can also use `get` and `set` without `squiffy.`, so `get("score")` is the same as `squiffy.get("score")`.
 
 ## Reading and setting attributes
 
@@ -79,7 +79,7 @@ Your JavaScript can use these functions:
     var score = squiffy.get("score");
 ```
 
-They also take a value inside an [object](/attributes/#objects), or an array, with dots: `squiffy.get("hero.hp")`, or `squiffy.set("party.0.name", "Ann")` for the first item's `name`.
+To get or set a value in an [object](/attributes/#objects) or an array, use dots: `squiffy.get("hero.hp")`, or `squiffy.set("party.0.name", "Ann")` for the first item's `name`.
 
 <Sample script="@set health = 100
 
@@ -94,17 +94,17 @@ Health: {{health}}
 
 ## Running code when the story starts
 
-JavaScript in a `@ui` block runs once when the story starts, before any text is displayed. The block goes at the top of your story, and ends with `---`. There's an example in [Creating custom helpers](#creating-custom-helpers), below.
+JavaScript in a `@ui` block runs once when the story starts, before Squiffy shows any text. The block goes at the top of your story, and ends with `---`. There is an example in [Creating custom helpers](#creating-custom-helpers), below.
 
 You can also put the JavaScript in a separate file with `@ui filename.js`. Here, `helpers.js` adds two [helpers](#creating-custom-helpers) for the story to use:
 
 <Sample script={uiFile} files={{ "helpers.js": helpersJs }}></Sample>
 
-To add a script file to the page instead, as a `<script>` tag, put it in your story's folder. In a story with a `squiffy.json`, every `.js` file in the folder is added this way, except one you read with `@ui`: see [Stylesheets and scripts](/multiple-files/#stylesheets-and-scripts). Without one, use `@import my_script.js`. See [Importing files](/multiple-files/#importing-files).
+To add a script file to the page as a `<script>` tag, put the file in your story's folder. In a story with a `squiffy.json`, Squiffy adds every `.js` file in the folder in this way, except a file that you read with `@ui`. See [Stylesheets and scripts](/multiple-files/#stylesheets-and-scripts). In a story without a `squiffy.json`, use `@import my_script.js`. See [Importing files](/multiple-files/#importing-files).
 
 ## Scripts on the page
 
-A script added to the page runs before the story has started, so it doesn't get `squiffy` as a section's JavaScript does. Instead, it waits for the `squiffy:ready` event, which comes with the story's `squiffy` once the story is set up, just before it starts:
+A script on the page runs before the story starts, so it does not get `squiffy` as a section's JavaScript does. Instead, make the script wait for the `squiffy:ready` event. Squiffy sends this event, with the story's `squiffy`, after it sets up the story and immediately before the story starts:
 
 ```javascript
 document.addEventListener("squiffy:ready", ({ detail: squiffy }) => {
@@ -115,7 +115,7 @@ document.addEventListener("squiffy:ready", ({ detail: squiffy }) => {
 });
 ```
 
-`navigated` happens whenever a section or passage is shown, including when the player goes back, restarts, or carries on from a saved game, so it's the place to start and stop an effect that belongs to a section. A section's JavaScript doesn't run again when the player comes back to a saved game, but this does.
+`navigated` happens each time that Squiffy shows a section or passage. This includes when the player goes back, restarts, or continues a saved game. So use `navigated` to start and stop an effect that belongs to a section. A section's JavaScript does not run again when the player continues a saved game, but `navigated` does.
 
 | Function | Description |
 |---|---|
@@ -135,19 +135,21 @@ The events are:
 | `set` | An attribute is set, including Squiffy's own, whose names start with `_` | `{ attribute, value }` |
 | `settingChanged` | The player changes a setting | `{ name, value }` |
 
-The [game show](/featured-examples/#the-wheel-of-dubious-fortune) on the Examples page uses this for the confetti at the end, in `confetti.js`.
+The [game show](/featured-examples/#the-wheel-of-dubious-fortune) on the Examples page uses `navigated` for the confetti at the end, in `confetti.js`.
 
 ## Creating custom helpers
 
-You can add your own helpers by calling `squiffy.registerHelper` in a `@ui` block:
+To add your own helpers, call `squiffy.registerHelper` in a `@ui` block:
 
 <Sample sandboxed script={shout}></Sample>
 
-`registerHelper` takes the helper's name and a function. Write the name in quotes, as here: the editor looks for it there, so that it doesn't warn about a `{{name}}` of your helper's as an attribute that's never set. Arguments written after the helper name are passed to the function in order. Named `key=value` arguments are passed in `options.hash` (`options` is always the last argument).
+`registerHelper` takes the helper's name and a function. Write the name as text in quotes, as in this example. The editor looks for helper names in quotes. Then the editor knows that a `{{name}}` with your helper's name is a helper. Without the quotes, the editor warns that the `{{name}}` is an attribute that the story never sets.
+
+Squiffy gives the arguments after the helper's name to the function in order. It gives named `key=value` arguments in `options.hash`. `options` is always the last argument.
 
 ### Returning HTML
 
-Text returned from a helper is escaped, so any `<` or `>` characters are displayed as-is rather than treated as HTML. To return HTML, wrap it in `squiffy.SafeString`. For example, this helper embeds a YouTube video:
+Squiffy escapes the text that a helper returns, so Squiffy shows any `<` or `>` characters as text, not as HTML. To return HTML, put it in `squiffy.SafeString`. For example, this helper embeds a YouTube video:
 
 ```squiffy
 @ui
@@ -165,26 +167,26 @@ Here's a video:
 {{youtube "dQw4w9WgXcQ" width=480 height=270}}
 ```
 
-Only use `SafeString` for HTML you've built yourself. If part of the HTML comes from a player's input, escape it first.
+Use `SafeString` only for HTML that you made yourself. If part of the HTML comes from the player's input, escape that part first.
 
 ### Using attributes in a helper
 
-Inside a helper you can use `squiffy.get` and `squiffy.set` to read and change attributes, just as you can in a section's JavaScript. For example, this helper shows different text each time it's displayed, and then keeps showing the last one. It uses an attribute to count how many times it has been shown:
+In a helper, use `squiffy.get` and `squiffy.set` to read and change attributes, as in a section's JavaScript. For example, this helper shows different text each time that Squiffy shows it, then continues to show the last text. It uses an attribute to count the times that Squiffy has shown it:
 
 <Sample sandboxed script={visit}></Sample>
 
 ## Custom animations
 
-`squiffy.registerAnimation` adds an effect for [`{{#animate}}`](/dynamic-text/#animation), registered in a `@ui` block in the same way. Squiffy includes [Anime.js](https://animejs.com/) for this, as `squiffy.import.animejs`.
+`squiffy.registerAnimation` adds an effect for [`{{#animate}}`](/dynamic-text/#animation). Call it in a `@ui` block, as for a helper. Squiffy includes [Anime.js](https://animejs.com/) for animations, as `squiffy.import.animejs`.
 
-The function you give it is called with:
+Squiffy calls your function with:
 
 - `el`: the HTML element with the text to animate
 - `params`: the named arguments from `{{#animate}}`, such as `interval=500`
 - `onComplete`: a function to call when the animation has finished
 - `loop`: `true` if the `{{#animate}}` has `loop=true`
 
-`params.reducedMotion` is `true` if the player has asked their system to [reduce motion](/dynamic-text/#reduced-motion). The built-in animations show their text with a quick fade then, rather than moving it, and yours can do the same.
+`params.reducedMotion` is `true` if the player set their system to [reduce motion](/dynamic-text/#reduced-motion). Then the built-in animations show their text with a quick fade, and do not move it. Your animations can do the same.
 
 This animation makes each letter spin and drop into place:
 
@@ -192,12 +194,12 @@ This animation makes each letter spin and drop into place:
 
 ## Transitions
 
-`squiffy.ui.transition` runs an effect, such as fading the screen to black, and stops the player clicking links until it has finished. Give it a function that starts the effect and returns a Promise, which resolves when the effect is done.
+`squiffy.ui.transition` runs an effect, such as fading the screen to black. Until the effect has finished, the player cannot click links. Give `squiffy.ui.transition` a function that starts the effect and returns a Promise. The Promise resolves when the effect has finished.
 
-This section fades the screen to black, goes to another section while it's dark, and then fades back in. Here, the screen is the box the story is in:
+This section fades the screen to black, goes to another section while the screen is dark, then fades back in. Here, the screen is the box that contains the story:
 
 <Sample sandboxed script={blackout} height="26rem"></Sample>
 
 ## Embedding a story in your own page
 
-To control a story from JavaScript on your own web page, rather than from inside the story, see [Embedding Squiffy in a custom page](/embedding/).
+To control a story from JavaScript on your own web page, instead of from inside the story, see [Embedding Squiffy in a custom page](/embedding/).
