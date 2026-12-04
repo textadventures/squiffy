@@ -222,7 +222,8 @@ export function startServer(connection: Connection) {
             // A section without a name of its own (the text before the first section, or after a
             // +++ or ---) has no name to link to
             if (node.kind == "section" && node.detail) continue;
-            const references = await story.service.getReferences(path, range.start, false);
+            // By name, not by position, which would search the story's links once per section (#703)
+            const references = await story.service.getReferencesTo(startAt);
             const count = references.length;
             lenses.push({
                 range,
