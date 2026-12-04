@@ -612,8 +612,9 @@
                 continue;
             }
             try {
-                await p.fs.write(file, applyEditsToString(await p.fs.readText(file), edits));
-                await client.call("fileChanged", file);
+                // Through the project, so what it knows of squiffy.json (which a quick fix can
+                // change, #697) is kept up to date, and the language service hears of it
+                await p.writeText(file, applyEditsToString(await p.fs.readText(file), edits));
             } catch (err) {
                 showToast(`Couldn't change ${file}: ${errorText(err)}`);
             }

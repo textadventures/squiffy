@@ -281,6 +281,10 @@ export function languageFeatures(options: LanguageFeatureOptions): Extension[] {
         // once a word's begun, rather than on every new line
         const onlySnippets = items.every(i => i.kind === "snippet");
         if (onlySnippets && !context.explicit && !context.matchBefore(/\w+$/)) return null;
+        // Attributes in an expression inside {{ }}, as in {{#if score > 1 and h (#697): once a
+        // name's begun, not after every space
+        const inExpression = items.every(i => i.kind === "attribute") && context.matchBefore(/\{\{[^}]*$/);
+        if (inExpression && !context.explicit && !context.matchBefore(/[\w$]$/)) return null;
         return {
             from: toOffset(doc, items[0].range.start),
             options: items.map((item): Completion => {
@@ -304,8 +308,9 @@ export function languageFeatures(options: LanguageFeatureOptions): Extension[] {
                     },
                 };
             }),
-            // A helper's name is a word
-            validFor: items.some(i => i.kind === "helper" || i.kind === "keyword") ? /^\w*$/ : /^[^[\]()\n,"']*$/,
+            // A helper's name is a word, and an attribute's in an expression a word or a path
+            validFor: items.some(i => i.kind === "helper" || i.kind === "keyword") ? /^\w*$/
+                : inExpression ? /^[\w$.]*$/ : /^[^[\]()\n,"']*$/,
         };
     }
 

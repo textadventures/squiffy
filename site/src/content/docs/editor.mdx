@@ -118,12 +118,13 @@ The editor gives a warning for:
 - [Music or sound on the story's first screen](/images-and-files/#music-and-sound). Browsers do not play it until the player clicks something.
 - A `{{name}}` that is not a helper, and not an attribute that the story sets. It shows nothing. Usually it is a typing mistake, such as `{{glod}}` for `{{gold}}`. The warning suggests the name that you probably meant.
 
-If one of these warnings is about something that you did on purpose, its quick fix can [turn it off](/cli/#turning-off-a-warning). The quick fix adds a `{{!-- squiffy-ignore --}}` comment. For a `{{name}}`, the comment turns off the warning everywhere. For the other warnings, it turns it off for the section.
+If one of these warnings is about something that you did on purpose, its quick fix can [turn it off](/cli/#turning-off-a-warning) for the section. The quick fix adds a `{{!-- squiffy-ignore --}}` comment. For a `{{name}}`, a second quick fix turns off the warning everywhere. It adds the comment to the master section. If the story has no master section, it adds the warning to the `ignore` list in your [project file](/project-file/).
 
 ### Suggestions and navigation
 
 - When you type a link, the editor suggests the names of your sections and passages.
 - After `{{`, `{{#`, or a `(` inside `{{ }}`, the editor suggests [helpers](/helpers-reference/) and attributes, and tells you what each one does.
+- When you type an attribute in a helper or an expression inside `{{ }}`, such as `{{#if score > 1}}`, the editor suggests your attributes.
   - Press Tab to choose one. A block helper such as `if` after `{{#` also adds its `{{/if}}`, with placeholders to fill in. Tab moves to the next placeholder.
   - After `{{/`, the editor suggests the block that you are in, to close it.
   - To see what a helper does, with a link to its page here, hover over its name.

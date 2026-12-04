@@ -87,8 +87,8 @@ If your workspace has more than one story, the view shows the story that you are
 - **Problems as you type.** The extension finds problems in the whole story. It shows them in the **Problems** panel, and underlines them in your script. They are the problems that the editor reports, such as links to sections that do not exist, sections that nothing links to, and dead ends.
   - Many problems have a quick fix: click the light bulb, or press **Ctrl+.**.
   - The quick fix for a broken link to a section adds the section after the one that you are writing in, [as the map does](/story-map/#where-new-sections-go-in-the-script). For a broken link to a passage, it adds the passage at the end of its section.
-  - You can [turn off](/cli/#turning-off-a-warning) a warning that you do not want.
-- **Completion.** The extension completes section and passage names in links, attributes and directives. It also completes [helpers](/helpers-reference/) after `{{`, `{{#` and `(`. Hover over a suggestion to see its description.
+  - You can [turn off](/cli/#turning-off-a-warning) a warning that you do not want. Some warnings, such as a `{{name}}` that is not an attribute, have a quick fix that does this for you.
+- **Completion.** The extension completes section and passage names in links, attributes and directives. It also completes [helpers](/helpers-reference/) after `{{`, `{{#` and `(`, and attributes in a helper or an expression inside `{{ }}`, such as `{{#if score > 1}}`. Hover over a suggestion to see its description.
   - When you choose a block helper such as `if` after `{{#`, the extension also adds its `{{/if}}`.
   - `{{/` closes the block that you are in.
   - To see what a helper takes, with a link to its page here, hover over its name. Or press **Ctrl+Space** in the list of suggestions.
