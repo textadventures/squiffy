@@ -9,7 +9,7 @@ import chapter2 from "../../samples/files/chapter2.squiffy?raw";
 import projectJson from "../../samples/files/squiffy.json?raw";
 import Screenshot from "@components/Screenshot.astro";
 
-A story can be split across several `.squiffy` files. To make a folder of files one story, give it a [project file](/project-file/), `squiffy.json`, naming the story's main file:
+You can divide a story into several `.squiffy` files. To make a folder of files into one story, give it a [project file](/project-file/), `squiffy.json`, with the name of the story's main file:
 
 ```json
 {
@@ -18,14 +18,14 @@ A story can be split across several `.squiffy` files. To make a folder of files 
 }
 ```
 
-Every `.squiffy` file in the folder and its subfolders is then part of the story, and so is every `.css` and `.js` file: see [Stylesheets and scripts](#stylesheets-and-scripts). You don't need to `@import` them. Every story made in the editor already has a `squiffy.json`. See [The project file](/project-file/) for how to add one, and what else it does.
+Then every `.squiffy` file in the folder and its subfolders is part of the story. Every `.css` and `.js` file is part of the story too: see [Stylesheets and scripts](#stylesheets-and-scripts). You do not need to `@import` them. Every story made in the editor has a `squiffy.json` already. To find out how to add one, and what else it does, see [The project file](/project-file/).
 
-- The main file comes first, then the other files in order of their paths. That order decides how `+++` sections are numbered and, if two sections have the same name, which one wins (you'll get a warning).
-- The story starts in the main file, at its first section or its [`@start`](/basic-concepts/#set-the-start-section) section, and the main file's `@title` is the story's title. `@title` and `@start` in other files are ignored, with a warning.
-- A section in one file can link to a section in any other.
-- Paths to images and other files, and in `@import`, are relative to the main file's folder, whichever file they're in. So you can move a file into a subfolder without changing it.
+- The main file comes first, then the other files in the order of their paths. This order sets the numbers of `+++` sections. It also sets which section Squiffy uses if two sections have the same name, and Squiffy warns you about this.
+- The story starts in the main file, at its first section or its [`@start`](/basic-concepts/#set-the-start-section) section. The main file's `@title` is the story's title. Squiffy ignores `@title` and `@start` in other files, and warns you.
+- A section in one file can link to a section in any other file.
+- Paths to images and other files, and paths in `@import`, are relative to the main file's folder, even in the other files. So you can move a file into a subfolder without changing it.
 
-Here's a story in two files. The link in `story.squiffy` goes to a section in `chapter2.squiffy`:
+This is a story in two files. The link in `story.squiffy` goes to a section in `chapter2.squiffy`:
 
 <Sample script={story} files={{ "chapter2.squiffy": chapter2, "squiffy.json": projectJson }}></Sample>
 
@@ -33,17 +33,20 @@ Here's a story in two files. The link in `story.squiffy` goes to a section in `c
 
 <Screenshot name="files-new" alt="The + menu in the files list, offering a story file, a stylesheet or a script" />
 
-With a `squiffy.json`, every `.css` file in the folder and its subfolders is one of the story's [stylesheets](/styling/), and every `.js` file is one of its [scripts](/javascript/). The published page links to each of them, as it does for an `@import`: stylesheets after Squiffy's own styles, so your rules take precedence, and scripts before the story starts.
+With a `squiffy.json`, every `.css` file in the folder and its subfolders is one of the story's [stylesheets](/styling/). Every `.js` file is one of its [scripts](/javascript/). The published page links to each of them, as it does for an `@import`:
+- It links to stylesheets after Squiffy's own styles, so your rules take precedence.
+- It links to scripts before the story starts.
 
-- They're added in order of their paths. Order rarely matters for stylesheets, but a script that uses another, such as a library, needs to come after it. To choose the order, `@import` the ones that need to come first in the main file: anything `@import`ed comes before the rest, and nothing is added twice.
-- A file you read with [`@ui filename.js`](/javascript/#running-code-when-the-story-starts) isn't added as a script too, so it doesn't run twice.
-- The `build` folder next to `squiffy.json`, where the [command-line tool](/cli/#usage) puts the published story, is never part of it.
-- Earlier versions of Squiffy wrote a published story's files next to its main file. So if there's an `index.html` there, the `story.js`, `style.css`, `squiffy.css`, `squiffy.runtime.js` and `squiffy.runtime.global.js` with it are taken to be an old copy of the published story, and aren't part of the story unless you `@import` them. You can delete them.
-- To keep any other file out of the story, such as a library's demo files, list it under [`exclude`](#leaving-files-out).
+More rules:
+- Squiffy adds the files in the order of their paths. The order is rarely important for stylesheets. But if a script uses a different script, such as a library, it must come after that script. To choose the order, `@import` the files that must come first in the main file. Files that you `@import` come before the others, and Squiffy never adds a file twice.
+- If you read a file with [`@ui filename.js`](/javascript/#running-code-when-the-story-starts), Squiffy does not add it as a script too. So the file does not run twice.
+- The `build` folder next to `squiffy.json` is never part of the story. The [command-line tool](/cli/#usage) puts the published story there.
+- Earlier versions of Squiffy wrote a published story's files next to its main file. If there is an `index.html` there, Squiffy thinks that the files with it are an old copy of the published story. These files are `story.js`, `style.css`, `squiffy.css`, `squiffy.runtime.js` and `squiffy.runtime.global.js`. They are not part of the story, unless you `@import` them. You can delete them.
+- To keep a different file out of the story, such as a library's demo files, list it under [`exclude`](#leaving-files-out).
 
 ## Leaving files out
 
-To keep a `.squiffy`, `.css` or `.js` file in the folder without it being part of the story, list it under `exclude`. In the editor, choose **Exclude from story** from the file's menu in the files list.
+To leave a `.squiffy`, `.css` or `.js` file out of the story, but keep it in the folder, list it under `exclude`. In the editor, choose **Exclude from story** from the file's menu in the files list.
 
 <Screenshot name="files-excluded" alt="A stylesheet left out of the story, greyed out and marked excluded in the files list, with its menu open at Include in story" />
 
@@ -55,33 +58,42 @@ To keep a `.squiffy`, `.css` or `.js` file in the folder without it being part o
 }
 ```
 
-Paths are relative to the folder `squiffy.json` is in. `*` and `?` match within a file or folder name, and `**` across folders. Naming a folder leaves out everything in it, so `drafts` and `drafts/**` are the same. Files in `node_modules`, in folders whose names start with a dot, and in the `build` folder are always left out, as is [an old copy of the published story](#stylesheets-and-scripts). So is a folder with a `squiffy.json` of its own, which is another story.
+Paths are relative to the folder that has `squiffy.json`. `*` and `?` match characters in one file or folder name, and `**` matches across folders. If you give a folder, Squiffy leaves out everything in it. So `drafts` and `drafts/**` are the same. Squiffy always leaves out:
+- files in `node_modules`
+- files in folders whose names start with a dot
+- files in the `build` folder
+- [an old copy of the published story](#stylesheets-and-scripts)
+- a folder with a `squiffy.json` of its own, which is a different story
 
 ## Building a story with a project file
 
-With the [command-line tool](/cli/#usage), run it in the folder without a file name, or give it the folder or the main file. It puts the published story in a `build` folder next to `squiffy.json`. Give it any other `.squiffy` file, and it builds just that file, next to it, so several separate stories can still share a folder.
+With the [command-line tool](/cli/#usage), run it in the folder with no file name. Or give it the folder or the main file. It puts the published story in a `build` folder next to `squiffy.json`. If you give it a different `.squiffy` file, it builds only that file, and puts the result next to it. So separate stories can still share a folder.
 
-With the [Vite plugin](/embedding/#using-vite), import the main file. Keep the story in a folder of its own, away from your app's code, as every `.js` and `.css` file in the folder is part of the story.
+With the [Vite plugin](/embedding/#using-vite), import the main file. Keep the story in a folder of its own, away from your app's code. Every `.js` and `.css` file in the folder is part of the story.
 
 ## Importing files
 
-Without a `squiffy.json`, a story is its main file and whatever that imports:
+Without a `squiffy.json`, a story is its main file and the files that it imports:
 
 ```squiffy
 @import other_file.squiffy
 ```
 
-This syntax also accepts wildcards, so you can include all .squiffy files in a directory:
+You can also use wildcards, to include all the `.squiffy` files in a folder:
 
 ```squiffy
 @import *.squiffy
 ```
 
-Without a `squiffy.json`, JavaScript and CSS files need an `@import` too:
+Without a `squiffy.json`, JavaScript and CSS files also need an `@import`:
 
 ```squiffy
 @import my_script.js
 @import my_style.css
 ```
 
-In a story with a `squiffy.json`, an `@import` of a file that's already part of the story isn't needed, and the editor offers to remove it. An `@import` in the main file still adds the file at that point: a `.squiffy` file's sections go there in the story, and a stylesheet or script comes before the ones that aren't `@import`ed. You can also `@import` a file that `exclude` leaves out.
+In a story with a `squiffy.json`, you do not need to `@import` a file that is part of the story already. The editor offers to remove such an `@import`. But an `@import` in the main file still adds the file at that place:
+- A `.squiffy` file's sections go there in the story.
+- A stylesheet or script comes before the ones that you do not `@import`.
+
+You can also `@import` a file that `exclude` leaves out.

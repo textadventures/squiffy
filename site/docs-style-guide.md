@@ -121,6 +121,9 @@ causes:
 - A permission where the original gave a rule or a condition: "A section can
   link to X. Then the editor warns" in place of "If a section links to X, the
   editor warns".
+- "And not" or "but not" in place of "without": "you can keep the file, but not
+  make it part of the story" reads as something that you cannot do. Write "to
+  leave the file out of the story, but keep it in the folder".
 - "Also" for "even" or "including", and "possibly" for "might" or "probably".
   These words are not wrong, but they read stiffly.
 

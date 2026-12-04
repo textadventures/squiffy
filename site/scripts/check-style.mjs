@@ -44,17 +44,21 @@ const STE_PAGES = [
   "basic-concepts.mdx",
   "buttons-panels-settings.mdx",
   "cli.mdx",
+  "coming-from-squiffy-6.mdx",
   "coming-from-twine.mdx",
   "converting-from-quest.mdx",
   "converting-from-twine.mdx",
   "editor.mdx",
   "embedding.mdx",
   "images-and-files.mdx",
+  "multiple-files.mdx",
+  "project-file.mdx",
   "publishing.mdx",
   "story-map.mdx",
   "styling.mdx",
   "testing.mdx",
   "vscode.mdx",
+  "writing-with-ai.mdx",
 ];
 
 // These pages get the lighter check: steps and words only.
