@@ -1,44 +1,48 @@
 import * as fs from "fs";
 import * as path from "path";
-import { findCssUrls, resolveCssUrl, type CompileSuccess } from "squiffy-compiler";
-
-// File types that we look for references to in a story. Anything else (.squiffy, .js, .css, .html etc.)
-// is either part of the story source or something we'd be guessing about.
-const assetExtensions = [
-    "apng", "avif", "bmp", "gif", "ico", "jpeg", "jpg", "png", "svg", "webp",
-    "aac", "flac", "m4a", "mp3", "oga", "ogg", "opus", "wav", "weba",
-    "m4v", "mp4", "ogv", "webm", "vtt",
-    "otf", "ttf", "woff", "woff2",
-    "pdf",
-];
-
-// Matches things that look like a relative path to an asset file, e.g. "cat.png", "images/cat.png",
-// "./sounds/meow.mp3" or "my%20cat.png". Paths containing spaces aren't matched, so use %20 for those.
-const assetPathPattern = new RegExp(
-    String.raw`(?<![\w%./:\\-])((?:\.\/)?[\w%.-]+(?:\/[\w%.-]+)*\.(?:${assetExtensions.join("|")}))(?![\w%/-])`,
-    "gi");
+import { assetReferences, findCssUrls, mentionedFiles, resolveCssUrl, storyText, type CompileSuccess } from "squiffy-compiler";
 
 /**
  * Finds the asset files referenced by a story: anything in the story text or scripts that looks like a
- * relative path to an asset file (by extension), and exists in the story's folder (or below it).
- * Returns a map of path (relative to the story folder, with "/" separators) to bytes.
+ * relative path to an asset file (by extension), and exists in the story's folder (or below it), and
+ * the files in the folder whose names the text mentions, for names with spaces or accents, as the
+ * editor finds them (mentionedFiles). Returns a map of path (relative to the story folder, with "/"
+ * separators) to bytes.
  */
 export const findAssets = (inputFilename: string, storyText: string): Record<string, Uint8Array> => {
     const basePath = path.resolve(path.dirname(inputFilename));
     const result: Record<string, Uint8Array> = {};
-
-    for (const match of storyText.matchAll(assetPathPattern)) {
-        let reference = match[1].replace(/^(\.\/)+/, "");
-        try {
-            reference = decodeURI(reference);
-        } catch {
-            // Not valid percent-encoding - use it as it is
-        }
-        if (reference in result) continue;
-        readFileInFolder(basePath, reference, result);
-    }
-
+    const references = [...assetReferences(storyText), ...mentionedFiles(storyText, filesInFolder(basePath))];
+    for (const reference of references) readFileInFolder(basePath, reference, result);
     return result;
+};
+
+// The most files filesInFolder lists, so a story kept in a big folder, such as Downloads, doesn't
+// make the build walk all of it
+const MAX_FILES = 10000;
+
+// The files in a folder and below it, by path from it with "/" separators. Hidden folders and
+// node_modules are skipped, as the editor skips them (project-fs's isSkippedDirectory).
+export const filesInFolder = (basePath: string): string[] => {
+    const files: string[] = [];
+    const walk = (folder: string, prefix: string) => {
+        let entries: fs.Dirent[];
+        try {
+            entries = fs.readdirSync(folder, { withFileTypes: true });
+        } catch {
+            return;
+        }
+        for (const entry of entries) {
+            if (files.length >= MAX_FILES) return;
+            if (entry.isDirectory()) {
+                if (!entry.name.startsWith(".") && entry.name != "node_modules") walk(path.join(folder, entry.name), `${prefix}${entry.name}/`);
+            } else if (entry.isFile()) {
+                files.push(prefix + entry.name);
+            }
+        }
+    };
+    walk(basePath, "");
+    return files;
 };
 
 // Adds a file to result, by its path relative to basePath, if it's a file in that folder (or below it)
@@ -92,18 +96,4 @@ export const findStylesheetAssets = (inputFilename: string, result: CompileSucce
 };
 
 // All the text and script in a compiled story, which is where we look for asset references.
-export const getStoryText = (result: CompileSuccess): string => {
-    const texts: string[] = [];
-    for (const section of Object.values(result.output.story.sections)) {
-        texts.push(section.text ?? "");
-        for (const passage of Object.values(section.passages ?? {})) {
-            texts.push(passage.text ?? "");
-        }
-    }
-    for (const js of result.output.js) {
-        texts.push(...js);
-    }
-    // The sound files named by @music and @sound, which aren't in the text
-    texts.push(...result.output.story.audio ?? []);
-    return texts.join("\n");
-};
+export const getStoryText = storyText;

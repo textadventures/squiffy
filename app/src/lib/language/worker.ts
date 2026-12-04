@@ -58,6 +58,7 @@ const handlers: WorkerApi = {
     setMainFile: path => current().setMainFile(path),
     getProjectInfo: () => current().getProjectInfo(),
     getPreviewStory: () => current().getPreviewStory(),
+    getPublishedFiles: () => current().getPublishedFiles(),
     exportStory,
     countV5Syntax: text => findV5Syntax(text).length,
     convertV5Syntax: text => convertV5Syntax(text),

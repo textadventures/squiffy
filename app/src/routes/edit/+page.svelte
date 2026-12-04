@@ -1699,7 +1699,7 @@
         try {
             await syncOpenFiles();
             const { fileName, saveBlob, storyAssets } = await import("#lib/export.js");
-            const result = await c.call("exportStory", kind, kind === "js" ? {} : await storyAssets(current));
+            const result = await c.call("exportStory", kind, kind === "js" ? {} : await storyAssets(current, await c.call("getPublishedFiles")));
             if (!result.success) return `The story can't be published until this is fixed: ${result.errors[0]}`;
             if (kind === "zip" && result.zip) {
                 saveBlob(new Blob([result.zip as BlobPart], { type: "application/zip" }), fileName(current.displayName, " (web).zip"));
@@ -1730,7 +1730,7 @@
             }
             await syncOpenFiles();
             const { fileName, storyAssets } = await import("#lib/export.js");
-            const result = await c.call("exportStory", "zip", await storyAssets(current));
+            const result = await c.call("exportStory", "zip", await storyAssets(current, await c.call("getPublishedFiles")));
             if (!result.success) return { error: `The story can't be published until this is fixed: ${result.errors[0]}` };
             if (!result.zip) return { error: "Couldn't publish the story." };
             return { zip: result.zip, filename: fileName(current.displayName, ".zip") };
@@ -1751,7 +1751,7 @@
             if (!compiled.success) return { error: `The story can't be shared until this is fixed: ${compiled.errors[0]}` };
             const { projectContents } = await import("#lib/export.js");
             const { createStoryLink } = await import("#lib/share-link.js");
-            return createStoryLink(await projectContents(current), current.mainFile, __APP_VERSION__);
+            return createStoryLink(await projectContents(current, await c.call("getPublishedFiles")), current.mainFile, __APP_VERSION__);
         } catch (err) {
             return { error: `Couldn't make the link: ${errorText(err)}` };
         }
@@ -1771,7 +1771,7 @@
         try {
             await syncOpenFiles();
             const { storyAssets } = await import("#lib/export.js");
-            const result = await c.call("exportStory", "html", await storyAssets(current));
+            const result = await c.call("exportStory", "html", await storyAssets(current, await c.call("getPublishedFiles")));
             if (!result.success) {
                 playTab?.close();
                 showToast(`The story can't run until this is fixed: ${result.errors[0]}`);

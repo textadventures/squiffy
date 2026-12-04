@@ -28,6 +28,7 @@ export type { EmitSettings, Output, UiInfo, CompileSuccess } from "./emit.js";
 export { formatDiagnostic } from "./syntax.js";
 export { BUILT_IN_HELPERS } from "./helpers.js";
 export { findCssUrls, isRelativeUrl, resolveCssUrl, rewriteCssUrls } from "./css-urls.js";
+export { assetReferences, mentionedFiles, storyAssetPaths, storyText } from "./story-assets.js";
 export {
     PROJECT_FILENAME, PROJECT_FILE_VERSION, PROJECT_SCHEMA_URL, parseProjectFile, getStoryFiles, isExcluded,
     isAlwaysSkipped, formatProjectFile, updateProjectFile, MAP_BOX_SIZES, PAGE_STRINGS, PANEL_ICONS, PLAYER_SETTING_TYPES, storyFileList, BUILD_FOLDER, STORY_DETAILS, languageTag, storyUrl,
