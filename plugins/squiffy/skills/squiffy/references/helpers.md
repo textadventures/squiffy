@@ -117,7 +117,9 @@ With no arguments, `{{passages}}`, `{{sections}}` and `{{tags}}` still show an a
 |---|---|---|
 | `youtube` | `"address or ID" [start=seconds] [title="name"]` | A YouTube video, 16:9 and as wide as the text: `{{youtube "https://youtu.be/aqz-KE-bpKQ"}}`. `start=` also takes `1:30`, and the address's `t=` works too |
 
-A published page over http(s) embeds YouTube's player (from youtube-nocookie.com). The sandboxed preview (editor, VS Code, shared links, docs samples with files) and a page opened as a file can't, so there it's the video's picture and a play button, which opens it on YouTube in a new tab; its text is the `watchOnYouTube` page string. Don't write your own `<iframe>` embed: it won't play in the preview or a shared link. There's no helper for other video sites. A video file in the story's folder can be shown with `<video src="intro.mp4" controls></video>`, which plays everywhere but a shared link (it's too big to go in one).
+A published page on http(s) embeds YouTube's player, from youtube-nocookie.com. The sandboxed preview and a page opened as a file cannot embed it. The sandboxed preview is in the editor, VS Code, shared links and the docs' samples with files. There, Squiffy shows the video's picture and a play button, which opens the video on YouTube in a new tab. The button's text is the `watchOnYouTube` page string.
+
+Do not write your own `<iframe>` embed, because it does not play in the preview or a shared link. There is no helper for other video sites. To show a video file from the story's folder, use `<video src="intro.mp4" controls></video>`. It plays everywhere except in a shared link, because it is too big to go in the link.
 
 ## Classes
 
@@ -170,13 +172,13 @@ See dynamic-text.md for details.
 |---|---|---|
 | `random` | `(array ...) [set="attr"]` | Pick one at random, optionally storing it. Also `(random bag)` |
 | `#animate` | `"typewriter"`/`"toast"`/`"fadeIn"`/`"continue"`, options | Animate the text inside |
-| `#style` | `"class" ...` | Give the text inside classes (span, or div if it has blank lines), for CSS or a built-in effect: `shake`, `shudder`, `rumble`, `sway`, `buoy`, `pulse`, `fade-in-out`, `blink`, `flicker`, `blur`, `blurrier`, `smear`, `mirror`, `upside-down`, `shadow`, `emboss`, `outline`, `condense`, `expand`, `tall`, `flat`, `double-underline`, `wavy-underline`, `double-strike`, `wavy-strike` |
+| `#style` | `"class" ...` | Gives the text classes, for CSS or a built-in effect. The text goes in a span, or in a div if it has blank lines. For the built-in effects, see styling.md |
 | `#label` | `"name"` | Mark some text to replace later |
 | `#replace` | `"name"` | Replace a label's text |
 | `rotate` | `(array ...) [set="attr"] [show="next"]` | A link that cycles through options |
 | `sequence` | `(array ...) [set="attr"] [show="next"]` | A link that goes through options once |
 | `live` | `"attr" [section="name"] [passage="name"]` | Show an attribute (or a section's text) and update it when the attribute changes |
-| `#once` (or `#firsttime`) | `["name"]` | Show the text inside the first time it's shown, and the `{{else}}` text (or nothing) after that |
+| `#once` (or `#firsttime`) | `["name"]` | Show the text inside the first time it is shown, and the `{{else}}` text (or nothing) after that |
 | `#every` | `ms [times=n] [append=true]` | Show the text inside again and again while the player is in the section |
 | `stop` | | Inside `{{#every}}`, stop after this time |
 

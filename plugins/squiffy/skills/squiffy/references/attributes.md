@@ -22,7 +22,7 @@ The rest of this file uses Squiffy 7 rules.
 
 ## Setting attributes
 
-Directives, at the start of a section or passage. They always run when it's shown, whatever `{{#if}}` surrounds them:
+Directives, at the start of a section or passage. They always run when it is shown, whatever `{{#if}}` surrounds them:
 
 ```squiffy
 @set score = 1000
@@ -80,7 +80,7 @@ To change an attribute only when an `{{#if}}` is true, use the helpers, which ru
 - `{{score}}` for a one-word name. `{{get "player name"}}` for a name with spaces, or `{{get room}}` to read the attribute named by `room`'s value.
 - `{{= price * 2}}` shows a calculation.
 - In conditions: `{{#if [player name] = "Bob"}}`.
-- An attribute that hasn't been set is `0` in calculations, empty text when joined, and false in conditions.
+- An attribute that has not been set is `0` in calculations, empty text when joined, and false in conditions.
 
 ## Conditions and calculations
 
@@ -127,7 +127,7 @@ Nothing left.
 ```
 
 - `{{@index}}` is the position from 0; `@first` and `@last` are true for the first and last items.
-- In link setters, quote `"{{this}}"`: setters run on click, after the loop, so `item = this` doesn't work.
+- In link setters, quote `"{{this}}"`: setters run on click, after the loop, so `item = this` does not work.
 - Repeat a number of times: `{{#each (range 1 lives)}}♥{{/each}}`.
 - A passage link inside `{{#each}}` works on its own: clicking one item's link turns off just that one.
 
@@ -142,9 +142,9 @@ Nothing left.
 {{= party[leader].name}} leads.
 ```
 
-- Setting `hero.hp` makes `hero` if it doesn't exist.
+- Setting `hero.hp` makes `hero` if it does not exist.
 - Names with spaces: `{ "max hp": 12 }` and `hero["max hp"]`; `hero[stat]` uses another attribute's value.
 - `@set best = hero` copies the object.
 - Helpers take a path: `{{inc "hero.hp" 5}}`, `{{live "hero.hp"}}`; JavaScript: `squiffy.get("hero.hp")`, `squiffy.set("party.0.name", "Ann")`.
-- Use `{{= }}` to show a value at a position: `{{= party[leader].name}}`. A plain dotted path like `{{hero.hp}}` doesn't need it.
+- Use `{{= }}` to show a value at a position: `{{= party[leader].name}}`. A plain dotted path like `{{hero.hp}}` does not need it.
 - `hero contains "hp"` is whether the object has that value.

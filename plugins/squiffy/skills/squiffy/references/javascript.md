@@ -23,9 +23,9 @@ To run code after the text is on the page: `squiffy.ui.afterWrite(() => { ... })
 Welcome. {{shout "hello"}}
 ```
 
-A `@ui` block goes at the top and ends with `---`. `@ui helpers.js` reads a file instead. Other `.js` files in a `squiffy.json` story's folder are added to the page as `<script>` tags (without `squiffy.json`, `@import script.js`). The CLI's `--play` and `--random` don't run those page scripts, but do run `@ui` and section JavaScript.
+A `@ui` block goes at the top and ends with `---`. `@ui helpers.js` reads a file instead. Other `.js` files in a `squiffy.json` story's folder are added to the page as `<script>` tags (without `squiffy.json`, `@import script.js`). The CLI's `--play` and `--random` do not run those page scripts, but do run `@ui` and section JavaScript.
 
-A page script runs before the story starts, so it gets the story from the `squiffy:ready` event, which bubbles to `document` once the story is set up, just before it begins:
+A page script runs before the story starts. So it gets the story from the `squiffy:ready` event, which bubbles to `document`. The event happens after the story is set up, immediately before it starts:
 
 ```js
 document.addEventListener("squiffy:ready", ({ detail: squiffy }) => {
@@ -35,7 +35,15 @@ document.addEventListener("squiffy:ready", ({ detail: squiffy }) => {
 });
 ```
 
-Its `squiffy` has `get`, `set`, `story.go`/`seen`/`visits`/`passages`/`sections`/`tags`, `getSetting(name)`, `element`, and `on`/`once`/`off` (each `on` returns a function that stops it) for three events: `navigated` (`{ section, passage }`, also after Back, restart and loading a saved game), `set` (`{ attribute, value }`, including `_` attributes) and `settingChanged` (`{ name, value }`). Use `navigated` to start and stop an effect for a section, rather than watching for a `@class`: section JavaScript doesn't run again when a saved game is loaded, but `navigated` happens.
+Its `squiffy` has:
+
+- `get`, `set`, `story.go`/`seen`/`visits`/`passages`/`sections`/`tags`, `getSetting(name)` and `element`
+- `on`/`once`/`off` for three events. Each `on` returns a function that stops it.
+  - `navigated`: `{ section, passage }`. It also happens after Back, a restart and loading a saved game.
+  - `set`: `{ attribute, value }`, including `_` attributes
+  - `settingChanged`: `{ name, value }`
+
+To start and stop an effect for a section, use `navigated`, and do not watch for a `@class`. A section's JavaScript does not run again when a saved game loads, but `navigated` happens.
 
 ## The squiffy API
 
@@ -55,7 +63,7 @@ Its `squiffy` has `get`, `set`, `story.go`/`seen`/`visits`/`passages`/`sections`
 
 ## Custom helpers
 
-`registerHelper(name, fn)`: write the name as a quoted string, so `--check` knows the helper exists and doesn't warn about `{{name}}` (`squiffy/unknown-name`). Positional arguments are passed in order, and the last argument is `options`, with named `key=value` arguments in `options.hash`. Returned text is escaped; return `new squiffy.SafeString(html)` for HTML, escaping any player input in it first. Helpers can use `squiffy.get`/`squiffy.set`.
+`registerHelper(name, fn)`: write the name as a quoted string, so `--check` knows the helper exists and does not warn about `{{name}}` (`squiffy/unknown-name`). Positional arguments are passed in order, and the last argument is `options`, with named `key=value` arguments in `options.hash`. Returned text is escaped; return `new squiffy.SafeString(html)` for HTML, escaping any player input in it first. Helpers can use `squiffy.get`/`squiffy.set`.
 
 ```squiffy
 @ui

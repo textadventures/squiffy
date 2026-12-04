@@ -1,6 +1,6 @@
 # Dynamic text
 
-Text that changes as it's shown, or after. Docs: https://squiffystory.com/dynamic-text/
+Text that changes as it is shown, or after. Docs: https://squiffystory.com/dynamic-text/
 
 ## Conditions
 
@@ -26,7 +26,7 @@ You're in the cave. {{#once}}A bat flies out!{{else}}It's quiet now.{{/once}}
 {{#once "smell"}}Something is burning.{{/once}}
 ```
 
-`{{#once}}` shows its text the first time it's shown, and the `{{else}}` text (or nothing) from then on. Each one remembers for itself, including in embedded text, and helpers inside it only run that first time. Ones given the same name share their memory, for something that happens once across several sections. `{{#firsttime}}` is the same. Prefer it to `{{#if (visits "cave") = 1}}`; use `seen`/`visits` to ask about another section or passage.
+`{{#once}}` shows its text the first time it is shown, and the `{{else}}` text (or nothing) from then on. Each one remembers for itself, including in embedded text, and helpers inside it only run that first time. Ones given the same name share their memory, for something that happens once across several sections. `{{#firsttime}}` is the same. Prefer it to `{{#if (visits "cave") = 1}}`; use `seen`/`visits` to ask about another section or passage.
 
 ## Random
 
@@ -47,7 +47,7 @@ The weather is {{random (array "sunny" "rainy") set="weather"}}.
 {{#animate "continue"}}Step inside{{/animate}}
 ```
 
-Animations queue and play in order. `continue` shows its text as a link that pauses the queue until clicked (or pressed with Enter or Space: it's a button for the keyboard and screen readers); `style=` is `pulse` (default), `glow`, `bounce` or `wave`. In `--play`, a `continue` is shown as a link to click.
+Animations queue and play in order. `continue` shows its text as a link, which stops the queue until the player clicks it. For the keyboard and screen readers, it is a button, which Enter or Space presses. Its `style=` is `pulse` (the default), `glow`, `bounce` or `wave`. In `--play`, a `continue` is shown as a link to click.
 
 | Option | For | Meaning |
 |---|---|---|
@@ -60,13 +60,20 @@ Animations queue and play in order. `continue` shows its text as a link that pau
 
 Times can be text in seconds (`start="1.5s"`) or expressions (`start=delay * 1000`).
 
-To link to the next section from inside `{{#animate}}`, use `[[Begin>]]` and a `---` divider rather than `+++`, which would split the block. Don't overuse animations. Authors can add their own with `squiffy.registerAnimation` (javascript.md). If the player's system asks to reduce motion, `typewriter` and `toast` fade the whole text in quickly (same `start`, and what follows still waits), `fadeIn` is unchanged, and `loop=true` shows the text without playing; moving or repeating `{{#style}}` effects and `continue`'s styles stay still.
+To link to the next section from inside `{{#animate}}`, use `[[Begin>]]` and a `---` divider rather than `+++`, which would split the block. Do not overuse animations. Authors can add their own with `squiffy.registerAnimation` (javascript.md). If the player's system asks to reduce motion:
+
+- `typewriter` and `toast` fade the whole text in quickly. They keep their `start`, and what follows them still waits.
+- `fadeIn` does not change.
+- `loop=true` shows the text without playing.
+- `{{#style}}` effects that move or repeat, and `continue`'s styles, stay still.
 
 ## Transitions
 
-`@transition fade` makes a section or passage fade in as it appears, with an optional time: `@transition slide-up 1s` (default 0.5s). Built in: `fade` (or `dissolve`), `slide-up`, `slide-down`, `slide-left`, `slide-right`, `zoom`, `blur`, `pulse`, `rumble`, `shudder`, `flicker`. A passage uses its section's unless it has its own. In the master section it's for every section and passage; `@transition none` turns it off for one. They don't replay on Back or loading a save, and are plain fades under reduced motion. Custom ones: styling.md.
+`@transition fade` makes a section or passage fade in as it appears, with an optional time: `@transition slide-up 1s` (default 0.5s). Built in: `fade` (or `dissolve`), `slide-up`, `slide-down`, `slide-left`, `slide-right`, `zoom`, `blur`, `pulse`, `rumble`, `shudder`, `flicker`. A passage uses its section's unless it has its own. In the master section it is for every section and passage; `@transition none` turns it off for one. They do not replay on Back or loading a save, and are plain fades under reduced motion. Custom ones: styling.md.
 
-`@leave fade` (with `@clear` or `{{clear}}`) plays a transition backwards on the old text before the screen clears, e.g. `@clear` + `@leave zoom 1s` + `@transition fade`. Slides move the way they're named both ways: `@leave slide-left` + `@transition slide-left` (e.g. in the master section with `@clear`) makes each screen slide off left and the next slide in from the right; `--squiffy-slide-distance: 100%` in CSS makes slides go all the way across (styling.md). Same names, times, inheritance, master section and `none` as `@transition`. Clicks wait until it's done, so keep it short. A `@leave` where nothing it's for clears the screen is a warning.
+`@leave fade` (with `@clear` or `{{clear}}`) plays a transition backwards on the old text before the screen clears, for example `@clear` + `@leave zoom 1s` + `@transition fade`. It takes the same names and times as `@transition`. A passage uses its section's `@leave`, a `@leave` in the master section applies to every section and passage, and `none` turns it off. Clicks wait until it is done, so keep it short. `--check` warns about a `@leave` when none of the sections or passages that it applies to clear the screen.
+
+Slides move in the direction of their name, for `@leave` and `@transition`. So `@leave slide-left` + `@transition slide-left` makes each screen slide off to the left, and the next one slide in from the right. For example, put them in the master section with `@clear`. To make slides go all the way across, use `--squiffy-slide-distance: 100%` in CSS (styling.md).
 
 ## Moving on after a delay
 
@@ -75,7 +82,7 @@ The floor starts to crumble. [[Jump!]](safe)
 {{goto "fall" after=4000}}
 ```
 
-If the player clicks a link first, the story doesn't move on. `after=` can be an expression (`after=patience * 1000`) or a time as text (`after="3s"`, `"500ms"`). The delay starts once the section is written, not after animations finish. In `--play`, it happens at once.
+If the player clicks a link first, the story does not move on. `after=` can be an expression (`after=patience * 1000`) or a time as text (`after="3s"`, `"500ms"`). The delay starts once the section is written, not after animations finish. In `--play`, it happens at once.
 
 ## Repeating text
 
@@ -84,7 +91,7 @@ If the player clicks a link first, the story doesn't move on. `after=` can be an
 The fuse burns down: {{#every 1000}}{{dec "fuse"}}{{fuse}}...{{#if fuse <= 0}}{{stop}}{{goto "boom"}}{{/if}}{{/every}}
 ```
 
-Every so often (ms, `"1.5s"` or an expression), the text inside is worked out again and replaces what it showed, first after one wait. `append=true` adds it after instead. It stops after a `{{stop}}` in it, after `times=n`, or when the player leaves the section (passages don't stop it). Back undoes what it changed. In `--play`, it runs at once, and play stops waiting after 20 times in a row with nothing else to do.
+Every so often (ms, `"1.5s"` or an expression), the text inside is worked out again and replaces what it showed, first after one wait. `append=true` adds it after instead. It stops after a `{{stop}}` in it, after `times=n`, or when the player leaves the section (passages do not stop it). Back undoes what it changed. In `--play`, it runs at once, and play stops waiting after 20 times in a row with nothing else to do.
 
 ## Replace
 
@@ -105,7 +112,7 @@ Size: {{rotate (array "small" "medium" "large") set="size"}}
 {{sequence (array "Click me" "Again" (section "next" text="And once more"))}}
 ```
 
-`rotate` cycles forever; `sequence` stops at the last option, which isn't a link (or is a section link, as above). `show="next"` shows the next option instead of the current one.
+`rotate` cycles forever; `sequence` stops at the last option, which is not a link (or is a section link, as above). `show="next"` shows the next option instead of the current one.
 
 ## Live text
 
@@ -114,4 +121,4 @@ Score: {{live "score"}}
 {{live "colour" section="colourDescription"}}
 ```
 
-`{{live}}` updates text already on screen when the attribute changes, unlike `{{score}}`. With `section=` or `passage=`, it shows that section's or passage's text, run again when the attribute changes, but only while the player is in the section it's in. It takes object paths: `{{live "hero.hp"}}`.
+`{{live}}` updates text already on screen when the attribute changes, unlike `{{score}}`. With `section=` or `passage=`, it shows that section's or passage's text. Squiffy runs the text again when the attribute changes, but only while the player is in the section that contains the `{{live}}`. It takes object paths: `{{live "hero.hp"}}`.

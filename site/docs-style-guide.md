@@ -1,8 +1,8 @@
 # Docs style guide
 
-The rules for writing pages on the docs site (`src/content/docs/`). Some pages
-use "STE-lite" already, and the others will be rewritten to it a few at a
-time. The tutorials use only part of it.
+The rules for writing pages on the docs site (`src/content/docs/`). Every page
+uses "STE-lite", except the home page and What's new. The tutorials use only
+part of it.
 
 This guide is adapted from Quest Viva's, which uses the same rules.
 
@@ -25,7 +25,7 @@ documentation about stories.
 | "Why Squiffy?" in `coming-from-twine.mdx` | Only for steps and words, as for the tutorials. It compares Squiffy with Twine, and its voice is part of that. |
 | `whats-new.mdx`, `index.mdx` | No |
 
-The agent skill in `plugins/squiffy/skills/squiffy/` will follow STE-lite too,
+The agent skill in `plugins/squiffy/skills/squiffy/` follows STE-lite too,
 because AI agents read it.
 
 ### Sentences and paragraphs
@@ -103,14 +103,14 @@ These words are not house style. The check rejects them:
 - Contractions are not permitted in STE. Avoid them in STE-lite pages too, but
   do not change quoted story text or an editor label.
 
-### Rewriting a page
+### Changing a page
 
 Short, plain sentences make a vague claim easy to see. If a sentence sounds
-odd after you simplify it, the original was possibly vague or incorrect too.
+odd after you simplify it, the original was probably vague or incorrect too.
 Find out what the original meant, then write that. Do not only change the
 words. Check the code when you are not sure.
 
-After a rewrite, read the page again as a whole. Make sure that each sentence
+After you change a page, read it again as a whole. Make sure that each sentence
 still says something true and useful, and that no step or condition was lost.
 The check cannot find these problems. Look for these, which simplifying often
 causes:
@@ -133,10 +133,11 @@ anchor is missing.
 
 ## The check
 
-`npm run check-style` in `site/` checks the pages in `STE_PAGES`, the
-tutorials in `TUTORIAL_PAGES`, and the skill files in `SKILL_PAGES`, in
-[`scripts/check-style.mjs`](scripts/check-style.mjs). It checks the sentence
-and paragraph lengths and the words in the table above. On a tutorial page, it
+`npm run check-style` in `site/` runs
+[`scripts/check-style.mjs`](scripts/check-style.mjs). It checks every page,
+except the pages in `EXEMPT_PAGES`, and every file of the agent skill. So a new
+page is checked automatically. It checks the sentence and paragraph lengths
+and the words in the table above. On a tutorial page in `TUTORIAL_PAGES`, it
 checks only the numbered steps and the words. CI runs it. A person must check
 the other rules.
 
@@ -144,6 +145,3 @@ the other rules.
 check on a page that is otherwise STE-lite. A section is a `## ` heading and
 the text under it, up to the next `## ` heading. If you rename a heading in
 `LIGHT_SECTIONS`, change it there too.
-
-When you rewrite a page, add it to `STE_PAGES`. To see the pages with the most
-long sentences, run `node scripts/check-style.mjs --report`.
