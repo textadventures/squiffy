@@ -1347,7 +1347,9 @@ export function createLanguageService(options: LanguageServiceOptions): Language
                 const code = diagnostic.code.replace(/^squiffy\//, "");
                 const comment = `{{!-- squiffy-ignore ${code}${diagnostic.subject ? ` ${diagnostic.subject}` : ""} --}}`;
                 const what = diagnostic.code == "squiffy/unknown-name" ? `{{${diagnostic.subject}}}` : "this warning";
-                if (section?.header && !(section.header.type == "section-header" && section.header.name == "")) {
+                // Not the master section, where "everywhere" below is the fix. Text before a file's
+                // first header counts as a section of its own, which a comment there turns it off for (#697)
+                if (section && !(section.header?.type == "section-header" && section.header.name == "")) {
                     const edit: WorkspaceEdit = {};
                     addEdit(edit, path, ignoreCommentEdit(section, lines, comment));
                     actions.push({ title: `Ignore ${what} in this section`, kind: "quickfix", diagnostic, edit });
