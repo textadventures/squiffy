@@ -6,56 +6,65 @@ description: Converting a gamebook made in Quest 5 or Quest Viva to Squiffy
 import {Aside} from "@astrojs/starlight/components";
 import Screenshot from "@components/Screenshot.astro";
 
-Squiffy can convert a gamebook made in the gamebook mode of [Quest Viva](https://questviva.com), or of Quest 5 as it was known before, into a Squiffy story. Each page becomes a section, and its links become Squiffy links, so the story plays the same way, and you can carry on writing it in Squiffy's [editor](/editor/), with its [story map](/story-map/).
+Squiffy can convert a gamebook into a Squiffy story. The gamebook must be made in the gamebook mode of [Quest Viva](https://questviva.com), or of Quest 5, which was Quest Viva's earlier name. Each page becomes a section, and its links become Squiffy links. So the story plays in the same way, and you can continue to write it in Squiffy's [editor](/editor/), with its [story map](/story-map/).
 
-Only gamebooks can be converted. Quest's text adventures work very differently from Squiffy, and aren't converted.
+Squiffy converts only gamebooks. Quest's text adventures work very differently from Squiffy, so Squiffy does not convert them.
 
 ## Converting a gamebook
 
-You can convert a gamebook from either kind of Quest file:
+You can convert a gamebook from these Quest files:
 
-- **A `.quest` file**, which is what Quest 5 and Quest Viva publish, and what you download from textadventures.co.uk. It has the images and sounds the gamebook uses in it, and they're copied into the converted story.
-- **A `.aslx` file**, which is the file Quest saves as you write. Its images and sounds are in the same folder.
-- **A `.zip` file with the `.aslx` file in it**, such as a game you download from Quest Viva. The images and sounds in the same folder as the `.aslx` file are copied into the converted story. (This is for the editor: to use the CLI, unzip it first.)
+- **A `.quest` file.** Quest 5 and Quest Viva publish this file, and you download it from textadventures.co.uk. It contains the images and sounds that the gamebook uses, and Squiffy copies them into the converted story.
+- **A `.aslx` file.** Quest saves this file as you write. Its images and sounds are in the same folder.
+- **A `.zip` file that contains the `.aslx` file**, such as a game that you download from Quest Viva. Squiffy copies the images and sounds in the `.aslx` file's folder into the converted story. The command-line tool cannot open this file, so unzip it first.
 
-Then either:
+Then do one of these:
 
-- In the [editor](/editor/), choose **Open file** on the home page and pick the Quest file. The editor says what it is and asks before converting it. On the web, the converted story is kept in your browser. In the [desktop app](/desktop-app/), you choose a folder to put it in. On the web, the editor can only read the file you give it, so if you give it a `.aslx` file, add its images and sounds to the story afterwards: `quest-import.txt` lists them.
-- In [VS Code](/vscode/#starting-a-story), choose **Squiffy: Convert Quest Gamebook** from the Command Palette, or **Convert Quest Gamebook** in the Squiffy sidebar of a folder with no story, pick the Quest file, and choose a folder to put the story in. The images and sounds it uses are copied in, from a `.quest` file or a `.aslx` file's folder.
+- In the [editor](/editor/):
+  1. Choose **Open file** on the home page.
+  2. Choose the Quest file. The editor tells you what the file is, and asks before it converts it.
+
+  On the web, the editor keeps the converted story in your browser. In the [desktop app](/desktop-app/), you choose a folder for it. On the web, the editor can read only the file that you give it. So if you give it a `.aslx` file, add its images and sounds to the story after the conversion. `quest-import.txt` lists them.
+- In [VS Code](/vscode/#starting-a-story):
+  1. Choose **Squiffy: Convert Quest Gamebook** from the Command Palette. Or, in a folder with no story, choose **Convert Quest Gamebook** in the Squiffy sidebar.
+  2. Choose the Quest file.
+  3. Choose a folder for the story.
+
+  The extension copies the images and sounds that the gamebook uses, from a `.quest` file or from a `.aslx` file's folder.
 - With the [command-line tool](/cli/#converting-from-quest), run:
 
   ```bash
   npx @textadventures/squiffy-cli mygame.quest --convert-quest
   ```
 
-  This puts the converted story in a new folder next to the file, called `mygame`, with the images and sounds the gamebook uses. Use `--out` to choose another folder.
+  This puts the converted story in a new folder next to the file, called `mygame`, with the images and sounds that the gamebook uses. To choose a different folder, use `--out`.
 
 <Screenshot name="quest-convert" alt="The editor asking whether to convert The Dragon's Hoard, a Quest 5.8 gamebook with 7 pages, to Squiffy" />
 
 ## What you get
 
-The converted story is a folder with:
+The converted story is a folder with these files:
 
-- `story.squiffy`, the story itself. Each page becomes a section with the same name, and a page with no links, and no script that goes to another page, is marked as one of the story's [endings](/basic-concepts/#endings).
-- `squiffy.json`, the [project file](/project-file/). A gamebook doesn't say what language it's in, so its [language](/publishing/#story-details) is guessed from the text of its pages, which `quest-import.txt` says. If it can't tell, it leaves it out.
-- `story.css`, if you chose the gamebook's colours, fonts or page width in Quest. They're set with Squiffy's [style variables](/styling/), and the story stays in light mode, as it did in Quest. Without one, the story follows Squiffy's own styles, in light and dark mode.
-- The images and sounds the gamebook uses.
-- `quest-import.txt`, which lists everything that couldn't be converted exactly, page by page.
+- `story.squiffy` is the story. Each page becomes a section with the same name. If a page has no links, and no script that goes to a different page, Squiffy marks it as one of the story's [endings](/basic-concepts/#endings).
+- `squiffy.json` is the [project file](/project-file/). A gamebook does not give its language. So Squiffy guesses the story's [language](/publishing/#story-details) from the text of its pages, and `quest-import.txt` tells you this. If Squiffy cannot guess, it does not give a language.
+- `story.css` is there only if you chose the gamebook's colours, fonts or page width in Quest. It sets them with Squiffy's [style variables](/styling/), and keeps the story in light mode, as it was in Quest. Without `story.css`, the story uses Squiffy's own styles, in light and dark mode.
+- The images and sounds that the gamebook uses.
+- `quest-import.txt` lists everything that Squiffy could not convert exactly, page by page.
 
 <Screenshot name="quest-converted" alt="A converted Quest gamebook in the editor: each page is a section in the script, with its links and the flag the armoury sets, and the pages on the map beside it" />
 
-In Quest, the pages a player has read stay on the screen as they go, as they do in Squiffy. If you set your gamebook to clear the screen before each page, the story starts with a [master section](/basic-concepts/#master-sections-and-passages) that does the same.
+In Quest, the pages that the player read stay on the screen, as they do in Squiffy. If you set your gamebook to clear the screen before each page, the story starts with a [master section](/basic-concepts/#master-sections-and-passages) that does the same.
 
-Anything that couldn't be converted at all is kept in the story as a comment, so nothing's lost:
+Squiffy keeps everything that it could not convert as a comment in the story, so nothing is lost:
 
 ```squiffy
 {{!-- Quest: {either lamp:The lamp is on.|It's dark.} --}}
 ```
 
-Search for `Quest:` to find them all.
+To find all these comments, search for `Quest:`.
 
 <Aside>
-Play the story through after converting it. The editor's [story map](/story-map/) is a good way to get to know the converted story, and to spot links that go nowhere.
+Play the story through after you convert it. The editor's [story map](/story-map/) is a good way to learn the converted story, and to find links that go nowhere.
 </Aside>
 
 ## How it converts
@@ -66,24 +75,24 @@ Play the story through after converting it. The editor's [story map](/story-map/
 | A page's links | `[[Go left]](Page2)` |
 | A link page, to a web address | A link to that address, which opens in a new tab |
 | A picture or YouTube video | `<img>` or a YouTube player, before the page's text |
-| A page's sound | `@sound` (see [Music and sound](/images-and-files/#music-and-sound)). As in Quest, each page starts by stopping the sounds and music, with `@sound stop` and `@music stop`, unless the last page with a sound was set to continue playing it: then it's `{{#unless continuesound}}`, and pages with a sound set `continuesound` |
+| A page's sound | `@sound` (see [Music and sound](/images-and-files/#music-and-sound)). As in Quest, each page first stops the sounds and music, with `@sound stop` and `@music stop`. If a page's sound is set to continue on the next page, the stop is inside `{{#unless continuesound}}`, and each page with a sound sets `continuesound` |
 | `{page:Page2}`, `{page:Page2:Go left}` | `[[Page2]]`, `[[Go left]](Page2)` |
 | `{if lamp:...}`, `{if not lamp:...}` | `{{#if lamp}}...{{/if}}`, `{{#if not lamp}}...{{/if}}` |
 | `{if gold>5:...}`, `{if mood=happy:...}` | `{{#if gold > 5}}...{{/if}}`, `{{#if mood = "happy"}}...{{/if}}` |
 | `{if Page2.visited:...}` | `{{#if (seen "Page2")}}...{{/if}}` |
 | `{once:...}`, `{notfirst:...}` | `{{#once}}...{{/once}}`, `{{#once}}{{else}}...{{/once}}` (see [The first time](/dynamic-text/#the-first-time)) |
-| `{counter:gold}`, `{game.name}` | `{{= gold + 0}}` (which shows 0 before it's set, as Quest does), `{{name}}` |
+| `{counter:gold}`, `{game.name}` | `{{= gold + 0}}`, which shows 0 before the story sets it, as Quest does. `{{name}}` |
 | `{random:red:green:blue}` | `{{random (array "red" "green" "blue")}}` |
 | `{img:map.png}` | `<img src="map.png">` |
 | `{b:...}`, `{i:...}`, `{u:...}`, `{s:...}`, `{colour:red:...}`, `{back:yellow:...}` | Bold, italic and so on, and `<span style="...">` |
-| `{popup:key:An old key.}` | A [passage](/basic-concepts/#passages) link, `[key](key)`, that shows the text |
-| The gamebook's title, subtitle and author | Shown at the start, as in Quest, and the title is the story's `@title` |
+| `{popup:key:An old key.}` | A [passage](/basic-concepts/#passages) link, `[key](key)`, which shows the text |
+| The gamebook's title, subtitle and author | Shown at the start, as in Quest. The title is also the story's `@title` |
 
-Quest's flags and counters become [attributes](/attributes/) with the same names. An attribute of the player or of a page, such as `player.strength`, becomes `player_strength`. A name Squiffy uses itself, such as `seen` or `turns`, gets an underscore: `seen_`.
+Quest's flags and counters become [attributes](/attributes/) with the same names. An attribute of the player or of a page, such as `player.strength`, becomes `player_strength`. If Squiffy uses a name itself, such as `seen` or `turns`, the name gets an underscore: `seen_`.
 
 ## How scripts convert
 
-A page's script runs before its text is shown, so it becomes text at the start of the page's section. Squiffy's helpers, such as `{{set}}` and `{{#if}}`, run in order as the text is shown, so the page's text and links see what the script did. The game's script that runs on every page goes in the [master section](/basic-concepts/#master-sections-and-passages), `[[]]`, which runs with every section.
+In Quest, a page's script runs before the page shows its text. So the script becomes text at the start of the page's section. Squiffy's helpers, such as `{{set}}` and `{{#if}}`, run in order as Squiffy shows the text. So the page's text and links get the changes that the script made. The game's script that runs on every page goes in the [master section](/basic-concepts/#master-sections-and-passages), `[[]]`, which runs with every section.
 
 | Quest | Squiffy |
 |---|---|
@@ -95,18 +104,18 @@ A page's script runs before its text is shown, so it becomes text at the start o
 | `GetInt(game, "gold") >= 10`, `HasSeenPage(Page2)`, `player.parent = Page2` | `gold >= 10`, `(seen "Page2")`, `(at "Page2")` |
 | `RandomChance(25)` | `(random (array 1 2 3 4)) <= 1`, true a quarter of the time |
 | `switch (...) { case (...) { } }` | `{{#if}}` and `{{else if}}` |
-| `firsttime { } otherwise { }` | `{{#once}}...{{else}}...{{/once}}`. Anywhere but the start of a page's script, it has a name, such as `{{#once "firsttime_1"}}`, as the script may be shown from more than one place |
+| `firsttime { } otherwise { }` | `{{#once}}...{{else}}...{{/once}}`. If it is not at the start of a page's script, it gets a name, such as `{{#once "firsttime_1"}}`. This is because the script can run from more than one place |
 | `MovePlayer (Page2)` | `{{goto "Page2"}}` |
-| `AddPageLink (Page1, Page2, "Go on")`, `RemovePageLink (Page1, Page2)` | An attribute for the link, which Page1 checks before showing it: see below |
-| `GetInput () { game.name = result }` | A text box, and a **Continue** link to a section that runs the rest, `{{set "name" input}}`, and shows the page's links again |
+| `AddPageLink (Page1, Page2, "Go on")`, `RemovePageLink (Page1, Page2)` | An attribute for the link. Page1 checks the attribute before it shows the link: see below |
+| `GetInput () { game.name = result }` | A text box, and a **Continue** link. The link goes to a section that runs the remainder of the script, `{{set "name" input}}`, and shows the page's links again |
 | `ClearScreen`, before the script shows anything | `@clear` |
-| `ClearScreen` anywhere else, such as in an `if` | `{{clear}}`, which also takes away what the page has shown before it |
+| `ClearScreen` in a different place, such as in an `if` | `{{clear}}`, which also clears the page's text before it |
 | `picture ("map.png")`, `play sound ("door.mp3", false, false)` | `<img>`, `{{sound "door.mp3"}}` |
 | `play sound ("rain.mp3", false, true)`, which loops, and `stop sound` | [Music](/images-and-files/#music-and-sound), `{{music "rain.mp3"}}`, and `{{stopsounds}}{{stopmusic}}` |
 | `PrintCentered`, `TextFX_Typewriter`, `DisplayHttpLink`, `ShowYouTube` | Centred text, `{{#animate "typewriter"}}`, a web link, a YouTube player |
 | `SetBackgroundColour`, `SetForegroundColour`, `SetFontName`, `SetWebFontName`, `SetFontSize` | A `<style>` that sets Squiffy's [style variables](/styling/) from then on |
 
-A link that a script adds or removes is shown with `{{#if}}`, and the scripts set its attribute, named after its pages, such as `link_Page1_Page2`. If the link starts on the page, the story sets the attribute when it starts. If scripts give a link different texts, its attribute says which one to show, counting from 1:
+If a script adds or removes a link, Squiffy shows the link with `{{#if}}`. The scripts set the link's attribute, which is named after the link's two pages, such as `link_Page1_Page2`. If the link is on the page at the start, the story sets the attribute when it starts. If scripts give a link different texts, its attribute is the number of the text to show, starting at 1:
 
 ```squiffy
 {{#if link_Page1_Page2}}
@@ -114,13 +123,13 @@ A link that a script adds or removes is shown with `{{#if}}`, and the scripts se
 {{/if}}
 ```
 
-`MovePlayer` goes to the other page once the page is shown. In Quest, the rest of a page with text wasn't shown, but here its text and links are shown first. `quest-import.txt` lists the pages where this happens.
+`MovePlayer` goes to the other page after Squiffy shows the page. In Quest, the player did not see the page's text and links when its script moved the player. In Squiffy, the player sees them first. `quest-import.txt` lists the pages where this happens.
 
 ## What isn't converted yet
 
-- **Script commands beyond the gamebook editor's own**, such as lists, loops, `ShowMenu`, `wait`, your own functions, and Quest's JavaScript (`JS.`...), are kept as comments.
+- **Script commands that the gamebook editor does not have**, such as lists, loops, `ShowMenu`, `wait`, your own functions, and Quest's JavaScript (`JS.`...). Squiffy keeps them as comments.
 - **Expressions in text**: `{either ...}`, `{eval:...}` and `{=...}`.
 - **Commands for Quest's text adventures**, such as `{object:...}` and `{exit:...}`, and `{select:...}` and `{rndalt:...}`.
 - **Links and other commands in `{random:...}`.** Its choices can be text, formatting and images.
-- **`TextFX_Unscramble`**, which is typed out instead.
+- **`TextFX_Unscramble`.** Squiffy uses a typewriter effect in its place.
 - **JavaScript** written for Quest.

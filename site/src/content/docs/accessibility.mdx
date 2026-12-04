@@ -3,20 +3,20 @@ title: Writing an accessible story
 description: Making a story that everyone can play, with a keyboard, a screen reader, without colour or sound, and at their own pace
 ---
 
-Some of your players will use the keyboard instead of a mouse, or a screen reader, which reads the page out loud. Some can't tell red from green, have the sound off, or need more time to read. Squiffy looks after most of this for you, and a few habits when you write do the rest.
+Some of your players use the keyboard and not a mouse. Some use a screen reader, which reads the page aloud. Some cannot tell red from green, have the sound off, or need more time to read. Squiffy does most of the work for these players. Some habits when you write do the rest.
 
 ## What Squiffy does for you
 
-- **The keyboard.** Every link can be reached with Tab and clicked with Enter. A [continue](/dynamic-text/#click-to-continue) is a button, pressed with Enter or Space.
-- **New text is read out.** After a click, the keyboard focus moves to the text it showed, so a screen reader reads it, and the next Tab reaches its links.
-- **Old links.** A link that can't be clicked any more, because the player has clicked it already or left its section, is marked as disabled for screen readers, and Tab skips it.
-- **Links are underlined**, so they don't rely on colour to stand out, and Squiffy's own colours have enough contrast, in light and dark mode.
-- **Less motion.** If the player has asked their system for less motion, animations, transitions and moving text effects are toned down. See [Reduced motion](/dynamic-text/#reduced-motion).
+- **The keyboard.** The player can get to every link with Tab, and click it with Enter. A [continue](/dynamic-text/#click-to-continue) is a button, which the player presses with Enter or Space.
+- **New text is read aloud.** After a click, the keyboard focus moves to the new text. So a screen reader reads it, and the next Tab gets to its links.
+- **Old links.** The player cannot click a link again after they click it or leave its section. Squiffy marks such a link as disabled for screen readers, and Tab skips it.
+- **Links are underlined**, so the player does not need colour to find them. Squiffy's own colours have enough contrast, in light and dark mode.
+- **Less motion.** If the player set their system to reduce motion, Squiffy makes animations, transitions and moving text effects smaller. See [Reduced motion](/dynamic-text/#reduced-motion).
 - **Pronunciation.** The story's [language](/publishing/#story-details) tells screen readers how to pronounce its text.
 
 ## Images
 
-Give each image some alt text, which a screen reader reads in its place. Say what the picture shows that matters to the story:
+Give each image some alt text. A screen reader reads the alt text in place of the image. Say what the picture shows that is important to the story:
 
 ```squiffy
 ![A rusty key on a velvet cushion](key.png)
@@ -24,11 +24,11 @@ Give each image some alt text, which a screen reader reads in its place. Say wha
 <img src="images/map.png" alt="Map of the island, with a cross on the north beach">
 ```
 
-An image that's only decoration, such as a border or a flourish, should have empty alt text, so that a screen reader leaves it out: `![](flourish.png)`, or `alt=""` in an `<img>`.
+If an image is only decoration, such as a border or a flourish, give it empty alt text. Then a screen reader does not read it. Write `![](flourish.png)`, or `alt=""` in an `<img>`.
 
 ## Links
 
-Screen reader users often go through a page by its links alone, so make each link's text make sense on its own. "Open the door" and "Ask about the letter" say where they go; "click here" and "this" don't:
+Screen reader users often move through a page by its links only. So make sure that each link's text makes sense by itself. "Open the door" and "Ask about the letter" say where they go. "Click here" and "this" do not:
 
 ```squiffy
 The door is locked. [[Try the key]] or [[go back downstairs]](hall).
@@ -36,15 +36,15 @@ The door is locked. [[Try the key]] or [[go back downstairs]](hall).
 
 ## Colour
 
-Don't let colour carry the meaning alone. If a choice is red because it's dangerous, or text turns green when something works, say so in the words too. The same goes for a scene's look changed with [`@class`](/styling/#changing-the-look-for-a-scene): a dark red page can set the mood, but the text should still tell the player what's happening.
+Do not use colour as the only way to give information. If a choice is red because it is dangerous, or text changes to green when something works, say so in the words too. This is also true when you change a scene's look with [`@class`](/styling/#changing-the-look-for-a-scene). A dark red page can set the mood, but the text must still tell the player what happens.
 
-If you change the [colour variables](/styling/#colours), keep enough contrast between the text, links and background, in both light and dark mode. A contrast checker, such as the one in your browser's developer tools, tells you whether two colours pass. Keep links underlined, too.
+If you change the [colour variables](/styling/#colours), keep enough contrast between the text, the links and the background, in light and dark mode. A contrast checker, such as the one in your browser's developer tools, tells you if two colours pass. Also, keep links underlined.
 
 ## Timed text
 
-[`{{goto}}` with `after=`](/dynamic-text/#moving-on-after-a-delay) and [`{{#every}}`](/dynamic-text/#repeating-text) change the story without the player doing anything. A player using a screen reader, or who reads slowly, may not have finished the text before it changes. Give them enough time, or, unless the timing is part of the game, a link to go on when they're ready instead.
+[`{{goto}}` with `after=`](/dynamic-text/#moving-on-after-a-delay) and [`{{#every}}`](/dynamic-text/#repeating-text) change the story without an action from the player. A player who uses a screen reader, or who reads slowly, might not finish the text before it changes. Give them enough time. If the timing is not part of the game, give them a link to continue when they are ready.
 
-When the timing is part of the game, such as a countdown, think about a [setting](/buttons-panels-settings/#player-settings) that turns it off, as the game show does with its timed rounds:
+If the timing is part of the game, such as a countdown, think about a [setting](/buttons-panels-settings/#player-settings) that turns it off. The game show does this with its timed rounds:
 
 ```squiffy
 {{#if settings.timers}}{{goto "too late" after=10000}}{{/if}}
@@ -52,30 +52,34 @@ When the timing is part of the game, such as a countdown, think about a [setting
 
 ## Sound
 
-Don't put anything the player needs only in [music or a sound](/images-and-files/#music-and-sound): some play with the sound off, and some can't hear it. If a knock at the door matters, say there's a knock at the door. Remember too that sound on the story's first screen doesn't play until the player clicks something.
+Do not give information that the player needs only in [music or a sound](/images-and-files/#music-and-sound). Some players play with the sound off, and some cannot hear it. If a knock at the door is important, say that there is a knock at the door. Also, sound on the story's first screen does not play until the player clicks something.
 
 ## Text boxes
 
-Give each [text box](/player-input/) a label, so that a player using a screen reader knows what it's for: put the box and its text in a `<label>`, or give it an `aria-label`:
+Give each [text box](/player-input/) a label, so that a player with a screen reader knows what it is for. Put the box and its text in a `<label>`, or give the box an `aria-label`:
 
 ```squiffy
 <label>Your name: <input type="text" data-attribute="name" required></label>
 ```
 
-When [validation](/player-input/#input-validation) stops the links working until the box is filled in, say in the text what's needed, such as "at least two letters", as a screen reader doesn't say why the links can't be clicked.
+[Validation](/player-input/#input-validation) can stop the links working until the player fills in the box. Then say in the text what the box needs, such as "at least two letters". A screen reader does not say why the player cannot click the links.
 
 ## Your own HTML and JavaScript
 
-If you add something clickable in HTML or [JavaScript](/javascript/), use a `<button>` or a link, not a `<div>` or `<span>` with an `onclick`. A button can be reached with Tab and pressed from the keyboard, and a screen reader tells the player it's there; a `<div>` can't, and doesn't.
+If you add something that the player clicks in HTML or [JavaScript](/javascript/), use a `<button>` or a link. Do not use a `<div>` or `<span>` with an `onclick`. The player can get to a button with Tab and press it from the keyboard, and a screen reader tells the player about it. A `<div>` does not do these things.
 
 ## Checking your story
 
-Play your story with the keyboard alone: Tab to each link, press Enter, and make sure you can get everywhere, and can always see where the focus is.
+Play your story with only the keyboard:
+
+1. Press Tab to go to each link.
+2. Press Enter to click it.
+3. Make sure that you can get to every place, and that you can always see where the focus is.
 
 Then try it with a screen reader. Every computer has one:
 
-- **Mac:** VoiceOver, which Command+F5 turns on and off.
-- **Windows:** Narrator, which Ctrl+Windows+Enter turns on and off, or [NVDA](https://www.nvaccess.org/), which is free.
+- **Mac:** VoiceOver. Command+F5 turns it on and off.
+- **Windows:** Narrator, which Ctrl+Windows+Enter turns on and off. Or [NVDA](https://www.nvaccess.org/), which is free.
 - **Phones:** VoiceOver on an iPhone, and TalkBack on Android, in their Accessibility settings.
 
-Listen to a few screens with your eyes closed. Does each new piece of text get read out? Do the links make sense? Is there anything you'd only know from a picture, a colour or a sound?
+Listen to some screens with your eyes closed. Does the screen reader read each new piece of text? Do the links make sense? Is there information that you can get only from a picture, a colour or a sound?
