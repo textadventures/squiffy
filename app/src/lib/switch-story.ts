@@ -39,7 +39,16 @@ async function editBrowserStory(id: string | null) {
 
 // Nothing's made until the open story is closed
 export const newStory = () => run(async () => {
-    if (await closeProject()) await edit("story", await newBrowserStory());
+    if (!(await closeProject())) return;
+    let id: string;
+    try {
+        id = await newBrowserStory();
+    } catch (err) {
+        // The editor's empty now, so go back to the home page
+        await goto(`${base}/`, { replaceState: true });
+        throw err;
+    }
+    await edit("story", id);
 });
 
 // A .squiffy file, a project zip, or a Twine story or Quest gamebook to convert, as the home

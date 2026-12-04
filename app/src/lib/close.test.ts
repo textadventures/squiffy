@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { get } from "svelte/store";
 import { MemoryFileSystem, MemoryStore } from "@textadventures/project-fs";
 import { dialogState } from "./confirm.js";
-import { OpenProject } from "./project.svelte.js";
+import { chooseDialog, confirmDialog } from "./confirm.js";
+import { OpenProject, readyToCloseProject } from "./project.svelte.js";
+import { openNextStoryOnMap, readMapLayout } from "./map-layout.js";
 
 // Answers the next dialog with the choice labelled `label`, or dismisses it (Escape) with null,
 // and returns its message
@@ -34,6 +36,7 @@ afterEach(() => {
     for (const project of opened) project.closeAll();
     opened = [];
     dialogState.set(null);
+    vi.restoreAllMocks();
 });
 
 describe("closing a tab", () => {
@@ -77,5 +80,35 @@ describe("closing a tab", () => {
         await closing;
         expect(project.openFiles).toEqual([file]);
         expect(file.text).toBe("mine");
+    });
+});
+
+describe("closing the story", () => {
+    it("saves every file and says to go ahead", async () => {
+        const { project, fs } = await setUp();
+        opened.push(project);
+        expect(await readyToCloseProject(project)).toBe(true);
+        expect(await fs.readText("story.squiffy")).toBe("mine");
+    });
+
+    it("says not to close when a question is dismissed, and a converted story doesn't open on the map", async () => {
+        const { project, fs } = await setUp();
+        opened.push(project);
+        vi.spyOn(fs, "write").mockRejectedValue(new Error("The drive has gone"));
+        openNextStoryOnMap();
+        const closing = readyToCloseProject(project);
+        await answer(null);
+        expect(await closing).toBe(false);
+        expect(readMapLayout("another")).toBeUndefined();
+    });
+});
+
+describe("dialogs", () => {
+    it("dismisses one that's showing when another is shown, so its caller isn't left waiting", async () => {
+        const first = confirmDialog("First?");
+        const second = chooseDialog("Second?", [{ label: "Yes", value: "yes" }]);
+        expect(await first).toBe(false);
+        expect(await answer("Yes")).toBe("Second?");
+        expect(await second).toBe("yes");
     });
 });

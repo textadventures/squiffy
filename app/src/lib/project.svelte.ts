@@ -29,7 +29,7 @@ import { newStoryDialog, newStoryText } from "./new-story.js";
 import { needsBackup, storagePersisted } from "./backup.js";
 import { changedPaths, readDisk, reconcile } from "./disk-changes.js";
 import { convertTwineFile, type ConvertedTwine, TWINE_FILE_PATTERN, twineImportMessage } from "./twine-import.js";
-import { openNextStoryOnMap } from "./map-layout.js";
+import { cancelOpenOnMap, openNextStoryOnMap } from "./map-layout.js";
 import { suggestedLanguage } from "./languages.js";
 import { convertQuestFile, findQuestGame, QUEST_FILE_PATTERN, questImportMessage } from "./quest-import.js";
 
@@ -666,14 +666,33 @@ async function start(fs: ProjectFileSystem, source: ProjectSource, storedMainFil
 }
 
 // Saves and closes the open project, if any. Returns false if the author chose not to close it,
-// as a file's changes couldn't be saved (readyToClose).
-export async function closeProject(): Promise<boolean> {
+// as a file's changes couldn't be saved (readyToClose). A second call while one is asking gets
+// the same answer.
+let closing: Promise<boolean> | null = null;
+export function closeProject(): Promise<boolean> {
+    closing ??= closeCurrent().finally(() => { closing = null; });
+    return closing;
+}
+
+async function closeCurrent(): Promise<boolean> {
     if (!current) return true;
-    const closing = current;
-    for (const file of [...closing.openFiles]) {
-        if (!(await closing.readyToClose(file))) return false;
+    const project = current;
+    if (!(await readyToCloseProject(project))) return false;
+    // Unless another story's been opened meanwhile, which closed this one
+    if (current === project) setCurrent(null);
+    return true;
+}
+
+// Saves every open file before the project's closed, asking about any whose changes can't be
+// saved. Returns false if the author cancelled.
+export async function readyToCloseProject(project: OpenProject): Promise<boolean> {
+    for (const file of [...project.openFiles]) {
+        if (!(await project.readyToClose(file))) {
+            // A story converted from Twine that was going to open on the map isn't opening now
+            cancelOpenOnMap();
+            return false;
+        }
     }
-    if (current === closing) setCurrent(null);
     return true;
 }
 
@@ -800,8 +819,10 @@ export async function openFolder(beforeOpening?: () => Promise<boolean>): Promis
     if (!fs) return null;
     const mainFile = await chooseMainFile(fs);
     if (!mainFile) return null;
-    if (beforeOpening && !(await beforeOpening())) return null;
+    // Remembered first, as choosing the main file may have made one: if the open story isn't
+    // closed after all, the folder's in Recent folders
     const id = await rememberFolder(fs.root, mainFile);
+    if (beforeOpening && !(await beforeOpening())) return null;
     await start(fs, { kind: "folder", id }, mainFile);
     return id;
 }
@@ -1010,6 +1031,16 @@ export async function pickDesktopRecent(id: string): Promise<PickedFolder | null
         return null;
     }
     return { fs, mainFile, recentId: id };
+}
+
+// Puts a picked folder in the recent folders without opening it, for when the story that's open
+// isn't closed after all: the pick may have made it (New story, or a converted story), and it
+// shouldn't be lost track of. Its name, to say where it is.
+export async function rememberPicked(picked: PickedFolder): Promise<string> {
+    if (!picked.recentId) await desktopOrThrow().desktop.recent.remember(picked.fs.rootId, picked.mainFile);
+    const name = picked.fs.name;
+    void picked.fs.release().catch(() => {});
+    return name;
 }
 
 // Opens a picked folder and puts it at the top of the recent folders. Returns its id there.

@@ -5,7 +5,7 @@ import { page } from "$app/state";
 import { base } from "./base-path.js";
 import { desktopApi, type MenuAction } from "./desktop.js";
 import {
-    closeProject, openPicked, pickDesktopFile, pickDesktopFolder, pickDesktopNewStory, pickDesktopRecent, project,
+    closeProject, openPicked, rememberPicked, pickDesktopFile, pickDesktopFolder, pickDesktopNewStory, pickDesktopRecent, project,
     type PickedFolder,
 } from "./project.svelte.js";
 import { settings } from "./settings.svelte.js";
@@ -30,7 +30,8 @@ export async function openInEditor(pick: () => Promise<PickedFolder | null>, mis
             return;
         }
         if (!(await closeProject())) {
-            void picked.fs.release().catch(() => {});
+            const name = await rememberPicked(picked);
+            showToast(`${name} is in Recent folders, on the home page.`, "info");
             return;
         }
         if (page.route.id === "/edit") await goto(`${base}/`, { replaceState: true });
