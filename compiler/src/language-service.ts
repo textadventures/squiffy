@@ -863,7 +863,9 @@ export function createLanguageService(options: LanguageServiceOptions): Language
     function ignoreCommentEdit(section: SectionNode, lines: string[], comment: string): TextEdit {
         const text = section.body.find(n => n.type == "text");
         if (text) return { range: lineRange(text.range.start.line, 0, 0), newText: `${comment}\n` };
-        const last = section.body[section.body.length - 1] ?? section.header!;
+        // The text before a file's first header has no header line, so with nothing in it, the top of the file
+        const last = section.body[section.body.length - 1] ?? section.header;
+        if (!last) return { range: lineRange(0, 0, 0), newText: `${comment}\n` };
         const line = last.range.end.line;
         return { range: lineRange(line, lines[line].length, lines[line].length), newText: `\n${comment}` };
     }
