@@ -186,7 +186,7 @@ Squiffy puts the text in a `<span class="squiffy-style warning">`. If the text h
 
 Some class names are Squiffy's own [text effects](/dynamic-text/#text-effects), such as `shudder` and `blur`. So give your own classes different names. To change how an effect looks, style `.squiffy-style.shudder`.
 
-If there is more than one effect, Squiffy puts each effect after the first one on its own element, inside the first one. So all the effects apply. For example, `{{#style "warning shudder blur"}}` makes `<span class="squiffy-style warning shudder"><span class="squiffy-style blur">`.
+If there is more than one effect, Squiffy puts the first effect on the element. It puts each other effect on an element of its own, inside it. So all the effects apply. For example, `{{#style "warning shudder blur"}}` makes `<span class="squiffy-style warning shudder"><span class="squiffy-style blur">`.
 
 ### Changing the look for a scene
 
@@ -316,7 +316,7 @@ If you build with the command-line tool, each build overwrites `index.html`. Aft
 
 ## Default styles reference
 
-The exported `squiffy.css` has two sets of rules: the page layout, and the styles for the story text. These are the selectors that you will most probably want to change, with their defaults.
+The exported `squiffy.css` has two sets of rules: the page layout, and the styles for the story text. These are the selectors that you will probably want to change, with their defaults.
 
 ### Page layout
 

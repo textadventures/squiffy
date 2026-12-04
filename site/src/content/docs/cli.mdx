@@ -116,7 +116,7 @@ Some errors are mistakes in `{{...}}` text that stop Squiffy showing a section o
 - An expression without its `=`, such as `{{round + 1}}` in place of `{{= round + 1}}`.
 - An `{{#unless}}` that `{{/if}}` closes.
 
-These errors stop the story building, because the build and the editor also report them:
+The build and the editor report these errors too, and they stop the story building:
 
 ```text
 story.squiffy:7:19: error: In section 'start', {{round + 1}} isn't valid Handlebars. To show the result of an expression, start it with "=": {{= round + 1}} [squiffy/template-syntax]
@@ -232,7 +232,7 @@ Squiffy shows the start of the story. Then it reads each line that you type, or 
 
 Each line is a link's text or number, as with `--choose`. It can also be one of these:
 
-- `:input attribute=value` puts text in a [text box](/player-input/), as `--input` does. This is the text box on the screen now, even if it has text already, and any text box shown later.
+- `:input attribute=value` puts text in a [text box](/player-input/), as `--input` does. It fills in the text box on the screen now, even if it has text already. It also fills in a text box that the story shows later.
 - `:attributes` shows the story's [attributes](/attributes/).
 
 If a link is not there, play does not stop. Squiffy tells you which links there are, then reads the next line.
@@ -263,7 +263,7 @@ Squiffy does not run script files that a story adds to its page.
 
 ### Playing at random
 
-To play the story many times, with random clicks, use `--random`. This can find problems that you possibly do not see yourself:
+To play the story many times, with random clicks, use `--random`. This can find problems that you might not find yourself:
 
 ```bash
 npx @textadventures/squiffy-cli --random
@@ -309,7 +309,7 @@ Squiffy plays the story as usual and records the links that it clicks. After eac
 
 Squiffy also records the seed, each `--input` and the `--start`. So the test plays the story the same way every time, including random things. To choose the seed, give a `--seed`. If you do not, Squiffy chooses one.
 
-Squiffy does not record a test if play stops early. For example, play stops at a link that is not there, or at an error in the story.
+Squiffy does not record a test if play stops early, such as at a missing link or an error in the story.
 
 The test is a text file, which you can read and change by hand:
 
@@ -385,9 +385,9 @@ A test fails if:
 
 If a test fails, Squiffy finishes with an exit code of 1.
 
-A seed gives the same random choices with the same version of Squiffy. A later version can make them in a different way, such as shuffling a list differently. So if your story uses random things, a test can fail after you update Squiffy, but the story did not change. Look at what is different, then record the test again with `--update`.
+A seed gives the same random choices with the same version of Squiffy. A later version can make them in a different way, such as shuffling a list differently. So if your story uses random things, a test can fail after you update Squiffy, even though the story did not change. Look at what is different, then record the test again with `--update`.
 
-If you changed the story on purpose, add `--update`. Squiffy then records each test that fails again, as the story plays now.
+If you changed the story on purpose, add `--update`. Squiffy then records again each test that fails, as the story plays now.
 
 Squiffy cannot record a test again if it stops at a link that is not there now, or at an error. Change the link in the test file, or record the test again with `--play --record`.
 

@@ -43,7 +43,7 @@ A story in your browser is in the browser's storage. The browser can clear this 
 
 The editor reminds you to download a copy, below the files. It shows the reminder when you changed a story on two different days, and again a week after your last download. The reminder has a **Download project** button.
 
-The editor saves a story in a folder that you opened to the files in that folder.
+If you opened a story's folder, the editor saves the story to the files in that folder.
 
 ### Changes made outside the editor
 
@@ -82,7 +82,7 @@ Use a file's **⋯** menu to:
 
 ### Stories without a squiffy.json
 
-A story from an earlier version of Squiffy possibly has no `squiffy.json`. Then the main file `@import`s the other files.
+A story from an earlier version of Squiffy might not have a `squiffy.json`. Then the main file `@import`s the other files.
 
 When you add a second `.squiffy` file, or make a different file the main file, the editor offers to add a `squiffy.json`.
 
@@ -116,7 +116,7 @@ The editor gives a warning for:
 - A section that the player cannot get to, because nothing that the player can get to from the start links to it. A section that is only shown inside other sections is not a problem. Such a section is shown with `{{embed}}` or `{{live ... section=...}}`.
 - A dead end, which is a section with no links to another section. If a dead end is one of your story's endings, the quick fix marks it with [`@end`](/basic-concepts/#endings).
 - [Music or sound on the story's first screen](/images-and-files/#music-and-sound). Browsers do not play it until the player clicks something.
-- A `{{name}}` that is not a helper, and not an attribute that the story sets. It shows nothing. Usually it is a typing mistake, such as `{{glod}}` for `{{gold}}`. The warning suggests the name that you possibly meant.
+- A `{{name}}` that is not a helper, and not an attribute that the story sets. It shows nothing. Usually it is a typing mistake, such as `{{glod}}` for `{{gold}}`. The warning suggests the name that you probably meant.
 
 If one of these warnings is about something that you did on purpose, its quick fix can [turn it off](/cli/#turning-off-a-warning). The quick fix adds a `{{!-- squiffy-ignore --}}` comment. For a `{{name}}`, the comment turns off the warning everywhere. For the other warnings, it turns it off for the section.
 
@@ -210,7 +210,7 @@ The **T** button in the toolbar opens **Fonts**. There, you choose the font for 
 
 ## Testing your story
 
-**Run** (Ctrl+Enter, or Cmd+Enter on Mac) plays your story next to the script. The story updates as you type, so you can see changes immediately without a restart. This includes your [stylesheets](/styling/). But a change to a [script](/javascript/) shows only when you press **Restart**. When you follow a link in the story, the script moves to that section.
+**Run** (Ctrl+Enter, or Cmd+Enter on Mac) plays your story next to the script. The story updates as you type, so you can see changes immediately without a restart. This includes your [stylesheets](/styling/). But a change to a [script](/javascript/) shows only when you press **Restart**. When you click a link in the story, the script moves to that section.
 
 - **Run from this section** (Ctrl+Shift+Enter, or Cmd+Shift+Enter on Mac) starts the story from the section that the cursor is in.
 - **The flag button** lists your story's sections, so you can start the story at any of them. The sections marked with `@test` are first. Each of these sections [sets up a scene](/testing/#setting-up-a-scene), with the attributes that the scene needs. **From the beginning**, at the top, plays the story from its start again.
