@@ -804,41 +804,57 @@ function editProperties(text: string, before: Record<string, unknown>, after: Re
         text = text.substring(0, start) + insert + text.substring(end);
     };
     for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
-        if (JSON.stringify(before[key]) === JSON.stringify(after[key])) continue;
-        const root = parseTree(text)!;
+        if (sameValue(before[key], after[key])) continue;
+        let root = parseTree(text)!;
+        const keys = () => (root.children ?? []).map(property => property.children?.[0].value);
+        if (!(key in after)) {
+            // Every copy, if it's there more than once, so JSON.parse doesn't read an earlier one
+            for (let at = keys().lastIndexOf(key); at >= 0; root = parseTree(text)!, at = keys().lastIndexOf(key)) {
+                const properties = root.children!;
+                // With the comma and whitespace before it, or if it's first, after it
+                if (at > 0) splice(offsetAfter(properties[at - 1]), offsetAfter(properties[at]), "");
+                else if (properties.length > 1) splice(properties[at].offset, properties[1].offset, "");
+                else splice(root.offset + 1, offsetAfter(root) - 1, "");
+            }
+            continue;
+        }
         const properties = root.children ?? [];
         // The last, if it's there more than once, as that's the one JSON.parse reads
-        const at = properties.map(property => property.children?.[0].value).lastIndexOf(key);
-        const property = properties[at];
-        if (!(key in after)) {
-            // With the comma and whitespace before it, or if it's first, after it
-            if (at > 0) splice(offsetAfter(properties[at - 1]), offsetAfter(property), "");
-            else if (properties.length > 1) splice(property.offset, properties[1].offset, "");
-            else splice(root.offset + 1, offsetAfter(root) - 1, "");
-        }
-        else if (property) {
+        const property = properties[keys().lastIndexOf(key)];
+        if (property) {
             const value = property.children![1];
             splice(value.offset, offsetAfter(value), format(after[key], indentAt(property.offset)));
+            continue;
+        }
+        const names = keys() as string[];
+        const index = key == "id" ? Math.max(names.indexOf("$schema"), names.indexOf("version")) + 1 : names.length;
+        const entry = (lineIndent: string | null) =>
+            `${JSON.stringify(key)}: ${lineIndent === null ? JSON.stringify(after[key]) : format(after[key], lineIndent)}`;
+        // An object written on one line stays on one line
+        const oneLine = properties.length > 0 && !text.substring(root.offset, offsetAfter(root)).includes("\n");
+        if (index > 0) {
+            const previous = properties[index - 1];
+            const lineIndent = indentAt(previous.offset);
+            splice(offsetAfter(previous), offsetAfter(previous), oneLine ? `, ${entry(null)}` : `,${eol}${lineIndent}${entry(lineIndent)}`);
+        }
+        else if (properties.length) {
+            const first = properties[0].offset;
+            // Before a first property that's on the "{" line, on that line too
+            const inline = oneLine || /\{\s*$/.test(text.substring(text.lastIndexOf("\n", first - 1) + 1, first));
+            const lineIndent = indentAt(first);
+            splice(first, first, inline ? `${entry(oneLine ? null : lineIndent)}, ` : `${entry(lineIndent)},${eol}${lineIndent}`);
         }
         else {
-            const names = properties.map(property => property.children![0].value as string);
-            const index = key == "id" ? Math.max(names.indexOf("$schema"), names.indexOf("version")) + 1 : names.length;
-            const entry = (lineIndent: string) => `${JSON.stringify(key)}: ${format(after[key], lineIndent)}`;
-            if (index > 0) {
-                const previous = properties[index - 1];
-                const lineIndent = indentAt(previous.offset);
-                splice(offsetAfter(previous), offsetAfter(previous), `,${eol}${lineIndent}${entry(lineIndent)}`);
-            }
-            else if (properties.length) {
-                const lineIndent = indentAt(properties[0].offset);
-                splice(properties[0].offset, properties[0].offset, `${entry(lineIndent)},${eol}${lineIndent}`);
-            }
-            else {
-                splice(root.offset + 1, offsetAfter(root) - 1, `${eol}${indent}${entry(indent)}${eol}`);
-            }
+            splice(root.offset + 1, offsetAfter(root) - 1, `${eol}${indent}${entry(indent)}${eol}`);
         }
     }
     return text;
 }
 
 const offsetAfter = (node: JsonNode) => node.offset + node.length;
+
+// Whether two JSON values are the same, whatever order their objects' keys are in
+const sameValue = (a: unknown, b: unknown) => JSON.stringify(sortKeys(a)) === JSON.stringify(sortKeys(b));
+const sortKeys = (value: unknown): unknown => Array.isArray(value) ? value.map(sortKeys)
+    : isObject(value) ? Object.fromEntries(Object.keys(value).sort().map(key => [key, sortKeys(value[key])]))
+    : value;

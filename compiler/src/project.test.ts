@@ -407,6 +407,21 @@ describe("writing project files", () => {
     test("edits go to the properties JSON.parse reads", () => {
         expect(updateProjectFile("{}", { main: "a.squiffy" })).toBe("{\n  \"main\": \"a.squiffy\"\n}");
         expect(updateProjectFile("{ \"main\": \"a\", \"main\": \"b\" }", { main: "c" })).toBe("{ \"main\": \"a\", \"main\": \"c\" }");
+        // Every copy is removed, or JSON.parse would read the one before
+        expect(updateProjectFile("{\"exclude\": [\"a\"], \"main\": \"m\", \"exclude\": [\"b\"]}", { exclude: [] })).toBe("{\"main\": \"m\"}");
+    });
+
+    test("a map that's the same, with its keys in another order, isn't rewritten", () => {
+        const text = "{\n  \"main\": \"a.squiffy\",\n  \"map\": { \"passages\": { \"Cave\": { \"look\": [3, 4] } }, \"sections\": { \"Cave\": [1, 2] }, \"zoom\": 2 }\n}\n";
+        expect(updateProjectFile(text, { map: { sections: { Cave: [1, 2] }, passages: { Cave: { look: [3, 4] } } } })).toBe(text);
+    });
+
+    test("an object written on one line stays on one line", () => {
+        expect(updateProjectFile("{ \"version\": 1, \"main\": \"a\" }", { id: "abc", map: { sections: { a: [1, 2] }, passages: {} } }))
+            .toBe("{ \"version\": 1, \"id\": \"abc\", \"main\": \"a\", \"map\": {\"sections\":{\"a\":[1,2]}} }");
+        expect(updateProjectFile("{ \"main\": \"a\" }", { id: "abc" })).toBe("{ \"id\": \"abc\", \"main\": \"a\" }");
+        // A first property on the "{" line has a new one before it on that line
+        expect(updateProjectFile("{ \"main\": \"a\",\n  \"x\": 1 }", { id: "abc" })).toBe("{ \"id\": \"abc\", \"main\": \"a\",\n  \"x\": 1 }");
     });
 });
 
