@@ -385,6 +385,27 @@ describe("building beside the main file", () => {
         expect(await writeScriptFile(main(), TEST_DIR, "story.js")).not.toBe(false);
     });
 
+    test("after a build with --inline, still doesn't write over the author's own squiffy.css", async () => {
+        await fs.writeFile(main(), "Hello.\n");
+        expect(await createPackageFiles(main(), TEST_DIR, { inlineHtml: true })).toBe(true);
+        await fs.writeFile(path.join(TEST_DIR, "squiffy.css"), "body { color: red; }\n");
+        expect(await createPackageFiles(main(), TEST_DIR)).toBe(false);
+        expect(await read("squiffy.css")).toBe("body { color: red; }\n");
+    });
+
+    test("doesn't write over an output.zip of the author's own", async () => {
+        await fs.writeFile(main(), "Hello.\n");
+        await fs.writeFile(path.join(TEST_DIR, "output.zip"), "mine");
+        expect(await createPackageFiles(main(), TEST_DIR, { createZip: true })).toBe(false);
+        expect(await read("output.zip")).toBe("mine");
+    });
+
+    test("doesn't take a page that only mentions Squiffy for an earlier build", async () => {
+        await fs.writeFile(main(), "Hello.\n");
+        await fs.writeFile(path.join(TEST_DIR, "index.html"), "<p>Created with Squiffy, by me</p>\n");
+        expect(await createPackageFiles(main(), TEST_DIR)).toBe(false);
+    });
+
     test("writes anywhere in a build folder, whatever's there", async () => {
         await fs.writeFile(main(), "Hello.\n");
         await fs.writeFile(path.join(OUTPUT_DIR, "index.html"), "<p>Old</p>\n");

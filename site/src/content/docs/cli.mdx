@@ -71,6 +71,8 @@ Squiffy writes the four files next to the `.squiffy` file, not to a `build` fold
 
 Squiffy does not write over a file that an earlier build did not make, or a file that the story `@import`s. If one of these files is in the way, Squiffy does not build the story. Move or rename the file, or add a `squiffy.json`.
 
+Squiffy writes over the files that an earlier build made, also if you changed them. To keep changes that you made to `index.html`, use [`--scriptonly`](#script-only).
+
 A story without a `squiffy.json` uses Squiffy 6's rules for [setting attributes](/attributes/#setting-attributes). So Squiffy 6 stories still build with no changes. To update a Squiffy 6 story, see [Converting from Squiffy 6](#converting-from-squiffy-6).
 
 ### Errors and warnings
