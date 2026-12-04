@@ -14,67 +14,67 @@ import random from "../../cookbook/random.squiffy?raw";
 import timed from "../../cookbook/timed.squiffy?raw";
 import endings from "../../cookbook/endings.squiffy?raw";
 
-Short, complete examples of things that come up in a lot of stories. Play each one on the right, change it on the left, and copy what you need into your own story.
+Short, complete examples of things that many stories need. Play each example on the right, change it on the left, and copy what you need into your own story.
 
-If you're new to Squiffy, start with the [tutorial](/tutorial/).
+If you are new to Squiffy, start with the [tutorial](/tutorial/).
 
 ## An inventory
 
-Keep the things the player is carrying in an [array](/helpers-reference/#array-management-helpers). `{{append}}` adds to it, and `(contains)` checks what's in it.
+Keep the things that the player carries in an [array](/helpers-reference/#array-management-helpers). `{{append}}` adds an item to the array, and `(contains)` checks what is in it.
 
 <Sample script={inventory}></Sample>
 
-- `{{set "inventory" (array)}}` starts the inventory off empty.
-- The player can go back to the storeroom, where the passage links work again, so each passage checks the item isn't there already.
-- `{{#each inventory}}...{{/each}}` shows each item in turn, as `{{this}}`. `@first` is true for the first one, so there's a comma before each of the others. The `{{else}}` inside it shows "nothing" when the bag is empty.
-- `{{length "inventory"}}` says how many things there are, for example for `{{#if (length "inventory") > 3}}`.
+- `{{set "inventory" (array)}}` makes the inventory empty at the start.
+- The player can go back to the storeroom, where the passage links work again. So each passage checks that the item is not in the inventory already.
+- `{{#each inventory}}...{{/each}}` shows each item in turn, as `{{this}}`. `@first` is true for the first item, so there is a comma before each of the others. The `{{else}}` in the `{{#each}}` shows "nothing" when the bag is empty.
+- `{{length "inventory"}}` gives the number of items. For example, use it in `{{#if (length "inventory") > 3}}`.
 
-If you only have a few things to keep track of, an attribute for each, such as `@set has_key`, is simpler.
+If the player has only a few things, an attribute for each thing is simpler, such as `@set has_key`.
 
 ## Health, and dying
 
-Take away health with `@dec`, and when it runs out, go to a death scene with [`{{goto}}`](/basic-concepts/#go-to-another-section).
+Remove health with `@dec`. When the player has no health left, go to a death scene with [`{{goto}}`](/basic-concepts/#go-to-another-section).
 
 <Sample script={health}></Sample>
 
-- `@dec health 4` runs each time the fight section is shown, so each round of the fight takes away 4.
-- A link can go to the section it's in, `[[Keep fighting]](fight)`, which shows the section again.
-- The links to carry on are in the `{{else}}`, so the player doesn't see them once they've died.
+- `@dec health 4` runs each time that Squiffy shows the fight section, so each round of the fight removes 4.
+- The link `[[Keep fighting]](fight)` goes to the section that it is in, so Squiffy shows the section again.
+- The links to carry on are in the `{{else}}`, so the player does not see them after they die.
 
 ## A status line
 
-Text in the [master section](/basic-concepts/#master-sections-and-passages), `[[]]:`, is shown at the start of every section. Use it to show the player's health, score or anything else.
+Squiffy shows the text in the [master section](/basic-concepts/#master-sections-and-passages), `[[]]:`, at the start of every section. Use the master section to show the player's health, score or anything else.
 
 <Sample script={status}></Sample>
 
-- The master section runs before each section, including before the section's own `@set` lines. So the starting values are set by the link that begins the story, and `{{#if playing}}` leaves the status line out until then.
-- Link setters, like `gold += 5`, change the attribute before the next section is shown, so the status line is always up to date.
+- The master section runs before each section, even before the section's own `@set` lines. So the link that starts the story sets the starting values. Until then, `{{#if playing}}` leaves out the status line.
+- Link setters, such as `gold += 5`, change the attribute before Squiffy shows the next section. So the status line is always up to date.
 
-To show a value that updates as the player clicks passages too, use [`{{live}}`](/dynamic-text/#live).
+To show a value that updates when the player clicks a passage too, use [`{{live}}`](/dynamic-text/#live).
 
 ## A shop
 
-Check the player can afford something with `{{#if}}`, and take the money away in the link with a [setter](/attributes/#setting-from-links). The link goes back to the shop, so the player can buy as much as they like.
+Use `{{#if}}` to check that the player has enough money for something. Take the money away in the link with a [setter](/attributes/#setting-from-links). The link goes back to the shop, so the player can buy as much as they want.
 
 <Sample script={shop}></Sample>
 
-Start the counts at 0 with `@set`, so the story can show them even if the player doesn't buy anything.
+Start the counts at 0 with `@set`, so the story can show them even if the player does not buy anything.
 
 ## Choices that need a stat
 
-Show a choice only when the player is strong enough, clever enough or rich enough. It's worth saying what they're missing, so they know there was another way.
+Show a choice only when the player is strong enough, clever enough or rich enough. Tell the player what they do not have, so they know that there was another way.
 
 <Sample script={stats}></Sample>
 
-Here the player chooses their strength with a link at the start. You could also set it with `@set`, add to it as the story goes on with `@inc`, or [ask the player](/player-input/).
+Here the player chooses their strength with a link at the start. You can also set the strength with `@set`, add to it during the story with `@inc`, or [ask the player](/player-input/).
 
 ## A place to come back to
 
-A hub, such as a village square, that the player can leave and come back to. [`(visits)`](/attributes/#the-visits-helper) says how many times the player has been somewhere, including this time, so the text can be different the second time. [`(seen)`](/attributes/#the-seen-helper) says whether they've been somewhere at all.
+A hub is a place, such as a village square, that the player can leave and come back to. [`(visits)`](/attributes/#the-visits-helper) gives the number of times that the player has been to a place, including this time. So the text can be different the second time. [`(seen)`](/attributes/#the-seen-helper) says if the player has been to a place at all.
 
 <Sample script={hub}></Sample>
 
-Each time the player comes back, the section is shown again, with links that work again. If you'd rather each visit replaced the last on the screen, add [`@clear`](/basic-concepts/#clear-the-screen) at the start of each section.
+Each time the player comes back, Squiffy shows the section again, with links that work again. If you want each visit to replace the last one on the screen, add [`@clear`](/basic-concepts/#clear-the-screen) at the start of each section.
 
 ## Random events
 
@@ -82,30 +82,30 @@ Choose something at random with [`(random)`](/dynamic-text/#random), keep it in 
 
 <Sample script={random}></Sample>
 
-`{{set "encounter" (random ...)}}` chooses again each time the section is shown. To send the player to a random section instead, use `{{goto (random (array "wolf" "deer"))}}`.
+`{{set "encounter" (random ...)}}` chooses again each time that Squiffy shows the section. To send the player to a random section instead, use `{{goto (random (array "wolf" "deer"))}}`.
 
 ## A choice against the clock
 
-Give the player a few seconds to act, with [`{{goto}}` and `after=`](/dynamic-text/#moving-on-after-a-delay). If they click a link in time, the story doesn't move on.
+Give the player a few seconds to act, with [`{{goto}}` and `after=`](/dynamic-text/#moving-on-after-a-delay). If the player clicks a link in time, the story does not move on.
 
 <Sample script={timed} alwaysShowRestart={true}></Sample>
 
-The time is in milliseconds, so 4000 is 4 seconds. Not every player reads at the same speed, so give them plenty of time.
+The time is in milliseconds, so 4000 is 4 seconds. Players read at different speeds, so give them plenty of time.
 
 ## Endings that depend on the player's choices
 
-Keep a score of the player's choices as they go, and at the end, choose an ending with `{{goto}}`.
+Keep a score of the player's choices during the story. At the end, choose an ending with `{{goto}}`.
 
 <Sample script={endings}></Sample>
 
 - Each kind choice adds 1 to `kindness` with a link setter.
-- The `final` section has nothing in it but the `{{goto}}`, so the player goes straight on to their ending.
-- Each ending is marked with [`@end`](/basic-concepts/#endings).
+- The `final` section contains only the `{{goto}}`, so the player goes immediately to their ending.
+- [`@end`](/basic-concepts/#endings) marks each ending.
 
-You can do the same with several attributes, for example to give each character their own opinion of the player, and choose the ending from all of them.
+You can use several attributes in the same way. For example, give each character their own opinion of the player, and choose the ending from all of these attributes.
 
 ## More ideas
 
 - The [Examples](/featured-examples/) are complete stories that use many of these together.
 - [Dynamic text](/dynamic-text/) has more ways to change text, such as text that replaces itself, rotating links and animation.
-- The [Syntax cheat sheet](/syntax/) has everything you can write in a story, on one page.
+- The [Syntax cheat sheet](/syntax/) shows everything that you can write in a story, on one page.

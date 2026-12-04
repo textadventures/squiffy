@@ -9,21 +9,21 @@ import ExampleFiles from "@components/ExampleFiles.astro";
 import { coffeeshop, coffeeshopEditorLink, gameshow } from "../../examples";
 import Screenshot from "@components/Screenshot.astro";
 
-Here are two complete stories. Play them, then see how they're made: read their source here, or open it in the [editor](https://app.squiffystory.com), to play it there and change it.
+Here are two complete stories. Play them, then see how they are made. Read their source here, or open it in the [editor](https://app.squiffystory.com) to play it and change it.
 
 ## Coffee Shop Confessions
 
-Three days of training at The Daily Grind, a little coffee shop with a handful of regulars, each with something they aren't saying. Learn their orders, listen, and see who you get to know. There's only time to get to know some of them properly, so each playthrough is different.
+Three days of training at The Daily Grind, a little coffee shop with a handful of regulars. Each regular has something that they are not saying. Learn their orders, listen, and see who you get to know. There is only time to get to know some of them well, so each playthrough is different.
 
 <Screenshot name="player-coffeeshop" alt="Coffee Shop Confessions on Monday morning, with Ellis's order written on the order pad beside the story" />
 
-It's a quiet story, which shows the basics of writing one:
+It is a quiet story, which shows the basics of writing one:
 
-- A [text box](/player-input/) for your name, which goes on when you press Enter, and another at the end to name a drink
-- An [object](/attributes/#objects) that keeps track of how well you know each regular, and another for their orders, set by [directives and links](/attributes/#setting-attributes)
-- [Passages](/basic-concepts/#passages) for the rounds you do each morning, and conditional text that remembers what you did on earlier days
-- A [side panel](/buttons-panels-settings/#panels) for your order pad, which fills in as you learn the regulars' orders
-- A [stylesheet](/styling/#changing-the-look-for-a-scene) that dims the lights when `@class evening` says it's the evening, and [transitions](/dynamic-text/#when-the-screen-is-cleared) between the days
+- A [text box](/player-input/) for the player's name, which goes on when the player presses Enter, and another at the end to name a drink
+- An [object](/attributes/#objects) that keeps track of how well the player knows each regular, and another for their orders. [Directives and links](/attributes/#setting-attributes) set both objects
+- [Passages](/basic-concepts/#passages) for the player's jobs each morning, and conditional text that remembers what the player did on earlier days
+- A [side panel](/buttons-panels-settings/#panels) for the player's order pad, which fills in as the player learns the regulars' orders
+- A [stylesheet](/styling/#changing-the-look-for-a-scene) that dims the lights when `@class evening` says that it is the evening, and [transitions](/dynamic-text/#when-the-screen-is-cleared) between the days
 - Three [endings](/basic-concepts/#endings), each with a [Play again link](/basic-concepts/#restarting-and-saving-from-the-story), and [playthrough tests](/cli/#testing-a-story)
 
 <a href="/examples/coffeeshop/index.html" target="_blank" rel="noopener">**▶ Play Coffee Shop Confessions**</a>: the full game, in a new tab
@@ -32,7 +32,7 @@ It's a quiet story, which shows the basics of writing one:
 
 [**Download the source**](/examples/coffeeshop.zip): the story's folder, as a zip, with its playthrough tests
 
-Or play it here, and change it as you go. This is the story's text, without the stylesheet and the side panel that its [other files](https://github.com/textadventures/squiffy/tree/main/examples/coffeeshop) add.
+Or play it here, and change it as you go. This is the story's text, without the stylesheet and the side panel from its [other files](https://github.com/textadventures/squiffy/tree/main/examples/coffeeshop).
 
 <Sample script={coffeeshop} alwaysShowRestart={true} height="36rem" />
 
@@ -44,16 +44,16 @@ Welcome to the most chaotic game show on television, hosted by Hank Spinneroni (
 
 This one shows off as much of Squiffy as it can:
 
-- **Several files:** the main story, and each round in a [file of its own](/multiple-files/), with a stylesheet and sound effects alongside
-- **The wheel:** [repeating text](/dynamic-text/#repeating-text) that spins through the categories until it lands, from an array that's [shuffled and sliced](/helpers-reference/#joining-sorting-and-more) at the start of the show
-- **Beat the Clock:** a [text box that goes on when you press Enter](/player-input/#going-on-when-enter-is-pressed), again and again, with a countdown that [goes to another section](/dynamic-text/#moving-on-after-a-delay) when time's up, and a little [JavaScript](/javascript/) to empty the box after each guess
-- **Professor Boom's Lab:** an [array of objects](/attributes/#objects) made into links by `{{#each}}`, and [live text](/dynamic-text/#live) that [shakes](/dynamic-text/#text-effects) as the lab gets less stable
-- **General Knowledge:** a [rotate link](/dynamic-text/#rotate) to choose an answer, and [labels to replace](/dynamic-text/#replace) when it's locked in
+- **Several files:** the main story, and each round in a [file of its own](/multiple-files/), with a stylesheet and sound effects
+- **The wheel:** [repeating text](/dynamic-text/#repeating-text) that spins through the categories until it stops. The categories come from an array that the show [shuffles and slices](/helpers-reference/#joining-sorting-and-more) at the start
+- **Beat the Clock:** a [text box that goes on when the player presses Enter](/player-input/#going-on-when-enter-is-pressed), again and again. A countdown [goes to another section](/dynamic-text/#moving-on-after-a-delay) when time is up, and a little [JavaScript](/javascript/) empties the box after each guess
+- **Professor Boom's Lab:** an [array of objects](/attributes/#objects) made into links by `{{#each}}`, and [live text](/dynamic-text/#live) that [shakes](/dynamic-text/#text-effects) as the lab becomes less stable
+- **General Knowledge:** a [rotate link](/dynamic-text/#rotate) to choose an answer, and [labels to replace](/dynamic-text/#replace) when the player locks in the answer
 - **The Audience Decides:** random votes, counted with the array helpers
-- **The Mystery Box:** random contents, decided as soon as it arrives
-- **The look and sound of the show:** [animations](/dynamic-text/#animation), [text effects](/dynamic-text/#text-effects), [@class](/styling/#changing-the-look-for-a-scene) for the lab, the adverts and the finale, [transitions](/dynamic-text/#transitions) as the adverts slide in and out, and [music and sound](/images-and-files/#music-and-sound), with a theme tune by Keehar
-- **Around the story:** a [scoreboard panel](/buttons-panels-settings/#panels), Prizes and How to play buttons, and [player settings](/buttons-panels-settings/#player-settings) for the studio lights and the timer, with links in the adverts to [save your game and change the settings](/basic-concepts/#restarting-and-saving-from-the-story)
-- **Hank's patience:** the [master section](/basic-concepts/#master-sections-and-passages) ends the show from anywhere if it runs out, with [`{{goto}}`](/basic-concepts/#go-to-another-section)
+- **The Mystery Box:** random contents, chosen when the box arrives
+- **The look and sound of the show:** [animations](/dynamic-text/#animation), [text effects](/dynamic-text/#text-effects), and [music and sound](/images-and-files/#music-and-sound), with a theme tune by Keehar. [@class](/styling/#changing-the-look-for-a-scene) changes the look for the lab, the adverts and the finale, and [transitions](/dynamic-text/#transitions) slide the adverts in and out
+- **Around the story:** a [scoreboard panel](/buttons-panels-settings/#panels), Prizes and How to play buttons, and [player settings](/buttons-panels-settings/#player-settings) for the studio lights and the timer. Links in the adverts [save the game and change the settings](/basic-concepts/#restarting-and-saving-from-the-story)
+- **Hank's patience:** when it runs out, the [master section](/basic-concepts/#master-sections-and-passages) ends the show from any place, with [`{{goto}}`](/basic-concepts/#go-to-another-section)
 - **The final question:** a cue card made with an [embed that wraps the question](/basic-concepts/#wrapping-text), and a text box for your answer, checked with the text helpers
 - **The endings:** a score that counts up, confetti from a [script in the story's folder](/javascript/#scripts-on-the-page), and [playthrough tests](/cli/#testing-a-story) of a win and of Hank walking off
 
@@ -67,7 +67,9 @@ Here are its files. The sound effects and the playthrough tests are in the downl
 
 ## Moquette
 
-Tuesday morning. London Underground. Hangover. Journey begins. Moquette is a longer story, first written in Quest for IFComp 2013 and since remade in Squiffy, by Squiffy's author. It shows what a full-length game looks like, with its story in several files, and scripts of its own for the Underground and the visual effects.
+Tuesday morning. London Underground. Hangover. Journey begins.
+
+Moquette is a longer story. Squiffy's author first wrote it in Quest for IFComp 2013, then made it again in Squiffy. It shows what a full-length game looks like. Its story is in several files, and it has its own scripts for the Underground and the visual effects.
 
 <a href="https://moquette.squiffystory.com/" target="_blank" rel="noopener">**▶ Play Moquette**</a>: the full game, in a new tab
 
@@ -75,8 +77,8 @@ Tuesday morning. London Underground. Hangover. Journey begins. Moquette is a lon
 
 ## More examples
 
-For short examples of particular things, such as an inventory, a shop or random events, see the [Cookbook](/cookbook/). Every page of these docs also has examples you can play and change.
+For short examples of particular things, such as an inventory, a shop or random events, see the [Cookbook](/cookbook/). Every page of these docs also has examples that you can play and change.
 
 ## Games made with Squiffy
 
-To see what other people have made with Squiffy, browse the [catalogue of Squiffy games](https://textadventures.co.uk/games/platform/squiffy) on textadventures.co.uk. When you've finished your own story, you can [publish it there too](/publishing/).
+To see what other people made with Squiffy, look at the [catalogue of Squiffy games](https://textadventures.co.uk/games/platform/squiffy) on textadventures.co.uk. When you have finished your own story, you can [publish it there too](/publishing/).
