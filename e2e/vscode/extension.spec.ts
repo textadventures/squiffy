@@ -33,9 +33,12 @@ test("the preview plays the story", async ({ page }) => {
     await openStory(page);
     await command(page, "Squiffy: Show Preview");
     const preview = page.frameLocator("iframe.webview").frameLocator("iframe");
-    await expect(preview.getByText("You're in the hall.")).toBeVisible({ timeout: 60_000 });
-    await preview.getByRole("link", { name: "kitchen" }).click();
-    await expect(preview.getByText("The kitchen is warm.")).toBeVisible();
+    // The story's output, not the screen reader announcer beside it, which has the opening text
+    // for a few seconds too
+    const output = preview.locator(".squiffy-output-section");
+    await expect(output.getByText("You're in the hall.")).toBeVisible({ timeout: 60_000 });
+    await output.getByRole("link", { name: "kitchen" }).click();
+    await expect(output.getByText("The kitchen is warm.")).toBeVisible();
 });
 
 test("the story map shows the story's sections", async ({ page }) => {
