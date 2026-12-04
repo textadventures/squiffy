@@ -30,7 +30,7 @@ The script is still your story. The editor makes the map from the script, and up
 - **Make a box bigger** to show more of its text. A bigger box shows its text at all zoom levels, and the boxes around it move to make space. To change a box's size, do one of these:
   - Select the box, then click the size button in its details at the bottom of the map.
   - Right-click the box, then choose **Box: wide**, **Box: tall** or **Box: large**. **Box: usual size** makes it the usual size again.
-- **Drag a box** to move it. It stays where you put it. Its passages move with it, and so does each box that has a link only from it. All other boxes stay where they are.
+- **Drag a box** to move it. It stays where you put it. Its passages move with it, and so do the boxes that only it links to. All other boxes stay where they are.
 - To move several boxes together, select them, then drag one of them. To select boxes, hold Shift and drag across empty space, or Shift+click each box. To clear the selection, click empty space or press Escape.
 - **Search** with the box above the map. Or press Ctrl+F (Cmd+F on a Mac) when the map has the focus. See [Searching the map](#searching-the-map).
 
@@ -40,7 +40,7 @@ The editor saves the positions of the boxes in `squiffy.json`. So they are the s
 
 - A section without a name of its own starts with `+++` or `---`. The editor saves its position under the name that the map gives it, such as `+++Day Two`.
 - If you edit `squiffy.json` while the map is open, the map follows your changes. If you remove a position, the map lays out that box again.
-- A story from an earlier version of Squiffy possibly has no `squiffy.json`. Then the editor adds one. The new file does not include `.squiffy` files in the folder that are not part of the story, so the story does not change.
+- A story from an earlier version of Squiffy might not have a `squiffy.json`. Then the editor adds one. The new file does not include `.squiffy` files in the folder that are not part of the story, so the story does not change.
 - The editor also saves the sizes of boxes that you made bigger.
 
 **Lay out again** forgets the positions of the boxes, but keeps their sizes.
@@ -52,7 +52,7 @@ The search finds sections and passages by their names and their contents. For ex
 - Press Enter to go to the next match, and Shift+Enter to go back.
 - Press Escape to clear the search.
 
-The editor highlights the matches in the script. It also highlights them in a section that you open from the map, and scrolls to the first match. The outline's search box is the same search, so each box filters the map and the outline.
+The editor highlights the matches in the script. It also highlights them in a section that you open from the map, and scrolls to the first match. The outline's search box is the same search, so a search in either box filters the map and the outline.
 
 ## Problems on the map
 
@@ -91,7 +91,7 @@ To add a link, select a section or passage, then drag the dot under it:
 - To add a passage link, drag the dot to a passage in the same section.
 - To add a new section with a link to it, drag the dot to an empty space.
 
-Squiffy puts the link on a new line at the end of the section or passage. But if the script's cursor is in that section or passage, and you can see the script, the link goes at the cursor. This is not true if the cursor is on a line such as `@end` or `@set`.
+Squiffy puts the link on a new line at the end of the section or passage. But if the script's cursor is in that section or passage, and you can see the script, the link goes at the cursor. If the cursor is on a line such as `@end` or `@set`, the link still goes at the end.
 
 When you add a link from an [ending](/basic-concepts/#endings) to another section, the story does not stop there now. So the same change also removes the `@end`. Undo puts it back.
 
@@ -146,7 +146,7 @@ The section's text opens in a panel on the right of the map, without the remaind
 - The section's name is above its text. To rename the section, use the pencil there. This also changes every link to it.
 - When a section is open, you can open a different one. Click its box, or move to it with the arrow keys. You can also go to a link's section or passage with F12, or from the right-click menu.
 - The back arrow in the toolbar goes back to the section that you had open before, with the cursor where it was. The shortcut is Alt+Left, or Ctrl+- on a Mac. The forward arrow goes forward again.
-- You edit the script, but the panel shows only one section of it. So completion, problems and undo work as they do in the script. The line numbers are the script's line numbers.
+- The panel edits the script itself, but shows only one section of it. So completion, problems and undo work as they do in the script. The line numbers are the script's line numbers.
 - The panel does not show the section's name line, which is where the quick fix for a dead end is. So if the section is a dead end, use **Mark as an ending** above its text to add `@end` to it.
 - If you type a link to a section that does not exist yet, the bar under the cursor offers to add it. The shortcut is Ctrl+. (Cmd+. on a Mac). Its box shows on the map, and you continue to write where you were. If the cursor is in a link to a section that exists, the bar goes to that section.
 - The problems list, and Find in Files, open under the map. Choose a problem or a search result to open its section, with the cursor on it.
@@ -171,6 +171,6 @@ Click the map, or move to it with Tab. Then use the arrow keys to move between s
 - The menu key, or Shift+F10, opens its menu.
 - **+** and **-** zoom, and **0** fits the whole story in view.
 
-When you move to a section, a screen reader reads its links to it and from it.
+When you move to a section, a screen reader reads the links to it and from it.
 
 When the map makes space for new sections, the boxes move smoothly to their new positions. If you set your system to reduce motion, they do not move smoothly. The map waits until the boxes are in their new positions, then shows them.

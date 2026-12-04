@@ -15,7 +15,7 @@ If you are new to Squiffy, see [Coming from Twine](/coming-from-twine/). It tell
 
 You can convert a story from either of the files that Twine makes:
 
-- **The published HTML file**, from **Build > Publish to File** in Twine, or an archive from **Library > Archive**. If you only have a game that you played online, save this file.
+- **The published HTML file**, from **Build > Publish to File** in Twine, or an archive from **Library > Archive**. If you only have a game that you played online, save its page from your browser. The page is the published HTML file.
 - **A Twee file** (`.twee` or `.tw`), from **Build > Export as Twee** in Twine 2.6 or later. You can also use the file that you build with [Tweego](https://www.motoslave.net/tweego/).
 
 Then do one of these:
@@ -59,7 +59,7 @@ The converted story is a folder with these files:
 
 Twine shows one passage at a time. So the story starts with a [master section](/basic-concepts/#master-sections-and-passages) that clears the screen before each section. If you want the story to scroll, as Squiffy stories usually do, delete its `@clear`.
 
-A passage with no links is one of the story's endings. So Squiffy marks its section with [`@end`](/basic-concepts/#endings), and the editor does not warn that it is a dead end. Squiffy does not mark a passage that has Twine code that it could not convert, because that code possibly went to a different passage.
+A passage with no links is one of the story's endings. So Squiffy marks its section with [`@end`](/basic-concepts/#endings), and the editor does not warn that it is a dead end. Squiffy does not mark a passage that has Twine code that it could not convert, because that code might go to a different passage.
 
 Squiffy keeps everything that it could not convert as a comment in the story, so nothing is lost:
 
@@ -69,12 +69,12 @@ Squiffy keeps everything that it could not convert as a comment in the story, so
 
 To find all these comments, search for `Twine:`.
 
-A converted story opens on the editor's [story map](/story-map/), with **Map** chosen in the toolbar, because you know the story in this view. The map is a good way to learn the converted story, and to find links that go nowhere. To [write a section beside the map](/story-map/#writing-on-the-map), double-click it. To see the script, choose **Code** or **Code + Map** in the toolbar.
+A converted story opens on the editor's [story map](/story-map/), with **Map** chosen in the toolbar, because this view is like Twine's. The map is a good way to learn the converted story, and to find links that go nowhere. To [write a section beside the map](/story-map/#writing-on-the-map), double-click it. To see the script, choose **Code** or **Code + Map** in the toolbar.
 
 <Screenshot name="twine-map" alt="A converted Twine story on the story map, with its passages where they were on Twine's map, and its two endings marked as endings" />
 
 <Aside>
-Play the story through after you convert it. Twine and Squiffy work differently in some ways. So Squiffy converts some things to the nearest thing that Squiffy has, and not exactly. `twine-import.txt` also lists these things.
+Play the story through after you convert it. Twine and Squiffy work differently in some ways. So for some things, Squiffy uses the nearest thing that it has. `twine-import.txt` also lists these things.
 </Aside>
 
 ## How Harlowe converts
@@ -175,8 +175,8 @@ The tracks get their files from SugarCube's `<<cacheaudio "theme" "music/theme.m
 Some things work differently in Squiffy:
 
 - Squiffy fades from one piece of music to the next automatically.
-- Squiffy cannot pause a track, or change the volume of music. Squiffy does not convert the volume of music. It keeps the other commands as comments, and `twine-import.txt` lists them.
-- Squiffy stops all the sounds that play once together. So when the story stops one track, it stops the others too. If the story has more than one of these tracks, `twine-import.txt` tells you.
+- Squiffy cannot pause a track, or change the volume of music. Squiffy removes the commands that change the volume of music. It keeps the other commands that it cannot convert as comments, and `twine-import.txt` lists them.
+- Squiffy cannot stop one sound that plays once without stopping the others. So when the story stops one of these tracks, it stops the others too. If the story has more than one of these tracks, `twine-import.txt` tells you.
 
 ## What doesn't convert
 
@@ -242,7 +242,7 @@ Rules for Twine's own elements become rules for Squiffy's:
 | `tw-link`, `.enchantment-link` | `.link-internal`, `.macro-link` | `.squiffy-link` |
 | `tw-sidebar` | | `#squiffy-header`, with the Back and Restart buttons |
 
-Squiffy changes only the selectors, so check how the story looks. For example, a rule for `#story` that makes space for SugarCube's sidebar is possibly not correct for Squiffy's page.
+Squiffy changes only the selectors, so check how the story looks. For example, a rule for `#story` that makes space for SugarCube's sidebar might not be correct for Squiffy's page.
 
 Rules for other parts of Twine's page have nothing to match in Squiffy, and `twine-import.txt` lists them. Examples are SugarCube's `#ui-bar` and dialogs, and Harlowe's `tw-hook`. For Squiffy's own elements, see [Customising styles](/styling/).
 

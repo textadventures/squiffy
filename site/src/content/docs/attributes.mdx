@@ -30,7 +30,7 @@ Text goes in quotes. Numbers, `true` and `false` do not. The value can also be a
 The value works as a condition in `{{#if}}` does: a word by itself is an attribute. So `@set weapon = sword` sets `weapon` to the value of an attribute called `sword`. It does not set it to the text "sword".
 
 <Aside>
-Stories made with Squiffy 6 used different rules. Text did not need quotes, and you wrote a different attribute as `@score`. To convert a story, see [Coming from Squiffy 6](/coming-from-squiffy-6/).
+Stories made with Squiffy 6 used different rules. Text did not need quotes, and you wrote the value of a different attribute with `@`, such as `@score`. To convert a story, see [Coming from Squiffy 6](/coming-from-squiffy-6/).
 </Aside>
 
 To set a boolean (true or false) value to true:
@@ -169,7 +169,7 @@ These are the helpers:
 - `{{dec "attribute"}}` decreases it by 1.
 - `{{dec "attribute" 3}}` decreases it by a specific amount.
 
-These helpers show nothing. They only change the attribute. They are different from the `@` directives because they run when Squiffy makes the text. So they obey `{{#if}}` conditions.
+These helpers show nothing. They only change the attribute. Unlike the `@` directives, they run when Squiffy makes the text. So they obey `{{#if}}` conditions.
 
 <Sample script="@set reputation = 0
 
@@ -373,7 +373,7 @@ Squiffy keeps them for your story in the player's browser, as it keeps their [se
 {{forget}}It's all forgotten.
 ```
 
-When you play a story with the [command-line tool](/cli/), they are empty at the start each time. So a playthrough test always plays the same way.
+When you play a story with the [command-line tool](/cli/), these attributes are empty at the start each time. So a playthrough test always plays the same way.
 
 - `--save` keeps them with the saved game, so they continue when you play one step at a time.
 - `--start` with `--save` starts a new game that keeps them, so you can try a second playthrough.

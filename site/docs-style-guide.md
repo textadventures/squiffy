@@ -112,7 +112,17 @@ words. Check the code when you are not sure.
 
 After a rewrite, read the page again as a whole. Make sure that each sentence
 still says something true and useful, and that no step or condition was lost.
-The check cannot find these problems.
+The check cannot find these problems. Look for these, which simplifying often
+causes:
+
+- An "it" or "they" that can refer to more than one thing. Use the noun.
+- A phrase that only replaces a contraction, such as "a link that does not
+  name where it goes". If the sentence is still unclear, say what it means.
+- A permission where the original gave a rule or a condition: "A section can
+  link to X. Then the editor warns" in place of "If a section links to X, the
+  editor warns".
+- "Also" for "even" or "including", and "possibly" for "might" or "probably".
+  These words are not wrong, but they read stiffly.
 
 Do not change a heading unless you must. A heading is an `#anchor`, and other
 pages and `public/_redirects` link to it. The site build fails if a redirect's
