@@ -74,6 +74,10 @@ The runtime tests run in the `node` environment, and each test creates a fresh D
 npm run lint
 ```
 
+## Pull Requests
+
+After opening a PR, have it reviewed by a subagent that starts with a fresh context, never a fork. A reviewer that shares the author's reasoning tends to agree with it. Brief it with just the PR number and ask it to run `/code-review high <PR#> --comment`, so the findings land on the PR as inline comments. Then go through each finding: fix the real ones in a follow-up commit on the branch, and reply on the PR to the ones that are wrong, saying why. Don't dismiss a finding without checking it against the code. Skip the review for release-please and Dependabot PRs, and for PRs that only change `site/` or other docs.
+
 ## Releasing
 
 Releases are managed by [release-please](https://github.com/googleapis/release-please) (`.github/workflows/release-please.yml`, config in `release-please-config.json` / `.release-please-manifest.json`). All packages share one version, and there's no manual version-bump step:
