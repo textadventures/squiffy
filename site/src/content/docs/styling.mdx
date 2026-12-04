@@ -95,7 +95,7 @@ The editor downloads the font into a folder in your story's `fonts` folder, such
 - its licence, `LICENSE.txt`, which must stay with the font
 - a stylesheet, such as `literata.css`
 
-After this, the font is an ordinary part of your story. The preview and publishing work offline. The published story loads the font from its own files, not from Google. Only adding a font needs the internet.
+After this, the font is an ordinary part of your story. The preview and publishing work offline. The published story loads the font from its own files, not from Google. Only adding a font from Fontsource needs the internet.
 
 The stylesheet has an `@font-face` rule for each of the font's files. If the font is the story's font, the stylesheet also has a rule that sets `--squiffy-font-family`:
 
@@ -117,7 +117,18 @@ To remove a font, use its **Remove** button. This deletes its folder.
 
 #### Your own font files
 
-You can add a font without the editor, or add a font that is not on Fontsource. Put the font's files in your story's folder. Then put an `@font-face` rule for each file in your stylesheet. A stylesheet's `url()`s start from the stylesheet's own folder, as on all web pages:
+You can add a font that is not on Fontsource, such as a font that you bought or made. The editor can use TrueType (`.ttf`), OpenType (`.otf`), WOFF (`.woff`) and WOFF2 (`.woff2`) files. To add the font:
+
+1. Click **Fonts** in the toolbar.
+2. Click **Add from your own files**.
+3. Choose the font's files: one file for each weight and style, such as regular, bold and italic.
+4. Make sure that the name, and the weight and style of each file, are correct. The editor reads them from the files. For a WOFF2 file, the editor uses the file's name, such as `MyFont-BoldItalic.woff2`.
+5. In **Kind**, choose the kind of font. This sets the fonts that the story uses for characters that your font does not have.
+6. Click **Add to story**.
+
+The editor copies the files into a folder in your story's `fonts` folder, such as `fonts/my-font/`, with a stylesheet, as for a font from Fontsource. It does not copy a licence. Make sure that the font's licence lets you publish the font, because each player gets a copy of it.
+
+You can also add a font without the editor. Put the font's files in your story's folder. Then put an `@font-face` rule for each file in your stylesheet. A stylesheet's `url()`s start from the stylesheet's own folder, as on all web pages:
 
 ```css
 @font-face {

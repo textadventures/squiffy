@@ -1,8 +1,9 @@
 // Web fonts for a story. A font is downloaded from Fontsource (Google Fonts and other open
-// source fonts) into the story's own folder, as fonts/<id>/: its files, its licence, and a
-// stylesheet with its @font-face rules. From then on it's an ordinary part of the story, so the
+// source fonts), or copied from the author's own font files (#761), into the story's own folder,
+// as fonts/<id>/: its files, its licence if it's from Fontsource, and a stylesheet with its
+// @font-face rules. From then on it's an ordinary part of the story, so the
 // preview, publishing and the CLI all work offline, and the published story never asks Google
-// for anything. Only adding a font needs the internet.
+// for anything. Only adding a font from Fontsource needs the internet.
 //
 // The story's font is the one whose stylesheet sets --squiffy-font-family, in a rule this file
 // adds and removes (STORY_FONT_RULE). A font without it can still be used by the story's own CSS.
@@ -13,14 +14,16 @@
 
 import { dirname, extname, joinPath } from "@textadventures/project-fs";
 import {
-    article, cssString, downloadFont, faceFileName, faceFormat, fontFaceRule, fontFamilyIn,
-    type FontCategory, type FontDetails, type FontFace, type FontSummary,
+    article, commentText, cssString, downloadFont, faceFileName, faceFormat, fontFaceRule, fontFamilyIn,
+    type FontCategory, type FontDetails, type FontFace, type FontFormat, type FontSummary, type LocalFontFace,
 } from "@textadventures/fonts";
 import type { OpenProject } from "./project.svelte.js";
 
 export {
     type FontCategory, type FontSummary, type FontDetails, type FontFace,
+    type LocalFontFace,
     DEFAULT_SUBSETS, subsetLabel, fetchCatalogue, fetchFontDetails, previewUrl, chooseWeights, chooseFaces, fontFamilyIn,
+    FONT_CATEGORIES, FONT_FILE_ACCEPT, readLocalFontFiles,
 } from "@textadventures/fonts";
 
 export const FONTS_FOLDER = "fonts";
@@ -85,6 +88,8 @@ export interface StoryFont {
     family: string;
     // Whether it's the story's font
     storyFont: boolean;
+    // Whether it came from Fontsource, so adding it again needs the internet
+    fromFontsource: boolean;
 }
 
 export const isStoryFont = (css: string) => STORY_FONT_RULE.test(css);
@@ -99,10 +104,12 @@ export function setStoryFontIn(css: string, font: { family: string; fallback?: s
     return `${header.trimEnd()}${header ? "\n\n" : ""}${rule}\n${without.slice(header.length).trimStart()}`;
 }
 
-// The kind of font a stylesheet this file made is for, from its first line, so it can fall back
-// on a font of the same kind
+// The kind of font a stylesheet this file made is for, from its first line ("Lora, a serif font
+// from Fontsource", "My Font, a display font from your own files"), so it can fall back on a font
+// of the same kind
+const FROM_FONTSOURCE = /^\/\* .+?, an? [\w-]+ font from Fontsource/;
 export function categoryIn(css: string): FontCategory | undefined {
-    return /^\/\* .+?, an? ([\w-]+) font from Fontsource/.exec(css)?.[1];
+    return /^\/\* .+?, an? ([\w-]+) font from (?:Fontsource|your own files)/.exec(css)?.[1];
 }
 
 // The fonts in a story, from the stylesheets in its fonts folder (beside the main file)
@@ -114,7 +121,7 @@ export async function storyFonts(project: OpenProject): Promise<StoryFont[]> {
     const fonts = await Promise.all(sheets.map(async (css): Promise<StoryFont | null> => {
         const text = project.fileAt(css)?.text ?? await project.fs.readText(css).catch(() => "");
         const family = fontFamilyIn(text);
-        return family ? { css, folder: dirname(css), family, storyFont: isStoryFont(text) } : null;
+        return family ? { css, folder: dirname(css), family, storyFont: isStoryFont(text), fromFontsource: FROM_FONTSOURCE.test(text) } : null;
     }));
     return fonts.filter(f => f !== null);
 }
@@ -135,7 +142,19 @@ export async function setStoryFont(project: OpenProject, font: StoryFont | null)
     }
 }
 
-// Downloads a font into the story, as fonts/<id>/. Returns its stylesheet's path.
+// The folder a font with this id goes in, and the files already there, which adding it replaces
+export function fontFolder(project: OpenProject, id: string): string {
+    return joinPath(dirname(project.mainFile), FONTS_FOLDER, id);
+}
+export const filesIn = (project: OpenProject, folder: string) =>
+    project.files.map(f => f.path).filter(path => path.startsWith(`${folder}/`));
+
+async function clearFolder(project: OpenProject, folder: string) {
+    for (const path of filesIn(project, folder)) await project.deleteFile(path);
+}
+
+// Downloads a font into the story, as fonts/<id>/, in place of anything that folder had. Returns
+// its stylesheet's path.
 export async function addFont(project: OpenProject, font: FontDetails, subsets: string[], options: {
     storyFont: boolean;
     onprogress?: (done: number, total: number) => void;
@@ -144,11 +163,65 @@ export async function addFont(project: OpenProject, font: FontDetails, subsets: 
 
     // Everything's downloaded, so nothing changes in the story unless the whole font can be added
     if (options.storyFont) await setStoryFont(project, null);
-    const folder = joinPath(dirname(project.mainFile), FONTS_FOLDER, font.id);
+    const folder = fontFolder(project, font.id);
+    await clearFolder(project, folder);
     for (const [i, face] of faces.entries()) await project.writeFile(joinPath(folder, faceFileName(face)), files[i]);
     if (licence) await project.writeFile(joinPath(folder, "LICENSE.txt"), new TextEncoder().encode(licence));
     const css = joinPath(folder, `${font.id}.css`);
     await project.writeText(css, fontCss(font, faces, { storyFont: options.storyFont, licence: !!licence }));
+    return css;
+}
+
+// A font from the author's own files goes in fonts/<id>/, named as a Fontsource font would be, but
+// keeping letters and digits of any alphabet, so "Шрифт" goes in fonts/шрифт/. "font" for a name
+// with none.
+export const localFontId = (family: string) =>
+    family.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "font";
+
+const EXTENSIONS: Record<FontFormat, string> = { truetype: "ttf", opentype: "otf", woff: "woff", woff2: "woff2" };
+
+// The names a font's files are copied to: each one's weight and style, as a Fontsource font's are,
+// and its format's extension, numbered if two have the same weight and style
+export function localFaceFileNames(faces: LocalFontFace[]): string[] {
+    const used = new Set<string>();
+    return faces.map(face => {
+        const base = `${face.weight}-${face.style}`, extension = EXTENSIONS[face.format];
+        let name = `${base}.${extension}`;
+        for (let n = 2; used.has(name); n++) name = `${base}-${n}.${extension}`;
+        used.add(name);
+        return name;
+    });
+}
+
+// The stylesheet of a font from the author's own files. There's no licence to copy, so it says
+// the licence has to allow the font to be published.
+export function localFontCss(font: { family: string; category: FontCategory }, faces: LocalFontFace[], fileNames: string[], options: { storyFont: boolean }): string {
+    const lines = [
+        `/* ${commentText(font.family)}, ${article(font.category)} ${font.category} font from your own files.`,
+        "   Its licence has to allow you to publish it with your story. */",
+        "",
+    ];
+    if (options.storyFont) lines.push(storyFontRule(font.family, fallbackFor(font.category)));
+    for (const [i, face] of faces.entries()) {
+        lines.push(fontFaceRule({ family: font.family, style: face.style, weight: face.weight, url: fileNames[i], format: face.format }));
+    }
+    return lines.join("\n");
+}
+
+// Copies a font from the author's own files into the story, as fonts/<id>/, in place of anything
+// that folder had. Returns its stylesheet's path.
+export async function addLocalFont(project: OpenProject, font: { family: string; category: FontCategory; faces: LocalFontFace[] }, options: {
+    storyFont: boolean;
+}): Promise<string> {
+    const family = font.family.trim();
+    const id = localFontId(family);
+    const folder = fontFolder(project, id);
+    if (options.storyFont) await setStoryFont(project, null);
+    await clearFolder(project, folder);
+    const fileNames = localFaceFileNames(font.faces);
+    for (const [i, face] of font.faces.entries()) await project.writeFile(joinPath(folder, fileNames[i]), face.bytes);
+    const css = joinPath(folder, `${id}.css`);
+    await project.writeText(css, localFontCss({ family, category: font.category }, font.faces, fileNames, { storyFont: options.storyFont }));
     return css;
 }
 

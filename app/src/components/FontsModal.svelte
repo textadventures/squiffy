@@ -1,13 +1,15 @@
 <script lang="ts">
     // The story's fonts: which one its text is in, and adding fonts from Fontsource (Google Fonts
-    // and other open source fonts). An added font is copied into the story's fonts folder, so
-    // only adding one needs the internet: the fonts in the story work offline, in the preview and
-    // when publishing, and the published story doesn't ask Google for anything. See lib/fonts.ts.
+    // and other open source fonts) or from the author's own font files. An added font is copied
+    // into the story's fonts folder, so only adding one from Fontsource needs the internet: the
+    // fonts in the story work offline, in the preview and when publishing, and the published
+    // story doesn't ask Google for anything. See lib/fonts.ts.
     import { onMount } from "svelte";
     import type { OpenProject } from "#lib/project.svelte.js";
     import {
-        addFont, DEFAULT_SUBSETS, fallbackFor, fetchCatalogue, fetchFontDetails, previewUrl, RECOMMENDED_FONTS, removeFont,
-        setStoryFont, storyFonts, subsetLabel, type FontDetails, type FontSummary, type StoryFont,
+        addFont, addLocalFont, DEFAULT_SUBSETS, fallbackFor, fetchCatalogue, fetchFontDetails, filesIn, FONT_CATEGORIES, FONT_FILE_ACCEPT,
+        fontFolder, localFontId, previewUrl, readLocalFontFiles, RECOMMENDED_FONTS, removeFont, setStoryFont, storyFonts, subsetLabel,
+        type FontDetails, type FontSummary, type LocalFontFace, type StoryFont,
     } from "#lib/fonts.js";
     import { confirmDialog } from "#lib/confirm.js";
     import { trapFocus } from "#lib/actions/trapFocus.js";
@@ -42,15 +44,19 @@
     // The fonts in the story are already in the editor's own copy of the story, so show them in
     // their own font from the story's files, which works offline
     const loadedFamilies = new Map<string, Promise<boolean>>();
+    const storyFaces = new Map<string, FontFace>();
     async function loadStoryFontFace(font: StoryFont) {
-        const key = `story:${font.css}`;
+        const key = `story:${font.folder}`;
         if (loadedFamilies.has(key)) return;
-        const file = project.files.map(f => f.path).find(path => path.startsWith(`${font.folder}/`) && /\b400-normal\.woff2?$/.test(path));
+        // Its regular face, or any face for a font from the author's own files that has no regular one
+        const files = project.files.map(f => f.path).filter(path => path.startsWith(`${font.folder}/`) && /\.(?:woff2?|ttf|otf)$/i.test(path));
+        const file = files.find(path => /\b400-normal\.\w+$/.test(path)) ?? files[0];
         if (!file) return;
         loadedFamilies.set(key, (async () => {
             try {
                 const face = new FontFace(`squiffy-story-${font.folder}`, await project.fs.read(file) as BufferSource);
                 document.fonts.add(await face.load());
+                storyFaces.set(font.folder, face);
                 return true;
             } catch {
                 return false;
@@ -58,6 +64,28 @@
         })());
     }
     $effect(() => { for (const font of fonts) void loadStoryFontFace(font); });
+
+    // A folder's font changed or went, so it's shown from its files again next time
+    function forgetStoryFontFace(folder: string) {
+        loadedFamilies.delete(`story:${folder}`);
+        const face = storyFaces.get(folder);
+        if (face) document.fonts.delete(face);
+        storyFaces.delete(folder);
+    }
+
+    // Adding a font replaces everything in its folder, so ask first if there's anything there, and
+    // say the old stylesheets are going (a story without a squiffy.json @imports them). A font
+    // replacing the story's font is the story's font.
+    async function makeRoomFor(id: string, family: string): Promise<{ storyFont: boolean } | null> {
+        const folder = fontFolder(project, id);
+        const existing = filesIn(project, folder);
+        if (!existing.length) return { storyFont: makeStoryFont };
+        if (!(await confirmDialog(`${folder} is in the story already. Replace everything in it with ${family}?`, { confirmLabel: "Replace" }))) return null;
+        const newCss = `${folder}/${id}.css`;
+        for (const css of existing.filter(path => path.toLowerCase().endsWith(".css") && path !== newCss)) onremoving?.(css);
+        forgetStoryFontFace(folder);
+        return { storyFont: makeStoryFont || fonts.some(f => f.folder === folder && f.storyFont) };
+    }
 
     // Fonts from Fontsource, shown in their own font if it can be downloaded
     let previewed = $state<Record<string, boolean>>({});
@@ -128,14 +156,14 @@
     async function add() {
         if (!chosen || !subsets.length) return;
         const font = chosen;
-        if (fonts.some(f => f.folder === `fonts/${font.id}` || f.folder.endsWith(`/fonts/${font.id}`))
-            && !(await confirmDialog(`${font.family} is already in the story. Download it again?`, { confirmLabel: "Download" }))) return;
+        const room = await makeRoomFor(font.id, font.family);
+        if (!room) return;
         busy = true;
         error = "";
         progress = "Downloading…";
         try {
             const css = await addFont(project, font, subsets, {
-                storyFont: makeStoryFont,
+                storyFont: room.storyFont,
                 onprogress: (done, total) => { progress = `Downloading ${done} of ${total} files…`; },
             });
             onadded?.(css);
@@ -147,6 +175,97 @@
         } finally {
             busy = false;
             progress = "";
+        }
+    }
+
+    // Adding a font from the author's own files: one file for each weight and style, which
+    // become one font. Needs no internet.
+    const KINDS: Record<string, string> = { serif: "Serif", "sans-serif": "Sans serif", monospace: "Monospace", display: "Display", handwriting: "Handwriting" };
+    const WEIGHTS: Record<number, string> = {
+        100: "Thin", 200: "Extra light", 300: "Light", 400: "Regular", 500: "Medium", 600: "Semibold", 700: "Bold", 800: "Extra bold", 900: "Black",
+    };
+    const weightsFor = (weight: number) => [...new Set([...Object.keys(WEIGHTS).map(Number), weight])].sort((a, b) => a - b);
+
+    let fileInput = $state<HTMLInputElement>();
+    let localFont = $state<{ family: string; category: string; faces: LocalFontFace[] } | null>(null);
+    // The chosen files, loaded into the page for the sample to show them, under a name of their own
+    let localPreview = $state("");
+    let previewFaces: FontFace[] = [];
+    let previews = 0;
+
+    function clearLocalPreview() {
+        for (const face of previewFaces) document.fonts.delete(face);
+        previewFaces = [];
+        localPreview = "";
+    }
+    onMount(() => clearLocalPreview);
+
+    $effect(() => {
+        const font = localFont;
+        if (!font) return;
+        // Track the faces' weights and styles, so the sample follows a change to one
+        const faces = font.faces.map(f => ({ bytes: f.bytes, weight: f.weight, style: f.style }));
+        clearLocalPreview();
+        const n = ++previews;
+        const family = `squiffy-local-preview-${n}`;
+        previewFaces = faces.map(f => new FontFace(family, f.bytes.slice().buffer, { weight: String(f.weight), style: f.style }));
+        Promise.all(previewFaces.map(face => face.load().then(loaded => { document.fonts.add(loaded); }))).then(() => {
+            if (previews === n) localPreview = family;
+        }, () => {});
+    });
+
+    async function chooseFiles(e: Event & { currentTarget: HTMLInputElement }) {
+        const input = e.currentTarget;
+        const files = [...(input.files ?? [])];
+        input.value = "";
+        if (!files.length) return;
+        error = "";
+        try {
+            const { family, faces } = await readLocalFontFiles(files);
+            if (localFont) {
+                localFont.faces = [...localFont.faces, ...faces];
+            } else {
+                localFont = { family, category: "serif", faces };
+                chosen = null;
+            }
+        } catch (err) {
+            // readLocalFontFiles throws an error whose message is the name of a file that isn't a font
+            const message = err instanceof Error ? err.message : String(err);
+            error = files.some(f => f.name === message)
+                ? `${message} isn't a font file Squiffy can use. Choose .ttf, .otf, .woff or .woff2 files.`
+                : `Couldn't read those files: ${message}`;
+        }
+    }
+
+    function removeLocalFace(index: number) {
+        if (!localFont) return;
+        localFont.faces = localFont.faces.filter((_, i) => i !== index);
+        if (!localFont.faces.length) closeLocal();
+    }
+
+    function closeLocal() {
+        localFont = null;
+        clearLocalPreview();
+    }
+
+    async function addLocal() {
+        if (!localFont) return;
+        const family = localFont.family.trim();
+        if (!family || !localFont.faces.length) return;
+        const { category, faces } = localFont;
+        const room = await makeRoomFor(localFontId(family), family);
+        if (!room) return;
+        busy = true;
+        error = "";
+        try {
+            const css = await addLocalFont(project, { family, category, faces }, { storyFont: room.storyFont });
+            onadded?.(css);
+            closeLocal();
+            await refresh();
+        } catch (err) {
+            error = err instanceof Error ? err.message : String(err);
+        } finally {
+            busy = false;
         }
     }
 
@@ -164,13 +283,14 @@
     }
 
     async function remove(font: StoryFont) {
-        const again = online ? "" : " You'll need to be online to add it again.";
+        const again = online || !font.fromFontsource ? "" : " You'll need to be online to add it again.";
         if (!(await confirmDialog(`Remove ${font.family} from the story? This deletes ${font.folder} and everything in it.${again}`, { confirmLabel: "Remove", danger: true }))) return;
         busy = true;
         error = "";
         try {
             onremoving?.(font.css);
             await removeFont(project, font);
+            forgetStoryFontFace(font.folder);
             await refresh();
         } catch (err) {
             error = err instanceof Error ? err.message : String(err);
@@ -181,7 +301,8 @@
 
     function handleKeydown(e: KeyboardEvent) {
         if (e.key !== "Escape") return;
-        if (chosen) chosen = null;
+        if (localFont) closeLocal();
+        else if (chosen) chosen = null;
         else oncancel();
     }
 </script>
@@ -231,8 +352,62 @@
 
             <section class="flex flex-col gap-2" aria-labelledby="add-font-heading">
                 <h3 id="add-font-heading" class="text-xs font-semibold uppercase tracking-wide text-surface-600-400">Add a font</h3>
-                {#if !online}
-                    <p class="text-sm">You're offline. Adding a font downloads it, so you'll need to be online. The fonts already in the story work offline.</p>
+                <input bind:this={fileInput} type="file" accept={FONT_FILE_ACCEPT} multiple class="hidden" onchange={chooseFiles} data-font-file-input />
+                {#if localFont}
+                    {@const font = localFont}
+                    <div class="flex flex-col gap-3">
+                        <div class="flex items-end gap-2">
+                            <label class="flex flex-col gap-1 text-xs text-surface-600-400 flex-1 min-w-0">
+                                Name
+                                <input class="input text-sm" type="text" bind:value={font.family} disabled={busy} />
+                            </label>
+                            <label class="flex flex-col gap-1 text-xs text-surface-600-400">
+                                Kind
+                                <select class="select text-sm" bind:value={font.category} disabled={busy}>
+                                    {#each FONT_CATEGORIES as category (category)}
+                                        <option value={category}>{KINDS[category] ?? category}</option>
+                                    {/each}
+                                </select>
+                            </label>
+                        </div>
+                        <p class="text-lg leading-relaxed rounded border border-surface-200-800 p-3"
+                            style:font-family={localPreview ? `"${localPreview}", ${fallbackFor(font.category)}` : fallbackFor(font.category)}>
+                            {SAMPLE} <b>Bold</b>, <i>italic</i>.
+                        </p>
+                        <div class="flex flex-col gap-1">
+                            <span class="text-xs text-surface-600-400">Its files, one for each weight and style</span>
+                            {#each font.faces as face, i (i)}
+                                <div class="flex items-center gap-2 text-sm">
+                                    <span class="flex-1 min-w-0 truncate">{face.name}</span>
+                                    <select class="select text-xs w-auto py-0.5" aria-label={`Weight of ${face.name}`} bind:value={face.weight} disabled={busy}>
+                                        {#each weightsFor(face.weight) as weight (weight)}
+                                            <option value={weight}>{WEIGHTS[weight] ?? weight}</option>
+                                        {/each}
+                                    </select>
+                                    <label class="flex items-center gap-1 text-xs">
+                                        <input type="checkbox" checked={face.style === "italic"} disabled={busy}
+                                            onchange={e => { face.style = e.currentTarget.checked ? "italic" : "normal"; }} />
+                                        Italic
+                                    </label>
+                                    <button type="button" class="btn btn-xs preset-tonal text-xs px-2 py-0.5" aria-label={`Remove ${face.name}`}
+                                        disabled={busy} onclick={() => removeLocalFace(i)}>×</button>
+                                </div>
+                            {/each}
+                            <button type="button" class="btn btn-xs preset-tonal self-start" disabled={busy} onclick={() => fileInput?.click()}>Add more files…</button>
+                        </div>
+                        <p class="text-xs text-surface-600-400">Check that the font's licence lets you publish it: everyone who plays your story gets a copy.</p>
+                        <label class="flex items-center gap-1.5 text-sm">
+                            <input type="checkbox" bind:checked={makeStoryFont} disabled={busy} />
+                            Use it for the story's text
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <button type="button" class="btn btn-xs preset-filled-primary-500" onclick={addLocal} disabled={busy || !font.family.trim()}>Add to story</button>
+                            <button type="button" class="btn btn-xs preset-tonal" onclick={closeLocal} disabled={busy}>Cancel</button>
+                        </div>
+                    </div>
+                {:else if !online}
+                    <p class="text-sm">You're offline. Adding a font from Fontsource downloads it, so you'll need to be online. The fonts already in the story work offline, and you can add a font from your own files.</p>
+                    <button type="button" class="btn btn-xs preset-tonal self-start" onclick={() => fileInput?.click()}>Add from your own files…</button>
                 {:else if chosen}
                     {@const font = chosen}
                     <div class="flex flex-col gap-3">
@@ -266,13 +441,16 @@
                         </div>
                     </div>
                 {:else}
-                    <input
-                        class="input text-sm"
-                        type="search"
-                        placeholder="Search fonts"
-                        aria-label="Search fonts"
-                        bind:value={search}
-                    />
+                    <div class="flex items-center gap-2">
+                        <input
+                            class="input text-sm flex-1 min-w-0"
+                            type="search"
+                            placeholder="Search fonts"
+                            aria-label="Search fonts"
+                            bind:value={search}
+                        />
+                        <button type="button" class="btn btn-xs preset-tonal shrink-0" onclick={() => fileInput?.click()}>Add from your own files…</button>
+                    </div>
                     {#if chosenError}<p class="text-xs text-error-600-400">{chosenError}</p>{/if}
                     {#if !search.trim()}
                         <p class="text-xs text-surface-600-400">Some good fonts for stories. Search for over 2,000 more.</p>
@@ -298,8 +476,8 @@
         {#if error}<p class="text-xs text-error-600-400">{error}</p>{/if}
         <p class="text-xs text-surface-600-400">
             Fonts come from <a class="anchor" href="https://fontsource.org" target="_blank" rel="noopener">Fontsource</a>,
-            which has Google Fonts and other open source fonts. An added font is copied into your story's fonts folder,
-            with its licence, so your story works offline and doesn't load anything from Google.
+            which has Google Fonts and other open source fonts, or from your own font files. An added font is copied into your
+            story's fonts folder, so your story works offline and doesn't load anything from Google.
             <a class="anchor" href={`${DOCS_URL}/styling/#fonts`} target="_blank" rel="noopener">More about fonts</a>
         </p>
     </div>
