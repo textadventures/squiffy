@@ -6,12 +6,12 @@ import Sample from "@components/Sample.astro"
 import {Aside} from "@astrojs/starlight/components"
 
 <Aside type="tip">
-For a complete reference of all available helpers, including attribute helpers, comparison helpers, and logic helpers, see the [Helpers reference](/helpers-reference/) page.
+For every helper, such as the attribute, comparison and logic helpers, see the [Helpers reference](/helpers-reference/).
 </Aside>
 
 ## Conditions
 
-Use `{{#if}}` to show text only when a condition is true, with `{{else}}` and `{{else if}}` for alternatives. `{{#unless}}` shows text when a condition is false.
+Use `{{#if}}` to show text only when a condition is true. Use `{{else}}` and `{{else if}}` for other choices. `{{#unless}}` shows text when a condition is false.
 
 <Sample script="@set score = 120
 @set has_key = true
@@ -24,9 +24,15 @@ You have a high score, but no key.
 Keep playing.
 {{/if}}"></Sample>
 
-You can compare values with `=`, `!=`, `>`, `>=`, `<` and `<=`, combine conditions with `and`, `or` and `not`, and use parentheses to group them. If you're used to a programming language, `==`, `&&`, `||` and `!` work too. You can also calculate with `+`, `-`, `*`, `/` and `%`, e.g. `{{#if gold >= price * 2}}`. See [Conditions](/helpers-reference/#conditions) in the helpers reference for details.
+In a condition, you can:
 
-To display the result of a calculation, use `{{= ...}}`:
+- compare values with `=`, `!=`, `>`, `>=`, `<` and `<=`
+- combine conditions with `and`, `or` and `not`, and use brackets to group them
+- calculate with `+`, `-`, `*`, `/` and `%`, for example `{{#if gold >= price * 2}}`
+
+If you know a programming language, `==`, `&&`, `||` and `!` work too. For more, see [Conditions](/helpers-reference/#conditions) in the helpers reference.
+
+To show the result of a calculation, use `{{= ...}}`:
 
 <Sample script="@set price = 3
 @set quantity = 4
@@ -35,16 +41,16 @@ To display the result of a calculation, use `{{= ...}}`:
 
 ## The first time
 
-`{{#once}}` shows its text the first time it's shown, and never again. With an `{{else}}`, it shows that from the second time on.
+`{{#once}}` shows its text the first time that Squiffy shows it, and never again. If it has an `{{else}}`, Squiffy shows the `{{else}}` text from the second time.
 
 <Sample script="[[cave]]:
 You're in the cave. {{#once}}A bat flies out, right past your ear!{{else}}It's quiet now.{{/once}}
 
 [[Go out and come back in]](cave)"></Sample>
 
-Each `{{#once}}` remembers for itself, so you can have several in a section, and one in text that you [embed](/basic-concepts/#embed-text) in several places is still only shown the first time, wherever that is. Helpers inside it, such as `{{inc}}`, only run that first time too.
+Each `{{#once}}` is separate, so you can have several in a section. If you [embed](/basic-concepts/#embed-text) text with a `{{#once}}` in several places, Squiffy shows the `{{#once}}` text only at the place where the player sees it first. Helpers in the `{{#once}}`, such as `{{inc}}`, run only that first time too.
 
-To have the same thing happen once across different places, give them the same name:
+To make something happen only once in different places, give each `{{#once}}` the same name:
 
 ```squiffy
 [[kitchen]]:
@@ -54,12 +60,12 @@ To have the same thing happen once across different places, give them the same n
 {{#once "smell"}}Something is burning.{{/once}}
 ```
 
-`{{#firsttime}}` is another name for `{{#once}}`. To check whether the player has been to a particular section or passage before, use [`seen` or `visits`](/attributes/#the-seen-helper) instead.
+`{{#firsttime}}` is another name for `{{#once}}`. To check if the player has been to a particular section or passage before, use [`seen` or `visits`](/attributes/#the-seen-helper) instead.
 
 ## Random
 
-Use the `{{random}}` helper to insert random text. You can provide a list of options using the `array` function.
-To store the result in an [attribute](/attributes/), use the `set` option.
+Use the `{{random}}` helper to show random text. Give it a list of options with the `array` helper.
+To keep the result in an [attribute](/attributes/), use the `set` option.
 
 <Sample script="It's another {{random (array &quot;Monday&quot; &quot;Tuesday&quot; &quot;Wednesday&quot; &quot;Thursday&quot; &quot;Friday&quot; &quot;Saturday&quot; &quot;Sunday&quot;)}} in the city.
 
@@ -87,11 +93,11 @@ There are other effects you can use too:
 Be careful not to overuse them though!
 "></Sample>
 
-Squiffy includes [Anime.js](https://animejs.com/), and you can define your own animations with JavaScript. See [Custom animations](/javascript/#custom-animations).
+Squiffy includes [Anime.js](https://animejs.com/), and you can make your own animations with JavaScript. See [Custom animations](/javascript/#custom-animations).
 
 ## Text effects
 
-`{{#style}}` gives some text an effect that lasts, unlike an animation, which plays once:
+`{{#style}}` gives some text an effect that lasts. An animation plays only once:
 
 <Sample script="The ground {{#style &quot;rumble&quot;}}trembles{{/style}} beneath your feet. A voice {{#style &quot;fade-in-out&quot;}}whispers your name{{/style}}, and the room goes {{#style &quot;blur&quot;}}out of focus{{/style}}."></Sample>
 
@@ -118,11 +124,11 @@ Squiffy includes [Anime.js](https://animejs.com/), and you can define your own a
 | `double-underline`, `wavy-underline` | Underlined twice, or with a wavy line |
 | `double-strike`, `wavy-strike` | Struck through twice, or with a wavy line |
 
-You can give text more than one effect, and they all apply: `{{#style "rumble fade-in-out"}}` rumbles as it fades. You can add your own classes too: see [Styling some text](/styling/#styling-some-text). Effects that move stay still for readers who've asked their system to [reduce motion](#reduced-motion).
+You can give text more than one effect, and they all apply: `{{#style "rumble fade-in-out"}}` rumbles as it fades. You can add your own classes too. See [Styling some text](/styling/#styling-some-text). Effects that move stay still for players who set their system to [reduce motion](#reduced-motion).
 
 ### Animation options
 
-You can change how an animation runs by adding options after its name:
+To change how an animation runs, add options after its name:
 
 | Option | Applies to | Description |
 |--------|------------|-------------|
@@ -131,9 +137,9 @@ You can change how an animation runs by adding options after its name:
 | `duration=n` | `fadeIn` | Milliseconds for the fade (default 500) |
 | `start=n` | `typewriter`, `toast`, `fadeIn` | Milliseconds to wait before starting |
 | `loop=true` | all except `continue` | Repeat the animation forever |
-| `trigger="link"` | all except `continue` | Wait until a link inside the animated text is clicked, instead of running straight away |
+| `trigger="link"` | all except `continue` | Wait until the player clicks a link in the animated text, instead of starting immediately |
 
-Times can also be written in seconds, as text: `start="1.5s"` is the same as `start=1500`. They can come from an [expression](/attributes/#calculating-values) too, such as `start=delay * 1000`.
+You can also write times in seconds, as text: `start="1.5s"` is the same as `start=1500`. A time can also come from an [expression](/attributes/#calculating-values), such as `start=delay * 1000`.
 
 <Sample alwaysShowRestart={true} script="{{#animate &quot;typewriter&quot; interval=30}}This text types out quickly.{{/animate}}
 
@@ -147,7 +153,9 @@ Clicked!
 
 ### Click to continue
 
-Animations are queued and play sequentially. Sometimes you want to pause the queue and let the reader control when to continue. The `continue` animation displays text as a clickable link that resumes the animation queue when clicked. A reader using the keyboard can reach it with Tab and press it with Enter or Space, and a screen reader calls it a button. The text it's holding back can't be reached with Tab until it's shown.
+Squiffy puts animations in a queue, and plays them one after the other. Sometimes you want to stop the queue, and let the player choose when to continue. The `continue` animation shows its text as a link. When the player clicks the link, the queue continues.
+
+With the keyboard, the player can get to the `continue` link with Tab, and press it with Enter or Space. A screen reader calls it a button. Tab cannot get to the text after the `continue` link until Squiffy shows that text.
 
 <Sample alwaysShowRestart={true} script="The door creaked open slowly...
 
@@ -156,12 +164,12 @@ Animations are queued and play sequentially. Sometimes you want to pause the que
 {{#animate &quot;fadeIn&quot;}}You enter a dark room. Shadows dance on the walls.{{/animate}}
 "></Sample>
 
-The `continue` animation supports different visual styles via the `style` parameter:
+To change how the `continue` animation looks, use the `style` parameter:
 
-- `pulse` (default) - the text fades in and out
-- `glow` - a pulsing blue glow effect
-- `bounce` - subtle vertical bouncing
-- `wave` - opacity ripples through each character
+- `pulse` (default): the text fades in and out
+- `glow`: a blue glow that pulses
+- `bounce`: the text bounces up and down a little
+- `wave`: a fade that moves through each character
 
 <Sample alwaysShowRestart={true} script="Choose your adventure...
 
@@ -186,7 +194,7 @@ You sit up in bed. It was only a dream."></Sample>
 | Transition | How the text appears |
 |---|---|
 | `fade` | Fades in. `dissolve` is the same |
-| `slide-up`, `slide-down`, `slide-left`, `slide-right` | Fades in as it moves up, down, left or right into place. With [`@leave`](#when-the-screen-is-cleared), it fades out moving the same way |
+| `slide-up`, `slide-down`, `slide-left`, `slide-right` | Fades in as it moves up, down, left or right into place. With [`@leave`](#when-the-screen-is-cleared), it fades out and moves the same way |
 | `zoom` | Fades in as it grows to its full size |
 | `blur` | Comes into focus |
 | `pulse` | Fades in and swells a little |
@@ -241,15 +249,15 @@ Shuddering.
 @transition flicker 1s
 Flickering on."></Sample>
 
-A time after the name, such as `2s` or `400ms`, says how long it takes. Without one, it takes half a second.
+A time after the name, such as `2s` or `400ms`, sets how long the transition takes. Without a time, it takes half a second.
 
-A passage appears the way its section does, unless it has a `@transition` of its own. `@transition` in the [master section](/basic-concepts/#master-sections-and-passages) is for every section and passage, and `@transition none` turns it off for one of them.
+A passage appears in the same way as its section, unless the passage has its own `@transition`. `@transition` in the [master section](/basic-concepts/#master-sections-and-passages) applies to every section and passage. To turn it off for one of them, use `@transition none`.
 
-Transitions only play when the text first appears: not when the player goes back, or loads a saved game. If the player has asked their system for less motion, every transition is a plain fade.
+Transitions play only when the text first appears. They do not play when the player goes back, or loads a saved game. If the player set their system to reduce motion, every transition is a plain fade.
 
 ### When the screen is cleared
 
-When a section or passage [clears the screen](/basic-concepts/#clear-the-screen), with `@clear` or `{{clear}}`, `@leave` says how the old text goes first. It takes the same transitions as `@transition`, played backwards, so `@leave fade` fades the old text out, and `@leave zoom` shrinks it away. A slide moves the way it's named, so `@leave slide-up` slides the old text up and away:
+When a section or passage [clears the screen](/basic-concepts/#clear-the-screen), with `@clear` or `{{clear}}`, `@leave` sets how the old text goes first. `@leave` takes the same transitions as `@transition`, but plays them backwards. So `@leave fade` fades the old text out, and `@leave zoom` makes it smaller until it goes. A slide moves in the direction of its name, so `@leave slide-up` moves the old text up and away:
 
 <Sample alwaysShowRestart={true} script="The lights flicker. [[Run]](corridor)
 
@@ -264,7 +272,7 @@ You're in a long corridor, and the room behind you has gone. [[Keep running]](ou
 @leave blur 2s
 You burst out into the daylight."></Sample>
 
-With `@leave` and `@transition` both sliding the same way, each new screen follows the last one across, as if the story were moving on:
+If `@leave` and `@transition` both slide the same way, each new screen follows the last one across. It looks as if the story moves on:
 
 ```squiffy
 [[]]:
@@ -273,25 +281,34 @@ With `@leave` and `@transition` both sliding the same way, each new screen follo
 @transition slide-left
 ```
 
-Here, each section's text slides off to the left, and the next one slides in from the right. The slides only move a little way, as they fade. To make them go all the way across, see [Transitions](/styling/#transitions) in Customising styles.
+Here, each section's text slides off to the left, and the next section's text slides in from the right. The slides move only a little way, while they fade. To make them go all the way across, see [Transitions](/styling/#transitions) in Customising styles.
 
-The player can't click anything until the old text has gone, so keep it short. As with `@transition`, a passage uses its section's `@leave` unless it has its own, `@leave` in the master section is for every section and passage that clears the screen, and `@leave none` turns it off. When the player goes back, the old text comes back as it was.
+The player cannot click anything until the old text has gone, so keep the `@leave` short. `@leave` works in the same way as `@transition`:
+
+- A passage uses its section's `@leave`, unless the passage has its own.
+- `@leave` in the master section applies to every section and passage that clears the screen.
+- `@leave none` turns it off for one section or passage.
+
+When the player goes back, the old text comes back as it was.
 
 To change how a transition looks, or add your own, see [Transitions](/styling/#transitions) in Customising styles.
 
 ## Reduced motion
 
-Some players ask their system to reduce motion, because movement on the screen makes them feel ill or is hard to read past. Squiffy follows that setting, so your story is still comfortable for them, without you doing anything:
+Some players set their system to reduce motion, because movement on the screen makes them feel ill, or makes the text hard to read. Squiffy follows that setting, so your story is still comfortable for them. You do not have to do anything:
 
 - `typewriter` and `toast` animations fade the whole text in quickly, instead of a letter or word at a time. They still wait for their `start` time, and the text after them still waits for them.
-- `fadeIn` stays as it is, as it doesn't move.
-- Every `@transition` and `@leave`, including your own, is a plain fade, taking the same time.
-- `{{#style}}` effects that move or keep repeating, such as `sway`, `shudder` and `blink`, stay still, and so do the `continue` animation's styles. It can still be pressed.
+- `fadeIn` does not change, because it does not move.
+- Every `@transition` and `@leave`, including your own, is a plain fade, and takes the same time.
+- `{{#style}}` effects that move or repeat, such as `sway`, `shudder` and `blink`, stay still. The `continue` animation's styles stay still too, but the player can still press the `continue` link.
 - An animation with `loop=true` shows its text without playing.
 
-Everything else, such as [moving on after a delay](#moving-on-after-a-delay), happens as usual. The editor's preview follows the setting too, so you can turn it on in your system to see what these players see. On a Mac, it's in System Settings, Accessibility, Display; on Windows, Settings, Accessibility, Visual effects, Animation effects.
+Everything else, such as [moving on after a delay](#moving-on-after-a-delay), happens as usual. The editor's preview follows the setting too. So to see what these players see, turn on the setting on your computer:
 
-A [custom animation](/javascript/#custom-animations) can do the same: `params.reducedMotion` is `true` when the player has asked for less motion.
+- On a Mac: System Settings, Accessibility, Display.
+- On Windows: Settings, Accessibility, Visual effects, Animation effects.
+
+A [custom animation](/javascript/#custom-animations) can do the same. `params.reducedMotion` is `true` when the player set their system to reduce motion.
 
 ## Moving on after a delay
 
@@ -304,7 +321,7 @@ A [custom animation](/javascript/#custom-animations) can do the same: `params.re
 @end
 Something moves in the dark."></Sample>
 
-If the player follows a link before the time is up, the story doesn't move on, so you can give them a limited time to act:
+If the player clicks a link before the time is up, the story does not move on. So you can give the player a limited time to act:
 
 <Sample alwaysShowRestart={true} script="The floor starts to crumble. [[Jump!]](safe)
 {{goto &quot;fall&quot; after=4000}}
@@ -317,9 +334,9 @@ You make it to the other side.
 @end
 Too slow. You fall."></Sample>
 
-The delay starts once the section has been written, so `{{goto}}` doesn't wait for an [animation](#animation) to finish. Add the animation's length to `after=` instead.
+The delay starts after Squiffy shows the section, so `{{goto}}` does not wait for an [animation](#animation) to finish. Add the animation's length to `after=` instead.
 
-The delay can be worked out as the story runs, from an attribute or an [expression](/attributes/#calculating-values). It can also be text with a number of seconds, like `"3s"`, or milliseconds, like `"500ms"`:
+The delay can come from an attribute or an [expression](/attributes/#calculating-values), which Squiffy works out while the story runs. It can also be text with a number of seconds, such as `"3s"`, or milliseconds, such as `"500ms"`:
 
 <Sample alwaysShowRestart={true} script="@set fuse = 3
 You light a fuse {{fuse}} seconds long. [[Run!]](safe)
@@ -335,7 +352,7 @@ BOOM."></Sample>
 
 ## Repeating text
 
-`{{#every}}` shows some text again and again while the player is in the section, every so many milliseconds. Each time, its text is worked out again and replaces what it showed before, so it can count down, or change with the story's attributes. It first shows its text after one wait:
+`{{#every}}` shows some text again and again, at an interval in milliseconds, while the player is in the section. Each time, Squiffy works out the text again, and the new text replaces the old text. So the text can count down, or change with the story's attributes. `{{#every}}` waits for one interval before it first shows its text:
 
 <Sample alwaysShowRestart={true} script="@set fuse = 5
 The fuse burns down: {{#every 1000}}{{dec &quot;fuse&quot;}}{{fuse}}...{{#if fuse <= 0}}{{stop}}{{goto &quot;boom&quot;}}{{/if}}{{/every}}
@@ -350,23 +367,23 @@ You dive behind a rock just in time.
 @end
 BOOM."></Sample>
 
-It stops when:
+`{{#every}}` stops when:
 
-- its text has a `{{stop}}` in it. The text is shown that time, and then no more.
-- it has been shown `times=` times, as in `{{#every 1000 times=3}}`.
-- the player moves on to another section. It keeps going while they click on passages in the section.
+- its text has a `{{stop}}` in it. Squiffy shows the text that time, and then no more.
+- Squiffy has shown the text `times=` times, as in `{{#every 1000 times=3}}`.
+- the player moves on to another section. `{{#every}}` continues while the player clicks passages in the section.
 
-With `append=true`, each time its text is added after what it showed before, rather than replacing it:
+With `append=true`, Squiffy adds the new text after the old text each time, instead of replacing it:
 
 <Sample alwaysShowRestart={true} script="Water drips from the ceiling. {{#every 800 append=true times=5}}Drip. {{/every}}"></Sample>
 
-Like `after=`, the wait can be an expression, such as `{{#every delay * 1000}}`, or a time as text, such as `{{#every "1.5s"}}`.
+As with `after=`, the interval can be an expression, such as `{{#every delay * 1000}}`, or a time as text, such as `{{#every "1.5s"}}`.
 
-Going back undoes what the text changed, along with everything else, and a saved game carries on where it was.
+When the player goes back, Squiffy undoes the changes that the text made, as it undoes everything else. A saved game continues from where it was.
 
 ## Replace
 
-By creating labels, you can replace existing output when a link is clicked or when a passage or section is displayed. In the example below, we create a label called "1" using `{{#label}}`, and in the next passage we replace the text inside that label:
+With labels, you can replace text that is already on the page. The replacement happens when Squiffy shows a passage or section, for example after the player clicks a link. In this example, `{{#label}}` makes a label called "1". The next passage replaces the text in that label:
 
 <Sample script="I walked to the shops and I bought {{#label &quot;1&quot;}}a pint of milk{{/label}}.
 
@@ -392,11 +409,11 @@ Off I went to the circus..."></Sample>
 
 ## Rotate
 
-For a text link that replaces itself each time it is clicked:
+A rotate link changes its text to the next option each time that the player clicks it:
 
 <Sample script="{{rotate (array &quot;one&quot; &quot;two&quot; &quot;three&quot;)}}"></Sample>
 
-You can store the result in an [attribute](/attributes/):
+To keep the result in an [attribute](/attributes/), use `set`:
 
 <Sample script="Please choose: {{rotate (array &quot;small&quot; &quot;medium&quot; &quot;large&quot;) set=&quot;size&quot;}}
 
@@ -404,7 +421,7 @@ You can store the result in an [attribute](/attributes/):
 
 You chose {{size}}."></Sample>
 
-You might want the link to display the _next_ option, rather than the current one. Use the `show="next"` option for this:
+To make the link show the _next_ option, instead of the current one, use the `show="next"` option:
 
 <Sample script="Current size: {{live &quot;size&quot;}}.
 
@@ -416,11 +433,11 @@ You chose {{size}}."></Sample>
 
 ## Sequence
 
-If you don't want a rotating list, use a sequence instead. The final option won't be a link.
+To go through the options only once, use a sequence. The last option is not a link.
 
 <Sample script="{{sequence (array &quot;Ready&quot; &quot;Steady&quot; &quot;Go&quot;)}}"></Sample>
 
-As a variation on this, you can use a section link as the final option in a sequence.
+The last option in a sequence can also be a section link:
 
 <Sample script="{{sequence (array &quot;Click me&quot; &quot;Click me again&quot; (section &quot;next&quot; text=&quot;And once more&quot;))}}
 
@@ -429,9 +446,9 @@ Done!"></Sample>
 
 ## Live
 
-Using `{{live}}`, you can change text that is already on-screen when an [attribute](/attributes/) value changes. It can show a value inside an [object](/attributes/#objects) too, as in `{{live "hero.hp"}}`.
+`{{live}}` changes text that is already on the page when an [attribute](/attributes/)'s value changes. It can show a value in an [object](/attributes/#objects) too, as in `{{live "hero.hp"}}`.
 
-In this example, notice how the static `{{count}}` does not change, but the live `{{live "count"}}` does as the `count` attribute is incremented.
+In this example, the ordinary `{{count}}` does not change. The `{{live "count"}}` changes each time that `@inc` adds 1 to `count`.
 
 <Sample script="@set count = 0
 
@@ -449,9 +466,7 @@ Now count is {{count}}.
 
 Now count is {{count}}."></Sample>
 
-Here we combine `{{live}}` with `{{rotate}}` to create a button that cycles through options. Instead of simply
-displaying the attribute value, we use the `section` parameter to display text which can itself contain
-further helpers.
+Here, `{{live}}` and `{{rotate}}` make a link that goes through some options. This `{{live}}` does not show the attribute's value. Its `section` parameter shows a section's text, which can contain more helpers.
 
 <Sample script="Choose a colour: {{rotate (array &quot;red&quot; &quot;green&quot; &quot;blue&quot;) set=&quot;colour&quot;}}
 
