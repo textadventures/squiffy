@@ -49,7 +49,7 @@ For patterns that you use many times in one game, you can make your own snippets
 User-defined snippets are under **My snippets** in the Add menu, below the built-in snippets. When you start to type at the start of a line, the editor also suggests them. Press Tab to put one in.
 
 <Aside>
-The compiler removes snippet blocks, so they are never in the compiled story. They are only text templates for the editor. When you put one in, the editor adds its text to the section, and you can change that text there.
+The compiler removes snippet blocks, so the snippets' definitions are never in the compiled story. They are only text templates for the editor. When you put a snippet in, the editor adds its text to the section, and you can change that text there.
 </Aside>
 
 ### Placement
@@ -74,7 +74,7 @@ You find a clearing.
 
 ### Example: health system
 
-This example has two user-defined snippets, `Heal player` and `Take damage`, with the sections that use them. The compiler removes the snippets. The `{{inc}}` and `{{dec}}` in each passage are the text that the snippets put in:
+This example has two user-defined snippets, `Heal player` and `Take damage`, with the sections that use them. The compiler removes the snippets' definitions. The `{{inc}}` and `{{dec}}` in each passage are the text that the editor put in from the snippets:
 
 <Sample script="[snippet: Heal player]:
 {{inc &quot;health&quot; 2}}
