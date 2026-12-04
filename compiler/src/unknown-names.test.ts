@@ -201,6 +201,23 @@ describe("squiffy-ignore comments", () => {
         expect((await ls.getAllDiagnostics()).filter(d => d.code == "squiffy/unknown-name")).toEqual([]);
     });
 
+    test("are added by a quick fix in the text before the first section header (#697)", async () => {
+        const text = "@title Story\n@import more.squiffy\nHello {{who}}.\n[[b]]\n\n[[b]]:\n{{who}} again.\n@end";
+        const more = "[[c]]:\n{{who}} here too.\n@end";
+        const ls = service({ "s.squiffy": text, "more.squiffy": more });
+        const diagnostic = (await ls.getAllDiagnostics()).find(d => d.code == "squiffy/unknown-name" && d.file == "s.squiffy")!;
+        expect(diagnostic.range.start.line).toBe(2);
+        // At the cursor, as VS Code asks
+        const actions = await ls.getCodeActions("s.squiffy", { start: diagnostic.range.start, end: diagnostic.range.start });
+        expect(actions.map(a => a.title)).toEqual(["Ignore {{who}} in this section"]);
+        const fixed = apply(text, actions[0].edit["s.squiffy"]);
+        expect(fixed).toBe("@title Story\n@import more.squiffy\n{{!-- squiffy-ignore unknown-name who --}}\nHello {{who}}.\n[[b]]\n\n[[b]]:\n{{who}} again.\n@end");
+        ls.updateFile("s.squiffy", fixed);
+        // Only there: not in [[b]], or in another file
+        const left = (await ls.getAllDiagnostics()).filter(d => d.code == "squiffy/unknown-name").map(d => [d.file, d.range.start.line]);
+        expect(left).toEqual([["more.squiffy", 1], ["s.squiffy", 7]]);
+    });
+
     test("a quick fix turns off sound on the first screen", async () => {
         const text = "[[a]]:\n@music theme.mp3\n[[b]]\n\n[[b]]:\n@end";
         const ls = service({ "s.squiffy": text });

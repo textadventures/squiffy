@@ -895,7 +895,9 @@ export function createLanguageService(options: LanguageServiceOptions): Language
     function ignoreCommentEdit(section: SectionNode, lines: string[], comment: string): TextEdit {
         const text = section.body.find(n => n.type == "text");
         if (text) return { range: lineRange(text.range.start.line, 0, 0), newText: `${comment}\n` };
-        const last = section.body[section.body.length - 1] ?? section.header!;
+        // The text before a file's first header has no header line, so with nothing in it, the top of the file
+        const last = section.body[section.body.length - 1] ?? section.header;
+        if (!last) return { range: lineRange(0, 0, 0), newText: `${comment}\n` };
         const line = last.range.end.line;
         return { range: lineRange(line, lines[line].length, lines[line].length), newText: `\n${comment}` };
     }
@@ -1385,7 +1387,9 @@ export function createLanguageService(options: LanguageServiceOptions): Language
                 const code = diagnostic.code.replace(/^squiffy\//, "");
                 const comment = `{{!-- squiffy-ignore ${code}${diagnostic.subject ? ` ${diagnostic.subject}` : ""} --}}`;
                 const what = diagnostic.code == "squiffy/unknown-name" ? `{{${diagnostic.subject}}}` : "this warning";
-                if (section?.header && !(section.header.type == "section-header" && section.header.name == "")) {
+                // Not the master section, where "everywhere" below is the fix. Text before a file's
+                // first header counts as a section of its own, which a comment there turns it off for (#697)
+                if (section && !(section.header?.type == "section-header" && section.header.name == "")) {
                     const edit: WorkspaceEdit = {};
                     addEdit(edit, path, ignoreCommentEdit(section, lines, comment));
                     actions.push({ title: `Ignore ${what} in this section`, kind: "quickfix", diagnostic, edit });
