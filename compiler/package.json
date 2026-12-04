@@ -16,7 +16,8 @@
   "license": "MIT",
   "preferGlobal": true,
   "dependencies": {
-    "handlebars": "^4.7.10"
+    "handlebars": "^4.7.10",
+    "jsonc-parser": "^3.3.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

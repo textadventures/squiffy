@@ -7,6 +7,8 @@
 // the main file first, then the rest in path order. These are the rules the CLI, the Vite plugin,
 // the language service and the editor all share. They're pure functions, so each can supply its own file list.
 
+import { parseTree, type Node as JsonNode } from "jsonc-parser";
+
 export const PROJECT_FILENAME = "squiffy.json";
 
 // The newest project file format this version of Squiffy understands. It counts the file
@@ -732,6 +734,8 @@ export function formatProjectFile(project: { main: string; exclude?: string[]; m
 
 // Changes a project file's text, keeping any other properties it has. Returns undefined if the
 // text isn't a JSON object. A `map` with no positions removes it, as does an empty story detail.
+// Only the properties that change are rewritten, so the rest of the file stays as the author
+// wrote it (#695).
 export function updateProjectFile(text: string, changes: { main?: string; exclude?: string[]; map?: MapPositions; id?: string } & Partial<Record<StoryDetail, string>>): string | undefined {
     let json: unknown;
     try {
@@ -741,14 +745,9 @@ export function updateProjectFile(text: string, changes: { main?: string; exclud
         return undefined;
     }
     if (!json || typeof json != "object" || Array.isArray(json)) return undefined;
-    let data = { ...(json as Record<string, unknown>) };
-    // A new ID goes after the version (or the $schema), where formatProjectFile puts it
-    if (changes.id !== undefined && !("id" in data)) {
-        const entries = Object.entries(data);
-        const at = Math.max(...["$schema", "version"].map(name => entries.findIndex(([key]) => key == name))) + 1;
-        data = Object.fromEntries([...entries.slice(0, at), ["id", changes.id], ...entries.slice(at)]);
-    }
-    else if (changes.id !== undefined) data.id = changes.id;
+    const original = json as Record<string, unknown>;
+    const data = { ...original };
+    if (changes.id !== undefined) data.id = changes.id;
     if (changes.main !== undefined) data.main = changes.main;
     if (changes.exclude !== undefined) {
         if (changes.exclude.length) data.exclude = changes.exclude;
@@ -779,7 +778,67 @@ export function updateProjectFile(text: string, changes: { main?: string; exclud
         if (Object.keys(map).length) data.map = map;
         else delete data.map;
     }
-    const indent = /^\{\s*\n([ \t]+)/.exec(text)?.[1] ?? 2;
-    // Each position on one line, rather than an x and a y on lines of their own
-    return JSON.stringify(data, null, indent).replace(/\[\s+(-?[\d.e+-]+),\s+(-?[\d.e+-]+)\s+\]/g, "[$1, $2]") + "\n";
+    return editProperties(text, original, data);
 }
+
+// Rewrites the top-level properties of a JSON object's text that differ between `before` and
+// `after`, adding and removing them as needed, and leaves the rest of the text as it is. A new
+// value is indented as the file is, with each map position on one line. A new "id" goes after
+// the "version" (or the "$schema"), where formatProjectFile puts it; other new properties go at
+// the end.
+function editProperties(text: string, before: Record<string, unknown>, after: Record<string, unknown>): string {
+    const eol = text.includes("\r\n") ? "\r\n" : "\n";
+    const indent = /^\{[ \t]*\r?\n([ \t]+)/.exec(text)?.[1] ?? "  ";
+    // The whitespace at the start of the line that `offset` is on
+    const indentAt = (offset: number) => {
+        const line = text.substring(text.lastIndexOf("\n", offset - 1) + 1);
+        const start = /^[ \t]*/.exec(line)![0];
+        // A property on the same line as the object's "{" is a level further in
+        return line.startsWith(start + "{") ? start + indent : start;
+    };
+    const format = (value: unknown, lineIndent: string) => JSON.stringify(value, null, indent)
+        // Each position on one line, rather than an x and a y on lines of their own
+        .replace(/\[\s+(-?[\d.e+-]+),\s+(-?[\d.e+-]+)\s+\]/g, "[$1, $2]")
+        .replace(/\n/g, eol + lineIndent);
+    const splice = (start: number, end: number, insert: string) => {
+        text = text.substring(0, start) + insert + text.substring(end);
+    };
+    for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
+        if (JSON.stringify(before[key]) === JSON.stringify(after[key])) continue;
+        const root = parseTree(text)!;
+        const properties = root.children ?? [];
+        // The last, if it's there more than once, as that's the one JSON.parse reads
+        const at = properties.map(property => property.children?.[0].value).lastIndexOf(key);
+        const property = properties[at];
+        if (!(key in after)) {
+            // With the comma and whitespace before it, or if it's first, after it
+            if (at > 0) splice(offsetAfter(properties[at - 1]), offsetAfter(property), "");
+            else if (properties.length > 1) splice(property.offset, properties[1].offset, "");
+            else splice(root.offset + 1, offsetAfter(root) - 1, "");
+        }
+        else if (property) {
+            const value = property.children![1];
+            splice(value.offset, offsetAfter(value), format(after[key], indentAt(property.offset)));
+        }
+        else {
+            const names = properties.map(property => property.children![0].value as string);
+            const index = key == "id" ? Math.max(names.indexOf("$schema"), names.indexOf("version")) + 1 : names.length;
+            const entry = (lineIndent: string) => `${JSON.stringify(key)}: ${format(after[key], lineIndent)}`;
+            if (index > 0) {
+                const previous = properties[index - 1];
+                const lineIndent = indentAt(previous.offset);
+                splice(offsetAfter(previous), offsetAfter(previous), `,${eol}${lineIndent}${entry(lineIndent)}`);
+            }
+            else if (properties.length) {
+                const lineIndent = indentAt(properties[0].offset);
+                splice(properties[0].offset, properties[0].offset, `${entry(lineIndent)},${eol}${lineIndent}`);
+            }
+            else {
+                splice(root.offset + 1, offsetAfter(root) - 1, `${eol}${indent}${entry(indent)}${eol}`);
+            }
+        }
+    }
+    return text;
+}
+
+const offsetAfter = (node: JsonNode) => node.offset + node.length;
