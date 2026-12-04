@@ -56,6 +56,7 @@ const STE_PAGES = [
   "embedding.mdx",
   "featured-examples.mdx",
   "getting-started.mdx",
+  "helpers-reference.mdx",
   "images-and-files.mdx",
   "javascript.mdx",
   "multiple-files.mdx",
