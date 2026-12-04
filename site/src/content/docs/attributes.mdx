@@ -5,20 +5,20 @@ title: Attributes
 import Sample from "@components/Sample.astro";
 import {Aside} from "@astrojs/starlight/components";
 
-Attributes are variables that store information about your story's state. You can use them to track things like player choices, scores, inventory, character relationships, and any other data that changes as the story progresses.
+Attributes keep information about your story's state. Use them to record the player's choices, scores, inventory, relationships between characters, and other data that changes as the story continues.
 
 ## Setting attributes
 
 ### Using directives
 
-The simplest way to set an attribute is using the `@set` directive:
+The easiest way to set an attribute is with the `@set` directive:
 
 ```squiffy
 @set score = 1000
 @set player_name = "Alice"
 ```
 
-Text goes in quotes, and numbers and `true` or `false` don't. The value can also be another attribute, or a calculation (see [Calculating values](#calculating-values)):
+Text goes in quotes. Numbers, `true` and `false` do not. The value can also be a different attribute, or a calculation (see [Calculating values](#calculating-values)):
 
 ```squiffy
 @set weapon = "sword"
@@ -27,38 +27,38 @@ Text goes in quotes, and numbers and `true` or `false` don't. The value can also
 @set rich = gold > 100
 ```
 
-The value works just like a condition in `{{#if}}`: a word on its own is an attribute, so `@set weapon = sword` would set `weapon` to the value of an attribute called `sword`, not to the text "sword".
+The value works as a condition in `{{#if}}` does: a word by itself is an attribute. So `@set weapon = sword` sets `weapon` to the value of an attribute called `sword`. It does not set it to the text "sword".
 
 <Aside>
-Stories made with Squiffy 6 used different rules: text didn't need quotes, and another attribute was written as `@score`. See [Coming from Squiffy 6](/coming-from-squiffy-6/) for how a story is converted.
+Stories made with Squiffy 6 used different rules. Text did not need quotes, and you wrote a different attribute as `@score`. To convert a story, see [Coming from Squiffy 6](/coming-from-squiffy-6/).
 </Aside>
 
-For boolean (true/false) values, to set as true:
+To set a boolean (true or false) value to true:
 
 ```squiffy
 @set has_key
 ```
 
-and to set as false:
+To set it to false:
 
 ```squiffy
 @set not has_key
 ```
 
-or alternatively:
+Or:
 
 ```squiffy
 @unset has_key
 ```
 
-For number values, you can increase or decrease by 1:
+To increase or decrease a number by 1:
 
 ```squiffy
 @inc score
 @dec health
 ```
 
-Or increase or decrease by other amounts:
+To increase or decrease it by a different amount:
 
 ```squiffy
 @inc score 100
@@ -91,7 +91,7 @@ Ouch! Health: {{health}}"></Sample>
 
 ### Setting from links
 
-You can set attribute values directly from section and passage links using a comma-separated list of assignments, which work the same way as `@set`:
+You can set attributes from section and passage links. Give a list of assignments, separated by commas. They work in the same way as `@set`:
 
 <Sample script="Choose your character class:
 
@@ -110,7 +110,7 @@ Intelligence: {{intelligence}}, Health: {{health}}
 Dexterity: {{dexterity}}, Health: {{health}}
 {{/if}}"></Sample>
 
-You can also use increment (`+=`) and decrement (`-=`) operators, and calculations, in link attributes:
+You can also use the increment (`+=`) and decrement (`-=`) operators, and calculations, in a link's assignments:
 
 <Sample script="@set coins = 10
 
@@ -123,22 +123,22 @@ You now have {{coins}} coins."></Sample>
 
 ### More ways to set values
 
-These work both with `@set` and in links:
+These work with `@set` and in links:
 
 | Syntax | Meaning | Example |
 |--------|---------|---------|
 | `a = "text"` | Set to some text | `@set weapon = "sword"` |
-| `a = b` | Copy the value of another attribute | `@set best_score = score` |
+| `a = b` | Copy the value of a different attribute | `@set best_score = score` |
 | `a = ...` | Set to the result of a calculation or comparison | `@set total = price * 2` |
 | `a += n`, `a -= n` | Add or subtract a number (which can also be a calculation) | `@set coins += price` |
 | `a *= n`, `a /= n` | Multiply or divide by a number | `@set score *= 2` |
 | `a := text` | Set to some text, after processing any `{{...}}` in it | `@set greeting := Hello, {{name}}!` |
 
-`+=`, `-=`, `*=` and `/=` only work on numbers. To add text to the end of some text, use `+`: `@set title = name + " the Brave"`.
+`+=`, `-=`, `*=` and `/=` work only on numbers. To add text to the end of some text, use `+`: `@set title = name + " the Brave"`.
 
-In a link, the assignments are separated by commas, but a comma inside quotes is part of the text: `[[Say hello]](next, greeting = "Hello, friend", met = true)`. They can use brackets, as long as each `(` has a matching `)`: `[[Buy]](shop, gold -= (price - 1) * 2)`.
+In a link, commas separate the assignments, but a comma inside quotes is part of the text: `[[Say hello]](next, greeting = "Hello, friend", met = true)`. Assignments can use brackets, if each `(` has a matching `)`: `[[Buy]](shop, gold -= (price - 1) * 2)`.
 
-For example, this link copies the current score into `final_score` and doubles the bonus:
+For example, this link copies the current score into `final_score`, and doubles the bonus:
 
 ```squiffy
 [[Finish]](ending, final_score=score, bonus*=2)
@@ -146,9 +146,9 @@ For example, this link copies the current score into `final_score` and doubles t
 
 ### Conditional attribute changes
 
-The `@set`, `@inc`, `@dec`, and `@unset` directives run when a section or passage loads—they always execute regardless of any `{{#if}}` conditions in the text.
+The `@set`, `@inc`, `@dec` and `@unset` directives run when a section or passage loads. They always run, whatever the `{{#if}}` conditions in the text are.
 
-If you want to change an attribute **conditionally** (only when an `{{#if}}` condition is true), use the helper versions instead:
+To change an attribute only when an `{{#if}}` condition is true, use the helpers instead:
 
 ```squiffy
 {{#if (seen "helped the wizard")}}
@@ -159,17 +159,17 @@ The wizard eyes you suspiciously.
 {{/if}}
 ```
 
-The available helpers are:
+These are the helpers:
 
-- `{{set "attribute" value}}` — set an attribute to a value
-- `{{set "attribute" a + b * 2}}` — set an attribute to the result of a calculation (see [Calculating values](#calculating-values))
-- `{{unset "attribute"}}` — set an attribute to false
-- `{{inc "attribute"}}` — increase a number attribute by 1
-- `{{inc "attribute" 5}}` — increase by a specific amount, which can also be a calculation
-- `{{dec "attribute"}}` — decrease by 1
-- `{{dec "attribute" 3}}` — decrease by a specific amount
+- `{{set "attribute" value}}` sets an attribute to a value.
+- `{{set "attribute" a + b * 2}}` sets an attribute to the result of a calculation (see [Calculating values](#calculating-values)).
+- `{{unset "attribute"}}` sets an attribute to false.
+- `{{inc "attribute"}}` increases a number attribute by 1.
+- `{{inc "attribute" 5}}` increases it by a specific amount, which can also be a calculation.
+- `{{dec "attribute"}}` decreases it by 1.
+- `{{dec "attribute" 3}}` decreases it by a specific amount.
 
-These helpers produce no visible output—they only modify the attribute. The key difference from the `@` directives is that they execute at render time, so they respect `{{#if}}` conditions.
+These helpers show nothing. They only change the attribute. They are different from the `@` directives because they run when Squiffy makes the text. So they obey `{{#if}}` conditions.
 
 <Sample script="@set reputation = 0
 
@@ -196,7 +196,7 @@ You walk past. Reputation: {{reputation}}"></Sample>
 
 ### Calculating values
 
-`@set`, link assignments, `{{set}}`, `{{inc}}` and `{{dec}}` can work out a value using `+`, `-`, `*`, `/` and `%`, and `{{= ...}}` displays the result of a calculation:
+`@set`, link assignments, `{{set}}`, `{{inc}}` and `{{dec}}` can calculate a value with `+`, `-`, `*`, `/` and `%`. `{{= ...}}` shows the result of a calculation:
 
 <Sample script="@set gold = 10
 @set price = 3
@@ -209,18 +209,18 @@ You have {{gold}} gold. A sword costs {{price}}, and a shield costs {{= price * 
 @set gold = gold + price * 2
 You sell it for twice the price of a sword. You now have {{gold}} gold."></Sample>
 
-`+` joins text too, so `{{set "title" name + " the Brave"}}` works. See [Calculations](/helpers-reference/#calculations) in the helpers reference for the details, including how `-` and `/` need spaces around them.
+`+` also joins text, so `{{set "title" name + " the Brave"}}` works. For the details, see [Calculations](/helpers-reference/#calculations) in the helpers reference. For example, `-` and `/` need spaces around them.
 
 ## Reading attributes
 
-You can display the value of an attribute using `{{name}}` (if the attribute name is all one word), or `{{get "attribute name"}}` for multi-word attributes or when the attribute name comes from an expression.
+To show the value of an attribute whose name is one word, use `{{name}}`. If the name is more than one word, or comes from an expression, use `{{get "attribute name"}}`.
 
 ```squiffy
 You chose the {{weapon}}.
 Your full name is {{get "player name"}}.
 ```
 
-Both `{{attribute}}` and `{{get "attribute"}}` always return the latest value, even if the attribute was just modified by a helper in the same section.
+`{{attribute}}` and `{{get "attribute"}}` always give the latest value, even if a helper in the same section changed the attribute just before.
 
 <Sample script="@set player_name = &quot;Alice&quot;
 @set favorite_color = &quot;blue&quot;
@@ -229,7 +229,7 @@ Hello, {{player_name}}!
 
 Your favorite color is {{favorite_color}}."></Sample>
 
-The main use for `{{get}}` is when you need to read an attribute whose name is stored in another variable. This enables dynamic attribute lookup:
+Use `{{get}}` mainly to read an attribute whose name is in a different attribute:
 
 <Sample script="@set room = &quot;kitchen&quot;
 @set kitchen = &quot;A cozy room with a stove.&quot;
@@ -247,7 +247,7 @@ You are now in the {{room}}.
 
 {{get room}}"></Sample>
 
-In this example, `{{get room}}` looks up the value of `room` (e.g., "kitchen"), then uses that as the name of another attribute to retrieve (getting the description stored in the `kitchen` attribute).
+Here, `{{get room}}` gets the value of `room`, such as "kitchen". Then it uses that value as the name of a different attribute, and gets the description in the `kitchen` attribute.
 
 You can also read a value using [JavaScript](/javascript/#reading-and-setting-attributes):
 
@@ -257,11 +257,11 @@ You can also read a value using [JavaScript](/javascript/#reading-and-setting-at
 
 ## Comparing attributes
 
-You can compare attribute values in `{{#if}}` and `{{#unless}}` conditions. See [Conditions](/helpers-reference/#conditions) for the full list of operators.
+You can compare attribute values in `{{#if}}` and `{{#unless}}` conditions. For all the operators, see [Conditions](/helpers-reference/#conditions).
 
 ### Equality comparisons
 
-Use `=` to check if two values are equal, and `!=` to check if they're not equal. `==` works too:
+Use `=` to check if two values are equal, and `!=` to check if they are not equal. `==` also works:
 
 <Sample script="@set choice = &quot;red&quot;
 
@@ -277,14 +277,14 @@ An interesting choice!
 
 ### Numeric comparisons
 
-For number values, you can use:
+For numbers, you can use:
 
-- `a > b` — greater than
-- `a >= b` — greater than or equal
-- `a < b` — less than
-- `a <= b` — less than or equal
+- `a > b`: greater than
+- `a >= b`: greater than or equal
+- `a < b`: less than
+- `a <= b`: less than or equal
 
-You can calculate the values you compare, e.g. `{{#if gold >= price * 2}}`. See [Calculating values](#calculating-values).
+You can calculate the values that you compare, such as `{{#if gold >= price * 2}}`. See [Calculating values](#calculating-values).
 
 <Sample script="@set score = 75
 
@@ -304,13 +304,13 @@ You need to study more.
 
 ### Logic helpers
 
-You can combine conditions using `and`, `or` and `not`:
+You can combine conditions with `and`, `or` and `not`:
 
-- `a and b` — true if both are true
-- `a or b` — true if either is true
-- `not a` — true if `a` is not true
+- `a and b`: true if both are true
+- `a or b`: true if one or both are true
+- `not a`: true if `a` is not true
 
-`&&`, `||` and `!` work too, if you're used to them from a programming language.
+`&&`, `||` and `!` also work, if you know them from a programming language.
 
 <Sample script="@set has_key = true
 @set has_map = true
@@ -328,11 +328,19 @@ The door is already open.
 With both the key and the map, you're ready for adventure!
 {{/if}}"></Sample>
 
-Each of these operators has an equivalent helper (`eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `and`, `or`, `not`), which you can use anywhere, not just in conditions. For example, `{{#if has_key and door_locked}}` is the same as `{{#if (and has_key door_locked)}}`. See the [Helpers reference](/helpers-reference/) for details.
+Each of these operators has a helper that does the same thing: `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `and`, `or` and `not`. You can use the helpers anywhere, not only in conditions. For example, `{{#if has_key and door_locked}}` is the same as `{{#if (and has_key door_locked)}}`. For the details, see the [Helpers reference](/helpers-reference/).
 
 ## Attributes that last between playthroughs
 
-Some attributes belong to the player rather than to one playthrough: the endings they've found, achievements, or a chapter that opens up once they've finished the story. Normally, restarting the story clears every attribute, going back undoes them, and loading a saved game puts them back as they were when it was saved. To keep some attributes through all of that, list them under `persistent` in your story's [`squiffy.json`](/project-file/):
+Some attributes belong to the player, not to one playthrough. Examples are the endings that the player found, achievements, or a chapter that opens after the player finishes the story.
+
+Usually, attributes do not last:
+
+- When the player restarts the story, Squiffy clears every attribute.
+- When the player goes back, Squiffy undoes the changes to attributes.
+- When the player loads a saved game, Squiffy puts the attributes back as they were when the game was saved.
+
+To keep some attributes through all of this, list them under `persistent` in your story's [`squiffy.json`](/project-file/):
 
 ```json
 {
@@ -342,7 +350,7 @@ Some attributes belong to the player rather than to one playthrough: the endings
 }
 ```
 
-Your story then sets and reads them like any other attribute:
+Your story then sets and reads them as it does other attributes:
 
 ```squiffy
 [[start]]:
@@ -354,9 +362,9 @@ Your story then sets and reads them like any other attribute:
 You end your days as a pile of pebbles on the beach.
 ```
 
-They're kept for your story in the player's browser, like their [settings](/buttons-panels-settings/#player-settings), and they aren't part of a [saved game](/buttons-panels-settings/#saved-games). Restarting leaves them as they are, going back doesn't undo them, and loading a saved game doesn't change them.
+Squiffy keeps them for your story in the player's browser, as it keeps their [settings](/buttons-panels-settings/#player-settings). They are not part of a [saved game](/buttons-panels-settings/#saved-games). Restarting, going back and loading a saved game do not change them.
 
-`{{forget}}` clears them all, and `{{forget "finished"}}` just the ones you name, so you can give the player a way to start afresh:
+`{{forget}}` clears all of them. `{{forget "finished"}}` clears only the ones that you name. So you can give the player a way to start again from nothing:
 
 ```squiffy
 [Forget everything]: the endings you've found, and that you've finished the story.
@@ -365,13 +373,16 @@ They're kept for your story in the player's browser, like their [settings](/butt
 {{forget}}It's all forgotten.
 ```
 
-When you play a story with the [command-line tool](/cli/), they start out empty each time, so a playthrough test always plays the same way. `--save` keeps them with the saved game, so playing a step at a time carries them on, and `--start` with `--save` starts a new game that keeps them, to try a second playthrough.
+When you play a story with the [command-line tool](/cli/), they are empty at the start each time. So a playthrough test always plays the same way.
+
+- `--save` keeps them with the saved game, so they continue when you play one step at a time.
+- `--start` with `--save` starts a new game that keeps them, so you can try a second playthrough.
 
 ## Tracking sections and passages
 
 ### The `{{seen}}` helper
 
-You can check if the player has visited a section or passage using the `{{seen}}` helper. In this example, try clicking "cupboard" first to see the description of the closed cupboard. Then restart, and click "open" before "cupboard" to see the difference.
+To check if the player went to a section or passage, use the `{{seen}}` helper. In this example, first click "cupboard" to see the description of the closed cupboard. Then restart, and click "open" before "cupboard" to see the difference.
 
 <Sample script="You can see a [cupboard]. Maybe you should [open] it?
 
@@ -394,11 +405,11 @@ You can also use JavaScript:
     }
 ```
 
-Sections and passages are looked up by name, so if two sections each have a passage with the same name, `{{seen}}` can't tell them apart. If that matters, give the passages different names.
+Squiffy finds sections and passages by name. So if two sections each have a passage with the same name, `{{seen}}` cannot know which one you mean. If this is a problem, give the passages different names.
 
 ### The `{{visits}}` helper
 
-`{{visits}}` says how many times the player has visited a section or passage, or 0 if they haven't. Use it to show something different each time, or in a condition with `>`, `<` and the other comparison operators. Try going into the cave a few times:
+`{{visits}}` gives the number of times that the player went to a section or passage. If they did not go there, it gives 0. Use it to show something different each time, or in a condition with `>`, `<` and the other comparison operators. Go into the cave a few times:
 
 <Sample script="[[start]]:
 You're outside a cave. [[Go in]](cave)
@@ -414,13 +425,13 @@ You know this cave like the back of your hand. You've been here {{visits &quot;c
 
 [[Go back outside]](start)"></Sample>
 
-`{{seen "cave"}}` is the same as `(visits "cave") > 0`. Like `{{seen}}`, `{{visits}}` counts a section reached with [`{{goto}}`](/basic-concepts/#go-to-another-section) or `squiffy.story.go`, and going back with the Back button takes the visit away again.
+`{{seen "cave"}}` is the same as `(visits "cave") > 0`. As with `{{seen}}`, `{{visits}}` counts a section that the story goes to with [`{{goto}}`](/basic-concepts/#go-to-another-section) or `squiffy.story.go`. When the player goes back with the Back button, Squiffy removes the visit again.
 
 In JavaScript, use `squiffy.story.visits("cave")`.
 
 ### Counting turns
 
-Squiffy keeps the number of section and passage links the player has clicked in the whole story so far in the `turns` attribute, starting at 0. Use it for time limits, or anything that should change as the story goes on:
+The `turns` attribute is the number of section and passage links that the player clicked in the whole story so far. It starts at 0. Use it for time limits, or for anything that changes as the story continues:
 
 <Sample script="The candle is burning down. [Read the letter], [look out of the window], or [[leave]].
 
@@ -433,13 +444,13 @@ It's raining.
 [[leave]]:
 You left after {{turns}} turns."></Sample>
 
-Following a [`{{goto}}`](/basic-concepts/#go-to-another-section) isn't a turn, as the player didn't click anything, and going back with the Back button takes the turn away again.
+A [`{{goto}}`](/basic-concepts/#go-to-another-section) is not a turn, because the player did not click anything. When the player goes back with the Back button, Squiffy removes the turn again.
 
-Squiffy sets `turns` itself, so don't set it in your story: the editor underlines it if you do.
+Squiffy sets `turns` itself, so do not set it in your story. If you do, the editor underlines it.
 
 ### How long ago
 
-`{{lastvisited}}` says how many turns ago the player was last at a section or passage: 0 if they're there now, and -1 if they've never been there. Use it for things that wear off, or that only happen if the player has just been somewhere:
+`{{lastvisited}}` gives the number of turns since the player was last at a section or passage. It is 0 if they are there now, and -1 if they were never there. Use it for things that stop after some time, or that happen only if the player was somewhere just before:
 
 <Sample script="[[start]]:
 You're in the hall. [[Go to the kitchen]](kitchen) or [[the garden]](garden).
@@ -450,20 +461,20 @@ You're in the hall. [[Go to the kitchen]](kitchen) or [[the garden]](garden).
 [[garden]]:
 It's been raining. [[Back inside]](kitchen)"></Sample>
 
-Like `turns`, it only counts links the player clicked, so a section reached with [`{{goto}}`](/basic-concepts/#go-to-another-section) is the same turn as the one before it.
+As with `turns`, it counts only links that the player clicked. So a section that the story goes to with [`{{goto}}`](/basic-concepts/#go-to-another-section) is the same turn as the section before it.
 
 In JavaScript, use `squiffy.story.lastVisited("garden")`.
 
-This is different from [turn counting within a section](/basic-concepts/#running-a-passage-after-some-clicks), which counts passage clicks in the current section only, and starts again in each new section.
+This is different from [counting turns in a section](/basic-concepts/#running-a-passage-after-some-clicks), which counts passage clicks only in the current section, and starts again in each new section.
 
 ### Where the player came from
 
-Squiffy keeps track of where the player was before they got to where they are now, in two attributes:
+Squiffy records where the player was before they came to where they are now, in two attributes:
 
-- `previous_section` is the section the player was in before this one.
-- `previous` is the section or passage the player saw just before this one. In a section, that's the passage they clicked last in the section before, if they clicked one, or the section itself if they didn't.
+- `previous_section` is the section that the player was in before this one.
+- `previous` is the section or passage that the player saw just before this one. In a section, this is the last passage that they clicked in the section before. If they did not click a passage, it is that section.
 
-Use them to write the way in to a section differently depending on where the player came from. Try going to the cave from the river, then start again and go from the forest:
+Use them to start a section in a different way, for each place that the player came from. Go to the cave from the river, then start again and go from the forest:
 
 <Sample script="[[start]]:
 You can go to the [[river]] or the [[forest]].
@@ -486,15 +497,15 @@ You step out of the trees into the mouth of a cave.
 
 You were last in the {{previous_section}}, and the last thing you saw was &quot;{{previous}}&quot;."></Sample>
 
-At the start of the story, both are empty. A section reached with [`{{goto}}`](/basic-concepts/#go-to-another-section) has the section the `{{goto}}` was in as its `previous_section`, and going back with the Back button puts both back to what they were.
+At the start of the story, both are empty. For a section that the story goes to with [`{{goto}}`](/basic-concepts/#go-to-another-section), `previous_section` is the section that the `{{goto}}` was in. When the player goes back with the Back button, Squiffy puts both back as they were.
 
-Squiffy sets `previous` and `previous_section` itself, so don't set them in your story: the editor underlines them if you do.
+Squiffy sets `previous` and `previous_section` itself, so do not set them in your story. If you do, the editor underlines them.
 
 ### The `{{at}}` helper
 
-The `{{at}}` helper checks if you're currently at a specific section. It can take a single section name or an array of section names.
+The `{{at}}` helper checks if the player is at a specific section now. It can take one section name, or an array of section names.
 
-This helper is particularly useful in master sections or passages (see [Master sections and passages](/basic-concepts/#master-sections-and-passages)), where you want to display different content depending on which section the player is in. It can also be useful when embedding text from another section.
+This helper is useful in [master sections and passages](/basic-concepts/#master-sections-and-passages), to show different text for different sections. It can also be useful when you embed text from a different section.
 
 <Sample script="[[section1]]:
 This is section 1.
@@ -514,11 +525,11 @@ You are in section 1 or section 2.
 
 ## Creating links with helpers
 
-In addition to the standard link syntax, you can create links programmatically using the `{{section}}` and `{{passage}}` helpers.
+You can also make links with the `{{section}}` and `{{passage}}` helpers.
 
 ### The `{{section}}` helper
 
-Creates a link to a section with optional custom text and attribute settings:
+This makes a link to a section. You can give it your own text, and attributes to set:
 
 ```squiffy
 {{section "section_name" text="Link text" set="attribute='value', count+=1"}}
@@ -526,7 +537,7 @@ Creates a link to a section with optional custom text and attribute settings:
 
 ### The `{{passage}}` helper
 
-Creates a link to a passage with optional custom text and attribute settings:
+This makes a link to a passage. You can give it your own text, and attributes to set:
 
 ```squiffy
 {{passage "passage_name" text="Link text" set="visited=true"}}
@@ -543,7 +554,7 @@ You chose {{choice}} and received {{coins}} coins!"></Sample>
 
 ## Interactive example: Food menu
 
-Here's a complete example showing how attributes can work together to create a food ordering system:
+This complete example uses attributes together, to order food:
 
 <Sample script="@set total_cost = 0
 
@@ -595,7 +606,7 @@ A light meal today.
 
 ## Advanced: Arrays and complex data
 
-You can use the `{{array}}` helper to create arrays for use with other helpers like `{{random}}`, `{{rotate}}`, and `{{at}}`:
+Use the `{{array}}` helper to make arrays for other helpers, such as `{{random}}`, `{{rotate}}` and `{{at}}`:
 
 ```squiffy
 {{random (array "option1" "option2" "option3")}}
@@ -608,19 +619,19 @@ In an expression, such as in `@set`, you can also write an array in square brack
 @set fruits = ["apple", "pear", "plum"]
 ```
 
-If an attribute holds an array, you can get one of its elements by its position in square brackets. Positions start at 0, so this shows the second element:
+If an attribute contains an array, you can get one of its items by its position in square brackets. Positions start at 0, so this shows the second item:
 
 ```squiffy
 The second fruit is {{= fruits[1]}}.
 ```
 
-The position can be another attribute, or a calculation, such as `fruits[choice]` or `fruits[choice + 1]`. Handlebars' own `{{fruits.[1]}}` works too.
+The position can be a different attribute, or a calculation, such as `fruits[choice]` or `fruits[choice + 1]`. Handlebars' own `{{fruits.[1]}}` also works.
 
-See [Dynamic text](/dynamic-text/) for more information on using arrays with dynamic content helpers.
+For more about arrays in dynamic text, see [Dynamic text](/dynamic-text/).
 
 ### Going through an array
 
-`{{#each}}` repeats some text for each item in an array, with the item as `{{this}}`. Inside it, you can use the story's attributes, conditions and links as usual, and a link's text and assignments can use `{{this}}` too, so you can make a link for each item:
+`{{#each}}` repeats some text for each item in an array, with the item as `{{this}}`. Inside it, you can use the story's attributes, conditions and links as usual. A link's text and assignments can also use `{{this}}`, so you can make a link for each item:
 
 <Sample script="@set gold = 10
 {{set &quot;stock&quot; (array &quot;apple&quot; &quot;loaf&quot; &quot;cheese&quot;)}}
@@ -639,15 +650,15 @@ Nothing. You've bought it all!
 {{remove &quot;stock&quot; item}}
 You buy the {{item}}. [[Back to the stall]](stall)"></Sample>
 
-- The `{{else}}` part is shown when the array is empty.
-- `{{@index}}` is the item's position, starting at 0, and `@first` and `@last` are true for the first and last items. For example, `{{#each stock}}{{#unless @first}}, {{/unless}}{{this}}{{/each}}` puts a comma between the items.
+- Squiffy shows the `{{else}}` part when the array is empty.
+- `{{@index}}` is the item's position, starting at 0. `@first` and `@last` are true for the first and last items. For example, `{{#each stock}}{{#unless @first}}, {{/unless}}{{this}}{{/each}}` puts a comma between the items.
 - To repeat something a number of times, go through a [`range`](/helpers-reference/#joining-sorting-and-more) of numbers: `{{#each (range 1 lives)}}♥{{/each}}`. You can go through a sorted or shuffled array, or part of one, in the same way: `{{#each (sort stock)}}`.
-- In a link's assignments, put `{{this}}` in quotes, as in `item = "{{this}}"`. The assignments run when the player clicks the link, after the loop has finished, so `item = this` wouldn't work.
-- A [passage](/basic-concepts/#passages) link in `{{#each}}` works on its own, like any other passage link. With `- [Examine the {{this}}](examine, item = "{{this}}")`, clicking one item's link turns off just that link, and the passage `[examine]` can say `It's a {{item}}.`, so the player can examine each item in turn.
+- In a link's assignments, put `{{this}}` in quotes, as in `item = "{{this}}"`. The assignments run when the player clicks the link, after the loop is finished. So `item = this` does not work.
+- A [passage](/basic-concepts/#passages) link in `{{#each}}` works by itself, as other passage links do. For example, use `- [Examine the {{this}}](examine, item = "{{this}}")`. When the player clicks one item's link, Squiffy turns off only that link. The passage `[examine]` can say `It's a {{item}}.`, so the player can examine each item in turn.
 
 ### Objects
 
-An attribute can hold an object: a set of values, each with a name. Write one in curly brackets, with a name and a value for each of its values, and get a value inside it with a dot:
+An attribute can contain an object, which is a set of values, each with a name. Write an object in curly brackets, with a name and a value for each of its values. To get a value inside it, use a dot:
 
 <Sample script="@set hero = { name: &quot;Ann&quot;, hp: 10, gold: 5 }
 {{hero.name}} has {{hero.hp}} HP.
@@ -658,14 +669,14 @@ An attribute can hold an object: a set of values, each with a name. Write one in
 {{hero.name}} wakes up with {{hero.hp}} HP and {{hero.gold}} gold.
 {{#if hero.hp > 12}}She feels great.{{/if}}"></Sample>
 
-- Set a value inside an object just as you would an attribute: `@set hero.hp = 10`, `@set hero.hp += 5`, `@set hero.poisoned`, and the same in a link. If the object isn't there yet, it's made, so `@set hero.hp = 10` works on its own.
-- An object can hold other objects and arrays, as in `@set hero = { stats: { str: 3 }, items: ["lamp"] }`, with `hero.stats.str` for a value inside the one inside.
-- A name that isn't a single word goes in quotes, both in the object and in square brackets when you use it: `{ "max hp": 12 }` and `hero["max hp"]`. Square brackets also take the name from another attribute, as in `hero[stat]`.
-- `@set best = hero` copies the object, so changing `best` afterwards doesn't change `hero`.
-- `{{set}}`, `{{inc}}`, `{{dec}}`, `{{unset}}`, `{{append}}` and the other helpers that change an attribute, and [`{{live}}`](/dynamic-text/#live), take a value inside an object too, as in `{{inc "hero.hp" 5}}` or `{{live "hero.hp"}}`. So does [`squiffy.get` and `squiffy.set`](/javascript/#reading-and-setting-attributes) in JavaScript.
-- Going back and saved games keep objects, like any other attribute.
+- Set a value inside an object as you set an attribute: `@set hero.hp = 10`, `@set hero.hp += 5`, `@set hero.poisoned`. This also works in a link. If the object does not exist yet, Squiffy makes it, so `@set hero.hp = 10` works by itself.
+- An object can contain other objects and arrays, as in `@set hero = { stats: { str: 3 }, items: ["lamp"] }`. Use `hero.stats.str` for a value inside the object inside.
+- A name that is not one word goes in quotes. This is true in the object, and in square brackets when you use it: `{ "max hp": 12 }` and `hero["max hp"]`. Square brackets can also get the name from a different attribute, as in `hero[stat]`.
+- `@set best = hero` copies the object. So if you change `best` after this, `hero` does not change.
+- [`{{live}}`](/dynamic-text/#live), and the helpers that change an attribute, also take a value inside an object. These helpers include `{{set}}`, `{{inc}}`, `{{dec}}`, `{{unset}}` and `{{append}}`. For example: `{{inc "hero.hp" 5}}` or `{{live "hero.hp"}}`. [`squiffy.get` and `squiffy.set`](/javascript/#reading-and-setting-attributes) in JavaScript also do this.
+- Going back and saved games keep objects, as they keep other attributes.
 
-An array can hold objects, and `{{#each}}` goes through them, with each object's values as `{{this.name}}`, or just `{{name}}`. Square brackets pick one out, and the position can come from another attribute:
+An array can contain objects, and `{{#each}}` goes through them. Each object's values are `{{this.name}}`, or only `{{name}}`. Square brackets get one object, and the position can come from a different attribute:
 
 <Sample script="@set party = [{ name: &quot;Ann&quot;, hp: 10 }, { name: &quot;Bo&quot;, hp: 4 }]
 @set leader = 0
@@ -678,4 +689,4 @@ An array can hold objects, and `{{#each}}` goes through them, with each object's
 [[next]]:
 {{= party[leader].name}} leads the party now, with {{= party[leader].hp}} HP."></Sample>
 
-To show a value from a position in an array, use `{{= }}`, as in `{{= party[leader].name}}`. A path with only names and dots, like `{{hero.hp}}`, doesn't need it.
+To show a value from a position in an array, use `{{= }}`, as in `{{= party[leader].name}}`. A path with only names and dots, such as `{{hero.hp}}`, does not need it.
