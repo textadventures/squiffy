@@ -7,8 +7,8 @@
     import { onMount } from "svelte";
     import type { OpenProject } from "#lib/project.svelte.js";
     import {
-        addFont, addLocalFont, DEFAULT_SUBSETS, fallbackFor, fetchCatalogue, fetchFontDetails, FONT_CATEGORIES, FONT_FILE_ACCEPT,
-        localFontId, previewUrl, readLocalFontFiles, RECOMMENDED_FONTS, removeFont, setStoryFont, storyFonts, subsetLabel,
+        addFont, addLocalFont, DEFAULT_SUBSETS, fallbackFor, fetchCatalogue, fetchFontDetails, filesIn, FONT_CATEGORIES, FONT_FILE_ACCEPT,
+        fontFolder, localFontId, previewUrl, readLocalFontFiles, RECOMMENDED_FONTS, removeFont, setStoryFont, storyFonts, subsetLabel,
         type FontDetails, type FontSummary, type LocalFontFace, type StoryFont,
     } from "#lib/fonts.js";
     import { confirmDialog } from "#lib/confirm.js";
@@ -44,8 +44,9 @@
     // The fonts in the story are already in the editor's own copy of the story, so show them in
     // their own font from the story's files, which works offline
     const loadedFamilies = new Map<string, Promise<boolean>>();
+    const storyFaces = new Map<string, FontFace>();
     async function loadStoryFontFace(font: StoryFont) {
-        const key = `story:${font.css}`;
+        const key = `story:${font.folder}`;
         if (loadedFamilies.has(key)) return;
         // Its regular face, or any face for a font from the author's own files that has no regular one
         const files = project.files.map(f => f.path).filter(path => path.startsWith(`${font.folder}/`) && /\.(?:woff2?|ttf|otf)$/i.test(path));
@@ -55,6 +56,7 @@
             try {
                 const face = new FontFace(`squiffy-story-${font.folder}`, await project.fs.read(file) as BufferSource);
                 document.fonts.add(await face.load());
+                storyFaces.set(font.folder, face);
                 return true;
             } catch {
                 return false;
@@ -62,6 +64,28 @@
         })());
     }
     $effect(() => { for (const font of fonts) void loadStoryFontFace(font); });
+
+    // A folder's font changed or went, so it's shown from its files again next time
+    function forgetStoryFontFace(folder: string) {
+        loadedFamilies.delete(`story:${folder}`);
+        const face = storyFaces.get(folder);
+        if (face) document.fonts.delete(face);
+        storyFaces.delete(folder);
+    }
+
+    // Adding a font replaces everything in its folder, so ask first if there's anything there, and
+    // say the old stylesheets are going (a story without a squiffy.json @imports them). A font
+    // replacing the story's font is the story's font.
+    async function makeRoomFor(id: string, family: string): Promise<{ storyFont: boolean } | null> {
+        const folder = fontFolder(project, id);
+        const existing = filesIn(project, folder);
+        if (!existing.length) return { storyFont: makeStoryFont };
+        if (!(await confirmDialog(`${folder} is in the story already. Replace everything in it with ${family}?`, { confirmLabel: "Replace" }))) return null;
+        const newCss = `${folder}/${id}.css`;
+        for (const css of existing.filter(path => path.toLowerCase().endsWith(".css") && path !== newCss)) onremoving?.(css);
+        forgetStoryFontFace(folder);
+        return { storyFont: makeStoryFont || fonts.some(f => f.folder === folder && f.storyFont) };
+    }
 
     // Fonts from Fontsource, shown in their own font if it can be downloaded
     let previewed = $state<Record<string, boolean>>({});
@@ -132,14 +156,14 @@
     async function add() {
         if (!chosen || !subsets.length) return;
         const font = chosen;
-        if (fonts.some(f => f.folder === `fonts/${font.id}` || f.folder.endsWith(`/fonts/${font.id}`))
-            && !(await confirmDialog(`${font.family} is already in the story. Download it again?`, { confirmLabel: "Download" }))) return;
+        const room = await makeRoomFor(font.id, font.family);
+        if (!room) return;
         busy = true;
         error = "";
         progress = "Downloading…";
         try {
             const css = await addFont(project, font, subsets, {
-                storyFont: makeStoryFont,
+                storyFont: room.storyFont,
                 onprogress: (done, total) => { progress = `Downloading ${done} of ${total} files…`; },
             });
             onadded?.(css);
@@ -205,7 +229,11 @@
                 chosen = null;
             }
         } catch (err) {
-            error = `${err instanceof Error ? err.message : String(err)} isn't a font file Squiffy can use. Choose .ttf, .otf, .woff or .woff2 files.`;
+            // readLocalFontFiles throws an error whose message is the name of a file that isn't a font
+            const message = err instanceof Error ? err.message : String(err);
+            error = files.some(f => f.name === message)
+                ? `${message} isn't a font file Squiffy can use. Choose .ttf, .otf, .woff or .woff2 files.`
+                : `Couldn't read those files: ${message}`;
         }
     }
 
@@ -225,13 +253,12 @@
         const family = localFont.family.trim();
         if (!family || !localFont.faces.length) return;
         const { category, faces } = localFont;
-        const id = localFontId(family);
-        const existing = fonts.find(f => f.folder === `fonts/${id}` || f.folder.endsWith(`/fonts/${id}`));
-        if (existing && !(await confirmDialog(`${existing.folder} is in the story already, for ${existing.family}. Replace everything in it with this font?`, { confirmLabel: "Replace" }))) return;
+        const room = await makeRoomFor(localFontId(family), family);
+        if (!room) return;
         busy = true;
         error = "";
         try {
-            const css = await addLocalFont(project, { family, category, faces }, { storyFont: makeStoryFont });
+            const css = await addLocalFont(project, { family, category, faces }, { storyFont: room.storyFont });
             onadded?.(css);
             closeLocal();
             await refresh();
@@ -256,13 +283,14 @@
     }
 
     async function remove(font: StoryFont) {
-        const again = online ? "" : " You'll need to be online to add it again.";
+        const again = online || !font.fromFontsource ? "" : " You'll need to be online to add it again.";
         if (!(await confirmDialog(`Remove ${font.family} from the story? This deletes ${font.folder} and everything in it.${again}`, { confirmLabel: "Remove", danger: true }))) return;
         busy = true;
         error = "";
         try {
             onremoving?.(font.css);
             await removeFont(project, font);
+            forgetStoryFontFace(font.folder);
             await refresh();
         } catch (err) {
             error = err instanceof Error ? err.message : String(err);

@@ -110,4 +110,16 @@ test("adding a font from your own files copies them into the story's fonts folde
     await expect(page.locator("#editor .cm-content:visible")).toContainText("--squiffy-font-family: \"Story Face\", system-ui, sans-serif;");
     await page.getByRole("button", { name: "Fonts", exact: true }).click();
     await expect.poll(() => page.evaluate(() => document.fonts.check("16px \"squiffy-story-fonts/story-face\""))).toBe(true);
+
+    // Adding it again asks first, replaces everything in its folder, and it's still the story's
+    // font, though "Use it for the story's text" isn't ticked
+    await dialog.locator("[data-font-file-input]").setInputFiles([{ name: "Story_Face-Light.woff2", mimeType: "font/woff2", buffer: woff2 }]);
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue("Story Face");
+    await dialog.getByRole("checkbox", { name: "Use it for the story's text" }).uncheck();
+    await dialog.getByRole("button", { name: "Add to story" }).click();
+    await page.getByRole("button", { name: "Replace" }).click();
+    await expect(row.getByRole("radio")).toBeChecked();
+    await expect(files.getByTitle("fonts/story-face/300-normal.woff2", { exact: true })).toBeVisible();
+    await expect(files.getByTitle("fonts/story-face/400-normal.woff2", { exact: true })).toHaveCount(0);
+    await expect(files.getByTitle("fonts/story-face/700-italic.woff2", { exact: true })).toHaveCount(0);
 });

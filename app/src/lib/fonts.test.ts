@@ -118,6 +118,8 @@ describe("fonts", () => {
         test("names the folder and files as a Fontsource font's are", () => {
             expect(localFontId("My Font")).toBe("my-font");
             expect(localFontId("★")).toBe("font");
+            expect(localFontId(" Шрифт  Один ")).toBe("шрифт-один");
+            expect(localFontId("明朝体")).toBe("明朝体");
             expect(localFaceFileNames(faces)).toEqual(["400-normal.ttf", "700-italic.woff2", "700-normal.otf", "700-normal-2.otf"]);
         });
 
@@ -156,7 +158,7 @@ describe("fonts", () => {
                 .toEqual(["fonts/my-font/400-normal.ttf", "fonts/my-font/700-italic.woff2", "fonts/my-font/my-font.css"]);
             expect(await fs.read("fonts/my-font/400-normal.ttf")).toEqual(new Uint8Array([1, 2, 3]));
             const fonts = await storyFonts(project);
-            expect(fonts.map(f => [f.family, f.storyFont])).toEqual([["Lora", false], ["My Font", true]]);
+            expect(fonts.map(f => [f.family, f.storyFont, f.fromFontsource])).toEqual([["Lora", false, true], ["My Font", true, false]]);
             expect(await fs.readText(css)).toContain("--squiffy-font-family: \"My Font\", system-ui, sans-serif;");
             project.closeAll();
         });
