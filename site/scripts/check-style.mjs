@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Checks the "STE-lite" rules (site/docs-style-guide.md), our subset of
-// ASD-STE100 Simplified Technical English, on the docs pages that follow them:
-//   node scripts/check-style.mjs            # the pages in STE_PAGES
-//   node scripts/check-style.mjs --report   # every page, as a summary
+// ASD-STE100 Simplified Technical English, on the docs pages and the agent
+// skill:
+//   node scripts/check-style.mjs            # every page but EXEMPT_PAGES, and the skill
 //   node scripts/check-style.mjs <file...>  # these files
 //
 // Fails if, on a checked page:
@@ -36,41 +36,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const docsDir = join(__dirname, "..", "src", "content", "docs");
 const skillDir = join(__dirname, "..", "..", "plugins", "squiffy", "skills", "squiffy");
 
-// Pages written to STE's sentence-length rules. Add a page here when it is
-// rewritten to them.
-const STE_PAGES = [
-  "accessibility.mdx",
-  "attributes.mdx",
-  "basic-concepts.mdx",
-  "buttons-panels-settings.mdx",
-  "cli.mdx",
-  "coming-from-squiffy-5.mdx",
-  "coming-from-squiffy-6.mdx",
-  "coming-from-twine.mdx",
-  "converting-from-quest.mdx",
-  "converting-from-twine.mdx",
-  "cookbook.mdx",
-  "desktop-app.mdx",
-  "dynamic-text.mdx",
-  "editor.mdx",
-  "embedding.mdx",
-  "featured-examples.mdx",
-  "getting-started.mdx",
-  "helpers-reference.mdx",
-  "images-and-files.mdx",
-  "javascript.mdx",
-  "multiple-files.mdx",
-  "player-input.mdx",
-  "project-file.mdx",
-  "publishing.mdx",
-  "snippets.mdx",
-  "story-map.mdx",
-  "styling.mdx",
-  "syntax.mdx",
-  "testing.mdx",
-  "vscode.mdx",
-  "writing-with-ai.mdx",
-];
+// Pages that do not follow the rules: the home page and the release notes.
+const EXEMPT_PAGES = ["index.mdx", "whats-new.mdx"];
 
 // These pages get the lighter check: steps and words only.
 const TUTORIAL_PAGES = [
@@ -84,9 +51,8 @@ const LIGHT_SECTIONS = {
   "coming-from-twine.mdx": ["Why Squiffy?"],
 };
 
-// The agent skill follows the rules too, because AI agents read it. Add a file
-// here when it is rewritten to them.
-const SKILL_PAGES = [];
+// The agent skill (every .md file in skillDir) follows the rules too, because
+// AI agents read it.
 
 const PROCEDURAL_LIMIT = 20;
 const DESCRIPTIVE_LIMIT = 25;
@@ -268,15 +234,15 @@ function allPages(dir) {
 }
 
 const args = process.argv.slice(2);
-const usage = "Usage: node scripts/check-style.mjs [--report | <file...>]";
+const usage = "Usage: node scripts/check-style.mjs [<file...>]";
 
 if (args.includes("--help") || args.includes("-h")) {
   console.log(usage);
   process.exit(0);
 }
-const unknown = args.filter((a) => a.startsWith("-") && a !== "--report");
+const unknown = args.filter((a) => a.startsWith("-"));
 const missing = args.filter((a) => !a.startsWith("-") && !existsSync(a));
-if (unknown.length > 0 || missing.length > 0 || (args.includes("--report") && args.length > 1)) {
+if (unknown.length > 0 || missing.length > 0) {
   for (const a of unknown) {
     console.error(`Unknown option: ${a}`);
   }
@@ -287,23 +253,11 @@ if (unknown.length > 0 || missing.length > 0 || (args.includes("--report") && ar
   process.exit(2);
 }
 
-if (args[0] === "--report") {
-  const rows = allPages(docsDir).map((path) => ({ page: relative(docsDir, path), ...checkPage(path).stats }));
-  const total = rows.reduce((t, r) => ({ sentences: t.sentences + r.sentences, words: t.words + r.words, long: t.long + r.long }), { sentences: 0, words: 0, long: 0 });
-  rows.sort((a, b) => b.long - a.long);
-  for (const r of rows.slice(0, 20)) {
-    console.log(`${String(r.long).padStart(4)} long of ${String(r.sentences).padStart(4)}  avg ${(r.words / (r.sentences || 1)).toFixed(1).padStart(4)}  ${r.page}`);
-  }
-  console.log(`\n${rows.length} pages: ${total.long} of ${total.sentences} sentences over the limit (${((100 * total.long) / total.sentences).toFixed(1)}%), average ${(total.words / total.sentences).toFixed(1)} words`);
-  process.exit(0);
-}
-
 const pages = args.length > 0
   ? args
   : [
-      ...STE_PAGES.map((p) => join(docsDir, p)),
-      ...TUTORIAL_PAGES.map((p) => join(docsDir, p)),
-      ...SKILL_PAGES.map((p) => join(skillDir, p)),
+      ...allPages(docsDir).filter((p) => !EXEMPT_PAGES.includes(pageName(p))),
+      ...allPages(skillDir),
     ];
 let failed = false;
 for (const path of pages) {
