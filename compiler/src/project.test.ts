@@ -369,6 +369,60 @@ describe("writing project files", () => {
         expect(updateProjectFile(text, { map: { sections: { a: [1, 2] }, passages: {} } }))
             .toBe("{\n  \"version\": 1,\n  \"main\": \"a.squiffy\",\n  \"map\": {\n    \"sections\": {\n      \"a\": [1, 2]\n    }\n  }\n}\n");
     });
+
+    // #695
+    test("moving a box changes only the map, leaving the rest of the file as it was written", () => {
+        const before = (map: string) => [
+            "{",
+            "  \"version\": 1,",
+            "  \"main\": \"a.squiffy\",",
+            "  \"panels\": [",
+            "    { \"passage\": \"scoreboard\", \"position\": \"right\" }",
+            "  ],",
+            "  \"map\": {",
+            "    \"sections\": {",
+            `      "Cave": [${map}]`,
+            "    }",
+            "  },",
+            "  \"settings\": [{ \"attribute\": \"speed\", \"type\": \"choice\", \"options\": [\"slow\", \"fast\"] }]",
+            "}",
+            "",
+        ].join("\n");
+        expect(updateProjectFile(before("1, 2"), { map: { sections: { Cave: [30, -4] }, passages: {} } })).toBe(before("30, -4"));
+        // Nothing changed, nothing rewritten
+        expect(updateProjectFile(before("1, 2"), { map: { sections: { Cave: [1, 2] }, passages: {} } })).toBe(before("1, 2"));
+    });
+
+    test("a new property is indented as the file is, with its line endings", () => {
+        const text = "{\r\n\t\"version\": 1,\r\n\t\"main\": \"a.squiffy\", \"custom\": { \"a\": 1 }\r\n}";
+        expect(updateProjectFile(text, { map: { sections: { a: [1, 2] }, passages: {} }, id: "abc" })).toBe(
+            "{\r\n\t\"version\": 1,\r\n\t\"id\": \"abc\",\r\n\t\"main\": \"a.squiffy\", \"custom\": { \"a\": 1 },\r\n\t\"map\": {\r\n\t\t\"sections\": {\r\n\t\t\t\"a\": [1, 2]\r\n\t\t}\r\n\t}\r\n}");
+    });
+
+    test("a property is removed without touching the others", () => {
+        const text = "{\n  \"version\": 1,\n  \"exclude\": [\"x\"],\n  \"main\": \"a.squiffy\", \"custom\": [1,2]\n}\n";
+        expect(updateProjectFile(text, { exclude: [] })).toBe("{\n  \"version\": 1,\n  \"main\": \"a.squiffy\", \"custom\": [1,2]\n}\n");
+    });
+
+    test("edits go to the properties JSON.parse reads", () => {
+        expect(updateProjectFile("{}", { main: "a.squiffy" })).toBe("{\n  \"main\": \"a.squiffy\"\n}");
+        expect(updateProjectFile("{ \"main\": \"a\", \"main\": \"b\" }", { main: "c" })).toBe("{ \"main\": \"a\", \"main\": \"c\" }");
+        // Every copy is removed, or JSON.parse would read the one before
+        expect(updateProjectFile("{\"exclude\": [\"a\"], \"main\": \"m\", \"exclude\": [\"b\"]}", { exclude: [] })).toBe("{\"main\": \"m\"}");
+    });
+
+    test("a map that's the same, with its keys in another order, isn't rewritten", () => {
+        const text = "{\n  \"main\": \"a.squiffy\",\n  \"map\": { \"passages\": { \"Cave\": { \"look\": [3, 4] } }, \"sections\": { \"Cave\": [1, 2] }, \"zoom\": 2 }\n}\n";
+        expect(updateProjectFile(text, { map: { sections: { Cave: [1, 2] }, passages: { Cave: { look: [3, 4] } } } })).toBe(text);
+    });
+
+    test("an object written on one line stays on one line", () => {
+        expect(updateProjectFile("{ \"version\": 1, \"main\": \"a\" }", { id: "abc", map: { sections: { a: [1, 2] }, passages: {} } }))
+            .toBe("{ \"version\": 1, \"id\": \"abc\", \"main\": \"a\", \"map\": {\"sections\":{\"a\":[1,2]}} }");
+        expect(updateProjectFile("{ \"main\": \"a\" }", { id: "abc" })).toBe("{ \"id\": \"abc\", \"main\": \"a\" }");
+        // A first property on the "{" line has a new one before it on that line
+        expect(updateProjectFile("{ \"main\": \"a\",\n  \"x\": 1 }", { id: "abc" })).toBe("{ \"id\": \"abc\", \"main\": \"a\",\n  \"x\": 1 }");
+    });
 });
 
 // Like the CLI: getMatchingFilenames leaves out files already included, and getContent records them

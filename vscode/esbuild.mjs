@@ -21,6 +21,9 @@ const common = {
     // Not the tsconfig.json nearest each file: the story map's code from the editor (app/) would
     // pick up the editor's, which extends SvelteKit's generated one
     tsconfig: "tsconfig.json",
+    // The compiler's jsonc-parser: its "main" (which platform: "node" picks) is a UMD build whose
+    // requires esbuild can't follow, so the bundle would fail to load (#816)
+    alias: { "jsonc-parser": "jsonc-parser/lib/esm/main.js" },
 };
 
 const configs = [
