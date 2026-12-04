@@ -225,6 +225,9 @@ describe("squiffy-ignore comments", () => {
         const diagnostic = (await ls.getAllDiagnostics()).find(d => d.code == "squiffy/unknown-name")!;
         const actions = await ls.getCodeActions("s.squiffy", diagnostic.range);
         expect(actions.map(a => a.title)).toEqual(["Ignore {{who}} in this section", "Ignore {{who}} everywhere"]);
+        // Only the "ignore" list changes, not the rest of the file, which may have changed in an editor since
+        expect(actions[1].edit["squiffy.json"]).toHaveLength(1);
+        expect(actions[1].edit["squiffy.json"][0].range.start.line).toBe(3);
         const updated = apply(project, actions[1].edit["squiffy.json"]);
         expect(updated).toBe("{\n    \"version\": 1,\n    \"main\": \"s.squiffy\",\n    \"ignore\": [\n        \"dead-end\",\n        \"unknown-name who\"\n    ]\n}\n");
         ls.updateFile("squiffy.json", updated);

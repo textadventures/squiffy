@@ -336,6 +336,17 @@ const endOfText = (text: string): Position => {
     return { line: lines.length - 1, character: lines[lines.length - 1].length };
 };
 
+// The one edit that turns `from` into `to`: what differs between them, after the start and
+// before the end they share. So a change to one property of squiffy.json leaves the rest of the
+// file alone, even if the author has changed it in an editor since it was saved (#697).
+function changedPart(from: string, to: string): TextEdit {
+    let start = 0;
+    while (start < from.length && start < to.length && from[start] == to[start]) start++;
+    let end = 0;
+    while (end < from.length - start && end < to.length - start && from[from.length - 1 - end] == to[to.length - 1 - end]) end++;
+    return { range: { start: endOfText(from.substring(0, start)), end: endOfText(from.substring(0, from.length - end)) }, newText: to.substring(start, to.length - end) };
+}
+
 const lineRange = (line: number, start: number, end: number): Range => ({
     start: { line, character: start },
     end: { line, character: end },
@@ -464,9 +475,13 @@ function helperCompletions(before: string, after: string, position: Position, at
 
 // Completion of attribute names in a helper's arguments and in expressions inside {{ }}, as in
 // {{#if score > 1 and has_k}} or {{= gold * 2}} (#697), or undefined if the cursor isn't at one.
-// `before` is the file's text up to the cursor. Not the helper's own name (see helperCompletions),
-// nor in a string, a comment or a closing {{/name}}.
-function argumentCompletions(before: string, position: Position, attributes: string[]): CompletionItem[] | undefined {
+// `before` is the line up to the cursor, and `after` the rest of it: only {{ on the same line
+// counts, so a {{ left open earlier in the file doesn't make the text after it an expression.
+// Not the helper's own name (see helperCompletions), nor in a string, a comment or a closing {{/name}}.
+function argumentCompletions(before: string, after: string, position: Position, attributes: string[]): CompletionItem[] | undefined {
+    // In a comment, which may have {{ in it
+    const comment = before.lastIndexOf("{{!");
+    if (comment >= 0 && !before.substring(comment).includes(before.startsWith("{{!--", comment) ? "--}}" : "}}")) return undefined;
     const open = before.lastIndexOf("{{");
     if (open < 0 || before.indexOf("}}", open) >= 0) return undefined;
     const inside = before.substring(open + 2);
@@ -484,7 +499,9 @@ function argumentCompletions(before: string, position: Position, attributes: str
     }
     if (quote) return undefined;
     const typed = match[1];
-    const range = lineRange(position.line, position.character - typed.length, position.character);
+    // The rest of the name, if the cursor's in the middle of one
+    const rest = /^[\w$]*/.exec(after)![0];
+    const range = lineRange(position.line, position.character - typed.length, position.character + rest.length);
     return [...attributes].sort()
         .filter(name => /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/.test(name))
         .map(name => ({ label: name, kind: "attribute", range }));
@@ -1220,7 +1237,7 @@ export function createLanguageService(options: LanguageServiceOptions): Language
             const textBefore = [...lines.slice(0, position.line), prefix].join("\n");
             const helpers = helperCompletions(textBefore, lineText.substring(position.character), position, [...index.attributes], docsUrl);
             if (helpers) return helpers;
-            const args = argumentCompletions(textBefore, position, [...index.attributes]);
+            const args = argumentCompletions(prefix, lineText.substring(position.character), position, [...index.attributes]);
             if (args) return args;
             if ((match = /^\s*(@\w*)$/.exec(prefix))) {
                 return DIRECTIVES.map(([name, detail]) => ({
@@ -1437,7 +1454,7 @@ export function createLanguageService(options: LanguageServiceOptions): Language
                     else if (projectText !== undefined) {
                         const updated = updateProjectFile(projectText, { ignore: `${code}${diagnostic.subject ? ` ${diagnostic.subject}` : ""}` });
                         if (updated === undefined) continue;
-                        addEdit(edit, PROJECT_FILENAME, { range: { start: { line: 0, character: 0 }, end: endOfText(projectText) }, newText: updated });
+                        addEdit(edit, PROJECT_FILENAME, changedPart(projectText, updated));
                     }
                     else continue;
                     actions.push({ title: `Ignore ${what} everywhere`, kind: "quickfix", diagnostic, edit });

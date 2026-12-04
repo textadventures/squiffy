@@ -601,6 +601,15 @@ describe("completion", () => {
             expect(await labels("{{!-- if sc")).toEqual([]);
             expect(await labels("{{/if sc")).toEqual([]);
             expect(await labels("{{score}} and sc")).toEqual([]);
+            expect(await labels("{{!-- {{#if sc")).toEqual([]);
+            expect(await labels("{{!-- a --}} {{#if sc")).toEqual(all(2));
+            // Only a {{ on the same line: not after one left open on an earlier line
+            ls.updateFile("s.squiffy", "[[a]]:\n@set score = 1\n{{gold}\nThe sc");
+            expect(await ls.getCompletions("s.squiffy", { line: 3, character: 6 })).toEqual([]);
+            // A name the cursor's in the middle of is replaced whole
+            ls.updateFile("s.squiffy", "[[a]]:\n@set score = 1\n@set hero.hp = 3\n@set has_key\n{{#if scre > 1}}");
+            const [item] = (await ls.getCompletions("s.squiffy", { line: 4, character: 8 })).filter(i => i.label == "score");
+            expect([item.range.start.character, item.range.end.character]).toEqual([6, 10]);
         });
 
         test("not ( in text, a link or a comment", async () => {
