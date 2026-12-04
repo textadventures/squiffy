@@ -42,7 +42,7 @@ The story can change the title at any time with `{{headertitle}}`. For example, 
 
 `{{headertitle ""}}` hides the title. `{{headertitle}}` by itself changes it back to the story's `@title`, or to no title if `headerTitle` is not on. The Back button and saved games put the title back as it was. If the title is too long for the space next to the buttons, as on a phone, it ends with "…".
 
-The editor's preview shows the title too. A story shared as a link also shows it, and shows the story's `@title` there also without `headerTitle`.
+The editor's preview shows the title too. A story shared as a link always shows the story's `@title` there, even without `headerTitle`.
 
 <Screenshot name="player" alt="The game show from the Examples, as players see it: the story, a scoreboard panel beside it, and buttons above it for the prizes, help, going back, saving, restarting, settings and sound" caption="The game show from the Examples has a scoreboard panel beside the story, and buttons for its prizes, help and settings." />
 
@@ -62,9 +62,9 @@ A published story has a **Back** button. With it, the player can undo their choi
 
 A published story has a **Save** button, which opens the player's list of saved games. The player can save as many times as they want, and give each save a name if they want. Later, they can load, overwrite, rename or delete their saves. A save without a name shows the start of the text that the player was reading, or the heading at its start. The player can also save the game to a file, and load it from a file. They can do this to keep it safe, or to continue in a different browser.
 
-The player's browser keeps the saved games, separately for each story. They are in addition to the automatic save, with which the player can close the page and continue from the same place. When the player loads a saved game, it replaces the automatic save.
+The player's browser keeps the saved games, separately for each story. They are in addition to the automatic save, which lets the player close the page and continue later from the same place. When the player loads a saved game, it replaces the automatic save.
 
-The story does not load a saved game from a different story, and it tells the player why. Squiffy identifies the story by its [`id`](/project-file/#id). A story without an `id` loads all saved games. So if your story has no `id`, give it one. Any text is correct, if no other story has it.
+The story does not load a saved game from a different story, and it tells the player why. Squiffy identifies the story by its [`id`](/project-file/#id). A story without an `id` loads all saved games. So if your story has no `id`, give it one. The `id` can be any text that no other story uses.
 
 If you publish a new version of your story, players can still load their saved games. They continue with the new version from the same place. If their section is not in the new version, the story starts again from the beginning, and keeps their attributes.
 
@@ -82,7 +82,7 @@ To remove the Save button, set `saveButton` to `false`. A `{{saves}}` link still
 
 ## Panels
 
-A panel shows a passage that the player can always see or open, such as the player's stats, their inventory, a map or some help. The story renders it again each time that the story moves on, so it is always up to date. To add panels:
+A panel shows a passage that the player can always see or open, such as the player's stats, their inventory, a map or some help. Squiffy shows it again each time that the story moves on, so it is always up to date. To add panels:
 
 1. In the [master section](/basic-concepts/#master-sections-and-passages), `[[]]:`, write each panel's text as a passage:
 
@@ -125,13 +125,13 @@ A panel only shows its passage. It does not change the story:
 - The passage's `@set` and JavaScript do not run.
 - Its links do not work.
 
-When the player opens a panel, it is not a move, so Back does not go back to it. If a side panel's text is empty, the page hides it. So `{{#if}}` can hide a side panel until it has something to show.
+Opening a panel is not a move, so Back does not go back to it. If a side panel's text is empty, the page hides it. So `{{#if}}` can hide a side panel until it has something to show.
 
 To change how panels look, see [Panels](/styling/#panels) in Styling.
 
 ## Player settings
 
-Settings are options that the player can change at any time. For example, the size of the text, content warnings, or how fast text comes on the screen. You choose what they are, and your story reads what the player chose. List them under `settings`:
+Settings are options that the player can change at any time, such as text size, content warnings, or text speed. You choose what they are, and your story reads what the player chose. List them under `settings`:
 
 <Sample script={settings} files={{ "squiffy.json": settingsJson }}></Sample>
 
@@ -163,7 +163,7 @@ Your story reads a setting as `settings.` and its name, as it reads other [attri
 {{#if settings.speed > 3}}The storm comes quickly.{{else}}The storm gathers slowly.{{/if}}
 ```
 
-Settings belong to the player, not to the game. Your story can read them, but cannot change them. Going back, a restart or loading a [saved game](#saved-games) does not change them. The player's browser remembers them for your story, as it remembers the light or dark theme. A change has an effect on text that the story shows after it, on [panels](#panels), and on [`{{live "settings.speed"}}`](/dynamic-text/#live). Text that is already on the screen does not change.
+Settings belong to the player, not to the game. Your story can read them, but cannot change them. Going back, a restart or loading a [saved game](#saved-games) does not change them. The player's browser remembers them for your story, as it remembers the light or dark theme. A change affects text that the story shows after it, on [panels](#panels), and on [`{{live "settings.speed"}}`](/dynamic-text/#live). Text that is already on the screen does not change.
 
 ### Styling with settings
 

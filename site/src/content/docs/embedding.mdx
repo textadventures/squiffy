@@ -166,14 +166,14 @@ The runtime uses it for:
 - `src`, `srcset` and `poster` attributes, so images, audio, video and `<source>` elements
 - `url(...)` in inline `style` attributes, also in `{{#animate}}` blocks
 
-It gets the path as the story has it, with any `%20`-style encoding decoded. To keep a path as it is, return it with no change.
+The function gets the path as it is in the story, with any `%20`-style encoding decoded. To keep a path as it is, return it with no change.
 
 The runtime does not use it for:
 - absolute URLs (`http:`, `https:`, `data:`, `blob:` and other schemes), or protocol-relative URLs (`//example.com/...`)
 - links (`href`)
 - `<style>` elements and stylesheets
 
-When the player comes back to a saved story, the runtime resolves its saved text again. So URLs that last for only one session, such as `blob:` URLs, still work.
+When the player comes back to a saved story, the runtime calls `resolveAssetUrl` again for the saved text. So URLs that last for only one session, such as `blob:` URLs, still work.
 
 ## API methods
 
@@ -273,7 +273,7 @@ statusElement.innerHTML = squiffyApi.renderPassage('status');
 
 ### isMuted() and setMuted(muted)
 
-Get and set whether the story's [music and sounds](/images-and-files/#music-and-sound) are muted, for a mute button. With `persist` on, the story remembers it, and a restart does not change it.
+`isMuted()` returns whether the story's [music and sounds](/images-and-files/#music-and-sound) are muted, and `setMuted()` mutes or unmutes them. Use them for a mute button. With `persist` on, the story remembers this setting, and a restart does not change it.
 
 ```javascript
 muteButton.addEventListener('click', () => {
@@ -348,7 +348,7 @@ The browser keeps the saves in its IndexedDB, under the page's path. These optio
 
 | Option | Description |
 |---|---|
-| `key` | Which story the saves are for, if it is not the page's path. The published page gives the story's [`id`](/project-file/#id), so its saves stay the same at any address |
+| `key` | Which story the saves are for, if it is not the page's path. The published page gives the story's [`id`](/project-file/#id), so the saves still work if you move the story to a different address |
 | `slots` | A different place to keep the saves: an object with `list`, `get`, `add`, `overwrite`, `rename` and `delete` methods, as the runtime's `memorySaveSlots()` has |
 | `strings` | The dialog's text, using the [names in `squiffy.json`](/buttons-panels-settings/#the-pages-text-in-another-language) |
 | `fileName` | The name Save to file gives the file, before `.squiffy-save`. The page's title by default |
@@ -450,7 +450,7 @@ squiffyApi.on('storyUpdated', () => {
 
 ### sound
 
-Fired when music or a sound starts to play, also when it is muted:
+Fired when music or a sound starts to play, even when it is muted:
 
 ```javascript
 squiffyApi.on('sound', () => {

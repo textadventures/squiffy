@@ -12,7 +12,7 @@ A story with choices has many ways through it. When you work on one way, it is e
 | Play the story as you write it | **Run** in the [editor](/editor/#testing-your-story), or `--serve` from the [command line](/cli/#http-server) |
 | Test one scene without playing up to it | [Starting at a later section](#starting-at-a-later-section) |
 | Find broken links, sections nobody can reach and dead ends | The editor's underlines and its problems list, or [`--check`](/cli/#checking-a-story) |
-| Find problems on routes that you possibly would not try | [`--random`](/cli/#playing-at-random) |
+| Find problems on routes that you might not think to try | [`--random`](/cli/#playing-at-random) |
 | Check that a route still goes the same way after a change | [Playthrough tests](/cli/#testing-a-story) |
 
 An [AI agent](/writing-with-ai/) can also do all of these for you.
@@ -61,9 +61,9 @@ But the story does not set the attributes that the player gets on the way to the
 
 Start at that section, and you are in the vault with the key.
 
-You can test in the editor's preview, VS Code's preview or a story served by `--serve`. There, if `{{name}}` shows an attribute that is not set, you see a faint `{{name}}`. So you can see what a scene does not have. Players never see this. In the published story, it shows nothing.
+You can test in the editor's preview, VS Code's preview or a story served by `--serve`. There, if `{{name}}` refers to an attribute that the story has not set, the preview shows `{{name}}` faintly. So you can see which attributes a scene needs. Players never see this. In the published story, it shows nothing.
 
-`@test` tells Squiffy that the section is for testing, so nothing in the story must link to it. The editor and `--check` do not warn that the player [cannot get to it](/cli/#checking-a-story). [`--random`](/cli/#playing-at-random) does not expect to go to it. The flag button lists `@test` sections first.
+`@test` tells Squiffy that the section is for testing, so the rest of the story does not need a link to it. The editor and `--check` do not warn that the player [cannot get to it](/cli/#checking-a-story). [`--random`](/cli/#playing-at-random) does not expect to go to it. The flag button lists `@test` sections first.
 
 A `@test` section can link to other sections. So one `@test` section can be a list of shortcuts:
 
@@ -75,9 +75,9 @@ A `@test` section can link to other sections. So one `@test` section can be a li
 - [[The last scene]](rooftop at night)
 ```
 
-Sections marked with `@test` are [not in the published story](#when-you-publish), so players never see them. The story itself must not go to one. A section that is not for testing can link to a `@test` section, embed it or go to it. Then the editor and `--check` warn you, because that does not work in the published story.
+Sections marked with `@test` are [not in the published story](#when-you-publish), so players never see them. The story itself must not go to one. If a section that is not for testing links to a `@test` section, embeds it or goes to it, the editor and `--check` warn you. That does not work in the published story.
 
-In a browser, you can also set some attributes on the address, and not write a section. Add `&set=` for each attribute. Write it as you write it after [`@set`](/attributes/#using-directives):
+In a browser, you can also set some attributes on the address, without writing a section. Add `&set=` for each attribute. Write each one as you would write it after [`@set`](/attributes/#using-directives):
 
 ```text
 http://localhost:8282/?start=the vault&set=has_key&set=score=5
