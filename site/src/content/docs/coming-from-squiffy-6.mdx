@@ -3,15 +3,15 @@ title: Coming from Squiffy 6
 description: Opening a Squiffy 6 story in Squiffy 7, and what's changed
 ---
 
-Squiffy 6 stories still work in Squiffy 7, and the editor and the command-line tool can convert them to Squiffy 7's rules for you. This page covers what's different. For everything that's new, see [What's new in Squiffy 7](/whats-new/).
+Squiffy 6 stories still work in Squiffy 7. The editor and the command-line tool can convert them to Squiffy 7's rules for you. This page tells you what is different. For everything that is new, see [What's new in Squiffy 7](/whats-new/).
 
 If you had unsaved work in the Squiffy 6 editor, the home page offers to open it.
 
-The Squiffy 6 editor opened and saved a single `.squiffy` file. To edit a story's file where it is, open the folder it's in. Otherwise, use **Open file** to copy it into your browser.
+The Squiffy 6 editor opened and saved one `.squiffy` file. To edit a story's file where it is, open the folder that it is in. Or use **Open file** to copy it into your browser.
 
 ## Setting attributes
 
-In Squiffy 6, text in `@set` and link assignments didn't need quotes, and another attribute was written with an `@`. A story with a [`squiffy.json`](/project-file/), which every story made in the Squiffy 7 editor has, uses the new rules:
+In Squiffy 6, text in `@set` and link assignments did not need quotes, and you wrote a different attribute with an `@`. A story with a [`squiffy.json`](/project-file/) uses the new rules. Every story made in the Squiffy 7 editor has a `squiffy.json`.
 
 | Squiffy 6 | Squiffy 7 |
 |-----------|-----------|
@@ -21,21 +21,26 @@ In Squiffy 6, text in `@set` and link assignments didn't need quotes, and anothe
 
 Numbers, `true` and `false`, `@set has_key`, `@set not has_key`, `:=`, `@inc` and `@dec` are the same in both.
 
-A story without a `squiffy.json` keeps the Squiffy 6 rules, so it works unchanged. When a story gets a `squiffy.json`, its assignments are converted:
+A story without a `squiffy.json` keeps the Squiffy 6 rules, so it works with no changes. When a story gets a `squiffy.json`, Squiffy converts its assignments:
 
-- **Editor:** opening a Squiffy 6 file in the browser converts it, and so does adding a `squiffy.json` to a folder (when you add a second file, or use the story map). Open files are changed in the editor, so you can use Undo.
+- **Editor:** the editor converts a Squiffy 6 file when you open it in the browser. It also converts a story when it adds a `squiffy.json` to its folder. This happens when you add a second file, or use the story map. The editor changes open files itself, so you can use Undo.
 - **CLI:** run with `--convert-v6`, which converts the story and adds a `squiffy.json`. See [Converting from Squiffy 6](/cli/#converting-from-squiffy-6).
 
-Anything that can't be converted exactly, such as text with both kinds of quote in it, is left as it is and listed so you can change it by hand. In a story with a `squiffy.json`, the editor underlines assignments that still look like Squiffy 6, with a quick fix: an attribute written as `@score`, and text without quotes, such as `@set greeting = Hello there`, or `@set weapon = sword` when there's no attribute called `sword`.
+If Squiffy cannot convert something exactly, such as text with both types of quote in it, it does not change it. It lists it, so you can change it by hand.
+
+In a story with a `squiffy.json`, the editor underlines assignments that still look like Squiffy 6, and gives a quick fix. These are:
+- an attribute written as `@score`
+- text without quotes, such as `@set greeting = Hello there`
+- `@set weapon = sword` when there is no attribute called `sword`
 
 ## The `turns` attribute
 
-Squiffy 7 counts the links the player clicks in an attribute called [`turns`](/attributes/#counting-turns). If your story keeps its own count called `turns`, for example with `@inc turns` in a master section, Squiffy now adds to it as well, so your count will go up twice as fast. You can take your own counting out and use Squiffy's, or rename your attribute. The editor underlines anywhere a story sets `turns`.
+Squiffy 7 counts the links that the player clicks in an attribute called [`turns`](/attributes/#counting-turns). Your story can keep its own count called `turns`, for example with `@inc turns` in a master section. Then Squiffy also adds to it, so your count goes up twice as fast. Remove your own count and use Squiffy's, or rename your attribute. The editor underlines each place where a story sets `turns`.
 
 ## The `previous` and `previous_section` attributes
 
-Squiffy 7 keeps the section or passage the player saw before this one in [`previous`, and the section they were in before this one in `previous_section`](/attributes/#where-the-player-came-from). It changes them every time the player moves on, so if your story has its own attributes with either name, rename them. The editor underlines anywhere a story sets them.
+Squiffy 7 keeps the section or passage that the player saw before this one in [`previous`, and the section that they were in before this one in `previous_section`](/attributes/#where-the-player-came-from). It changes them each time that the player moves on. So if your story has its own attributes with these names, rename them. The editor underlines each place where a story sets them.
 
 ## Starting the story
 
-In Squiffy 6, an `@import` above the main file's first section made the story begin in the imported file. Squiffy 7 begins in the main file. If your story relied on the old behaviour, choose the start section with [`@start`](/basic-concepts/#set-the-start-section).
+In Squiffy 6, an `@import` above the main file's first section made the story start in the imported file. Squiffy 7 starts in the main file. If your story needs the old behaviour, choose the start section with [`@start`](/basic-concepts/#set-the-start-section).
