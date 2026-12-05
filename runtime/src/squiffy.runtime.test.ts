@@ -1581,18 +1581,18 @@ One item: {{random "only"}}.`);
 });
 
 test("random with an array and items, or an empty array (#720)", async () => {
-    const mixed = await initScript(`{{random (array "a") "a" set="choice"}}. Empty: ({{random (array)}}).`);
+    const mixed = await initScript("{{random (array \"a\") \"a\" set=\"choice\"}}. Empty: ({{random (array)}}).");
     expect(mixed.squiffyApi.get("choice")).toBe("a");
     expect(mixed.element.textContent).toContain("a. Empty: ().");
 });
 
 test("random with no items says what it needs (#720)", async () => {
-    const { element } = await initScript(`{{random}}`);
+    const { element } = await initScript("{{random}}");
     expect(element.textContent).toContain("random needs some items to choose from");
 });
 
 test("random with words without quotes says to quote them (#720)", async () => {
-    const { element } = await initScript(`{{random sunny cloudy}}`);
+    const { element } = await initScript("{{random sunny cloudy}}");
     expect(element.textContent).toContain("put them in quotes");
 });
 
