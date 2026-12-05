@@ -10,8 +10,18 @@ export function RandomPlugin() : SquiffyPlugin {
             // {{random "a" "b"}}, which is easy to write by mistake for the first (#720)
             squiffy.registerHelper("random", (...args: unknown[]) => {
                 const options = args.pop() as HelperOptions;
-                const items = (args.length == 1 && Array.isArray(args[0]) ? args[0] : args) as (string | SafeString)[];
-                const stringItems = items.map(i => i.toString());
+                if (!args.length) {
+                    throw new Error("random needs some items to choose from, such as {{random \"heads\" \"tails\"}}");
+                }
+                // Arrays are flattened, so they can be given with items too. An array that's empty,
+                // such as a list of passages with a tag that none has yet, gives nothing.
+                const items = args.flat() as (string | SafeString | undefined | null)[];
+                if (items.some(i => i === undefined || i === null)) {
+                    // A word without quotes is an attribute's name, and this one isn't set
+                    throw new Error("random was given an attribute that isn't set. To choose from words, put them in quotes: {{random \"heads\" \"tails\"}}");
+                }
+                if (!items.length) return "";
+                const stringItems = items.map(i => i!.toString());
                 const randomIndex = Math.floor(Math.random() * stringItems.length);
                 const item = stringItems[randomIndex];
 
