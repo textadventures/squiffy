@@ -7,12 +7,33 @@ function arraysEqual(a: string[] | undefined, b: string[] | undefined): boolean 
     return a.every((val, idx) => val === b[idx]);
 }
 
+// The parts of a section's or passage's text that make its links: the link helpers, and the
+// block helpers ({{#if}}, {{else}}...) that choose which are shown, if it has any links (#720).
+// From its source, not as it's drawn, which depends on the attributes as they are now.
+const HAS_LINK = /\{\{\s*(section|passage)\b|data-(section|passage)=/;
+const LINK_PART = /\{\{\s*(section|passage)\b[^}]*\}\}|\{\{~?\s*([#/^][^}]*|else\b[^}]*)\}\}|<a\b[^>]*\bdata-(section|passage)=[^>]*>/g;
+export function linkSource(text: string | undefined): string {
+    if (!text || !HAS_LINK.test(text)) return "";
+    return (text.match(LINK_PART) ?? []).join("\n");
+}
+
+// For each section or passage on the screen whose text was changed, the links in its source when
+// it was shown, and now
+export type LinkSources = WeakMap<Element, { shown: string; now: string }>;
+
 export function updateStory(oldStory: Story,
                             newStory: Story,
                             outputElement: HTMLElement,
                             processText: (text: string, section: Section) => string,
                             disableLink: (link: Element) => void,
-                            processAttributes: (attributes: string[]) => void) {
+                            processAttributes: (attributes: string[]) => void,
+                            linkSources: LinkSources) {
+
+    function noteLinks(element: Element, oldText: string | undefined, newText: string | undefined) {
+        const entry = linkSources.get(element) ?? { shown: linkSource(oldText), now: "" };
+        entry.now = linkSource(newText);
+        linkSources.set(element, entry);
+    }
 
     function safeQuerySelector(name: string) {
         return name.replace(/'/g, "\\'");
@@ -83,6 +104,7 @@ export function updateStory(oldStory: Story,
                 if (textChanged || attributesChanged) {
                     // Re-render text (attributes may affect text output via helpers)
                     for (const element of elements) {
+                        noteLinks(element, oldSection.text, newSection.text);
                         updateElementTextPreservingDisabledPassageLinks(element, processText(newSection.text || "", newSection));
                     }
                 }
@@ -116,6 +138,7 @@ export function updateStory(oldStory: Story,
                 if (textChanged || attributesChanged) {
                     // Re-render text (attributes may affect text output via helpers)
                     for (const element of elements) {
+                        noteLinks(element, oldPassage.text, newPassage.text);
                         updateElementTextPreservingDisabledPassageLinks(element, processText(newPassage.text || "", newStory.sections[existingSection]));
                     }
                 }

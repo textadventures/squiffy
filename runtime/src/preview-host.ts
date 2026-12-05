@@ -12,10 +12,10 @@
 //     await preview.load({ js: await result.getJs() }, { startAt: { section: "kitchen" } });
 
 import {
-    Envelope, HostMessage, isEnvelope, PREVIEW_CHANNEL, PreviewAssets, PreviewControls, PreviewMessage, PreviewStory, PreviewTheme, StartAt,
+    Envelope, HostMessage, isEnvelope, PREVIEW_CHANNEL, PreviewAssets, PreviewControls, PreviewMessage, PreviewStory, PreviewTheme, RestartReason, StartAt,
 } from "./preview-protocol.js";
 
-export type { HostMessage, PreviewAssets, PreviewControls, PreviewMessage, PreviewStory, PreviewTheme, StartAt } from "./preview-protocol.js";
+export type { HostMessage, PreviewAssets, PreviewControls, PreviewMessage, PreviewStory, PreviewTheme, RestartReason, StartAt } from "./preview-protocol.js";
 export { PREVIEW_CHANNEL } from "./preview-protocol.js";
 
 // How the host talks to the preview page
@@ -42,6 +42,9 @@ export interface PreviewHandlers {
     // The reader clicked the edit button (see setControls)
     onEditRequested?(): void;
     onRuntimeError?(message: string, stack?: string): void;
+    // A hot update was shown. restartNeeded says if the story is still out of date until it starts
+    // again: its scripts have changed, or a section the player has left has new links (#720).
+    onUpdated?(restartNeeded?: RestartReason): void;
 }
 
 export interface PreviewHost {
@@ -51,8 +54,9 @@ export interface PreviewHost {
     // isn't set as a faint {{name}}, in place of nothing: for the author, not a reader (#712).
     load(story: PreviewStory, options?: { startAt?: StartAt; showUnsetNames?: boolean }): void;
     // Hot-updates the running story, keeping its state. css, if given, replaces the story's own
-    // stylesheets; its scripts only change with load().
-    update(js: string, css?: string[]): void;
+    // stylesheets; its scripts only change with load(), but if they're given, onUpdated says
+    // when they've changed.
+    update(js: string, css?: string[], scripts?: string[]): void;
     restart(): void;
     back(): void;
     // Sets the assets the story can use. Send these before load().
@@ -182,6 +186,9 @@ export function createPreviewHost(channel: PreviewChannel, handlers: PreviewHand
             case "runtimeError":
                 handlers.onRuntimeError?.(message.message, message.stack);
                 break;
+            case "updated":
+                handlers.onUpdated?.(message.restartNeeded);
+                break;
         }
     });
 
@@ -205,7 +212,7 @@ export function createPreviewHost(channel: PreviewChannel, handlers: PreviewHand
                 ...(options.showUnsetNames ? { showUnsetNames: true } : {}),
             });
         },
-        update: (js, css) => send({ type: "update", js, ...(css ? { css } : {}) }),
+        update: (js, css, scripts) => send({ type: "update", js, ...(css ? { css } : {}), ...(scripts ? { scripts } : {}) }),
         restart: () => send({ type: "restart" }),
         back: () => send({ type: "back" }),
         setAssets: value => {

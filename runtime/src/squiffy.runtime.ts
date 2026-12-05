@@ -1,11 +1,11 @@
-import { SquiffyApi, SquiffyInitOptions, SquiffyScriptApi, SquiffyScriptEvent, Story, Section, Passage, StartAt, SavedGame, LoadSaveResult, TagFilter } from "./types.js";
+import { SquiffyApi, SquiffyInitOptions, SquiffyScriptApi, SquiffyScriptEvent, Story, Section, Passage, StartAt, SavedGame, LoadSaveResult, TagFilter, UpdateResult } from "./types.js";
 import { listPassages, listSections, tagsOf } from "./storyLists.js";
 import { TextProcessor, afterClear, errorHtml } from "./textProcessor.js";
 import { toNumber } from "./numbers.js";
 import { Emitter, SquiffyEventMap } from "./events.js";
 import { State, moveStoredProgress } from "./state.js";
 import { checkSegment, readTarget, Target } from "./paths.js";
-import { updateStory } from "./updater.js";
+import { LinkSources, updateStory } from "./updater.js";
 import { PluginManager } from "./pluginManager.js";
 import { Plugins } from "./plugins/index.js";
 import { LinkHandler } from "./linkHandler.js";
@@ -24,7 +24,7 @@ import { PlayerSettings } from "./playerSettings.js";
 import { applyUndoChange, undoEntry, UndoChange } from "./undoChanges.js";
 
 export type { StartAt, SquiffyInitOptions, Story } from "./types.js";
-export type { SquiffyApi, SquiffyScriptApi, SquiffyScriptEvent, SavedGame, LoadSaveResult, PlayerSetting, PlayerSettingOption, SettingValue } from "./types.js";
+export type { SquiffyApi, UpdateResult, SquiffyScriptApi, SquiffyScriptEvent, SavedGame, LoadSaveResult, PlayerSetting, PlayerSettingOption, SettingValue } from "./types.js";
 export type { SquiffyEventHandler, SquiffyEventMap } from "./events.js";
 export { createSavesDialog, formatSaveTime, SAVES_STRINGS, SAVE_FILE_EXTENSION } from "./savesDialog.js";
 export type { SavesDialog, SavesDialogOptions, SavesStringName } from "./savesDialog.js";
@@ -1277,10 +1277,10 @@ export const init = async (options: SquiffyInitOptions): Promise<SquiffyApi> => 
         },
     };
 
-    function update(newStory: Story) {
+    function update(newStory: Story): UpdateResult {
         if (newStory.start != story.start) {
             startAgain(newStory);
-            return;
+            return { linksNeedRestart: false };
         }
 
         // Switch to the new story before re-rendering, so that text processing (e.g. {{embed}})
@@ -1309,13 +1309,13 @@ export const init = async (options: SquiffyInitOptions): Promise<SquiffyApi> => 
             }
         };
 
-        updateStory(oldStory, newStory, outputElement, processTextInSection, disableLink, (attrs) => processAttributes(attrs));
+        updateStory(oldStory, newStory, outputElement, processTextInSection, disableLink, (attrs) => processAttributes(attrs), linkSources);
 
         // Every section on the screen has gone, such as the one the story was started at, which
         // has been renamed or deleted, so there's nowhere to carry on from: start again
         if (!lastSectionElement()) {
             startAgain(newStory);
-            return;
+            return { linksNeedRestart: false };
         }
 
         setCurrentSectionElement();
@@ -1324,6 +1324,24 @@ export const init = async (options: SquiffyInitOptions): Promise<SquiffyApi> => 
         // The {{#every}}s shown again start again
         everyTimers.sync();
         emitter.emit("storyUpdated", {});
+        return { linksNeedRestart: linksChangedInPast() };
+    }
+
+    // For update(): the links in the source of each section or passage on the screen, as they
+    // were when it was shown and as they are now
+    const linkSources: LinkSources = new WeakMap();
+
+    // Whether the links of a section the player has left are different in its source from when it
+    // was shown, so the new ones can only be followed by starting again (#720). Text cleared from
+    // the screen doesn't count.
+    function linksChangedInPast() {
+        for (const element of outputElement.querySelectorAll("[data-source]")) {
+            const sources = linkSources.get(element);
+            if (!sources || sources.shown == sources.now) continue;
+            if (element.closest(".squiffy-clear-stack")) continue;
+            if (element.closest(".squiffy-output-section") !== currentSectionElement) return true;
+        }
+        return false;
     }
 
     // A master section passage for a panel or dialog (#14, #443): rendered with the attributes as

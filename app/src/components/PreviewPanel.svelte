@@ -5,7 +5,7 @@
     // Restart starts it again from where it was last run from. The story's images and other assets
     // are sent as Blobs, since a sandboxed frame can't load the editor's own blob: URLs (#307).
     import { onMount, tick } from "svelte";
-    import type { PreviewHost, StartAt } from "squiffy-runtime/preview-host";
+    import type { PreviewHost, RestartReason, StartAt } from "squiffy-runtime/preview-host";
     import type { CompiledStory } from "#lib/language/protocol.js";
     import { get } from "svelte/store";
     import { theme } from "#lib/theme-store.js";
@@ -92,6 +92,8 @@
     let canGoBack = $state(false);
     let compileErrors = $state<string[] | null>(null);
     let runtimeError = $state<string | null>(null);
+    // An edit the hot update can't show, until the story starts again (#720)
+    let restartNeeded = $state<RestartReason | null>(null);
     // The story's attributes as it sets them, as the 6.x editor's debugger logs them
     let attributes = $state<Record<string, unknown>>({});
     let attributesOpen = $state(false);
@@ -189,6 +191,11 @@
                 onRuntimeError: message => {
                     runtimeError = message;
                 },
+                // Each update says whether the story is still out of date, so the bar goes when an
+                // edit is undone
+                onUpdated: reason => {
+                    restartNeeded = reason ?? null;
+                },
             });
             // The story follows the editor's Light, Dark or Match system setting, and changing that
             // setting undoes the preview's own light/dark button
@@ -225,6 +232,7 @@
         }
         compileErrors = null;
         runtimeError = null;
+        restartNeeded = null;
         attributes = {};
         canGoBack = false;
         following = false;
@@ -256,8 +264,9 @@
             }
             compileErrors = null;
             // With the story's stylesheets, so a CSS change shows without a restart. Its scripts
-            // can't be swapped into a running story, so those only change on Run or Restart.
-            host.update(result.js, result.css);
+            // can't be swapped into a running story, so those only change on Run or Restart: the
+            // preview says when they've changed (onUpdated), to show the Restart bar.
+            host.update(result.js, result.css, result.scripts);
         });
         return updateQueue;
     }
@@ -367,6 +376,15 @@
             <TriangleAlert size={14} class="shrink-0 mt-0.5" />
             <p class="flex-1 font-mono">{runtimeError}</p>
             <button type="button" class="btn-icon btn-icon-sm" aria-label="Dismiss" onclick={() => { runtimeError = null; }}><X size={12} /></button>
+        </div>
+    {/if}
+    {#if restartNeeded && !compileErrors}
+        <div role="status" class="flex items-center gap-2 px-3 py-1.5 text-xs bg-primary-50-950 text-primary-800-200 border-b border-surface-200-800">
+            <p class="flex-1">{restartNeeded === "scripts"
+                ? "The story's scripts have changed. Restart to run the new ones."
+                : "You changed a link the story has gone past. Restart to follow it."}</p>
+            <button type="button" class="btn btn-xs preset-filled-primary-500" onclick={() => run(startAt)}>Restart</button>
+            <button type="button" class="btn-icon btn-icon-sm" aria-label="Dismiss" onclick={() => { restartNeeded = null; }}><X size={12} /></button>
         </div>
     {/if}
     <!-- The story's own page, which paints its own background in light or dark mode -->
