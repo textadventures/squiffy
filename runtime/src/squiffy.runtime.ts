@@ -5,14 +5,14 @@ import { toNumber } from "./numbers.js";
 import { Emitter, SquiffyEventMap } from "./events.js";
 import { State, moveStoredProgress } from "./state.js";
 import { checkSegment, readTarget, Target } from "./paths.js";
-import { updateStory } from "./updater.js";
+import { LinkSources, updateStory } from "./updater.js";
 import { PluginManager } from "./pluginManager.js";
 import { Plugins } from "./plugins/index.js";
 import { LinkHandler } from "./linkHandler.js";
 import { Animation } from "./animation.js";
 import { imports } from "./import.js";
 import { areInputsValid, setupInputValidation } from "./inputValidation.js";
-import { focusIsIn, focusNewText, hasNewKey, holdFocus, inactiveLinkKeys, isLinkActive, setLinkActive, syncLinkStates } from "./linkStates.js";
+import { focusIsIn, focusNewText, holdFocus, isLinkActive, setLinkActive, syncLinkStates } from "./linkStates.js";
 import { createAssetHtmlResolver, isAbsolute } from "./assets.js";
 import { Sound, DEFAULT_FADE } from "./sound.js";
 import { EveryTimers } from "./every.js";
@@ -1282,7 +1282,6 @@ export const init = async (options: SquiffyInitOptions): Promise<SquiffyApi> => 
             startAgain(newStory);
             return { linksNeedRestart: false };
         }
-        const linksBefore = inactiveLinkKeys(outputElement, currentSectionElement);
 
         // Switch to the new story before re-rendering, so that text processing (e.g. {{embed}})
         // sees sections that were added in this update.
@@ -1310,7 +1309,7 @@ export const init = async (options: SquiffyInitOptions): Promise<SquiffyApi> => 
             }
         };
 
-        updateStory(oldStory, newStory, outputElement, processTextInSection, disableLink, (attrs) => processAttributes(attrs));
+        updateStory(oldStory, newStory, outputElement, processTextInSection, disableLink, (attrs) => processAttributes(attrs), linkSources);
 
         // Every section on the screen has gone, such as the one the story was started at, which
         // has been renamed or deleted, so there's nowhere to carry on from: start again
@@ -1325,7 +1324,24 @@ export const init = async (options: SquiffyInitOptions): Promise<SquiffyApi> => 
         // The {{#every}}s shown again start again
         everyTimers.sync();
         emitter.emit("storyUpdated", {});
-        return { linksNeedRestart: hasNewKey(linksBefore, inactiveLinkKeys(outputElement, currentSectionElement)) };
+        return { linksNeedRestart: linksChangedInPast() };
+    }
+
+    // For update(): the links in the source of each section or passage on the screen, as they
+    // were when it was shown and as they are now
+    const linkSources: LinkSources = new WeakMap();
+
+    // Whether the links of a section the player has left are different in its source from when it
+    // was shown, so the new ones can only be followed by starting again (#720). Text cleared from
+    // the screen doesn't count.
+    function linksChangedInPast() {
+        for (const element of outputElement.querySelectorAll("[data-source]")) {
+            const sources = linkSources.get(element);
+            if (!sources || sources.shown == sources.now) continue;
+            if (element.closest(".squiffy-clear-stack")) continue;
+            if (element.closest(".squiffy-output-section") !== currentSectionElement) return true;
+        }
+        return false;
     }
 
     // A master section passage for a panel or dialog (#14, #443): rendered with the attributes as

@@ -563,8 +563,8 @@ export function createPreview(options: PreviewOptions) {
                         // The scripts first, as Restart is the only way to see those at all
                         const scriptsChanged = message.scripts
                             && (message.scripts.length != scriptTexts.length || message.scripts.some((s, i) => s != scriptTexts[i]));
-                        if (scriptsChanged) send({ type: "restartNeeded", reason: "scripts" });
-                        else if (linksNeedRestart) send({ type: "restartNeeded", reason: "links" });
+                        const restartNeeded = scriptsChanged ? "scripts" : linksNeedRestart ? "links" : undefined;
+                        send({ type: "updated", ...(restartNeeded ? { restartNeeded } : {}) });
                     }
                     break;
                 case "restart":

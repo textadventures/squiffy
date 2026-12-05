@@ -42,9 +42,9 @@ export interface PreviewHandlers {
     // The reader clicked the edit button (see setControls)
     onEditRequested?(): void;
     onRuntimeError?(message: string, stack?: string): void;
-    // An update can't all be shown without starting the story again: the story's scripts have
-    // changed, or it has a new link where the player can't click it (#720)
-    onRestartNeeded?(reason: RestartReason): void;
+    // A hot update was shown. restartNeeded says if the story is still out of date until it starts
+    // again: its scripts have changed, or a section the player has left has new links (#720).
+    onUpdated?(restartNeeded?: RestartReason): void;
 }
 
 export interface PreviewHost {
@@ -54,7 +54,7 @@ export interface PreviewHost {
     // isn't set as a faint {{name}}, in place of nothing: for the author, not a reader (#712).
     load(story: PreviewStory, options?: { startAt?: StartAt; showUnsetNames?: boolean }): void;
     // Hot-updates the running story, keeping its state. css, if given, replaces the story's own
-    // stylesheets; its scripts only change with load(), but if they're given, onRestartNeeded says
+    // stylesheets; its scripts only change with load(), but if they're given, onUpdated says
     // when they've changed.
     update(js: string, css?: string[], scripts?: string[]): void;
     restart(): void;
@@ -186,8 +186,8 @@ export function createPreviewHost(channel: PreviewChannel, handlers: PreviewHand
             case "runtimeError":
                 handlers.onRuntimeError?.(message.message, message.stack);
                 break;
-            case "restartNeeded":
-                handlers.onRestartNeeded?.(message.reason);
+            case "updated":
+                handlers.onUpdated?.(message.restartNeeded);
                 break;
         }
     });

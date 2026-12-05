@@ -4,7 +4,7 @@
 import * as vscode from "vscode";
 import type { BaseLanguageClient } from "vscode-languageclient";
 import { previewHtml } from "squiffy-runtime/preview-html";
-import { createPreviewHost, type PreviewChannel, type PreviewHost, type StartAt } from "squiffy-runtime/preview-host";
+import { createPreviewHost, type PreviewChannel, type PreviewHost, type RestartReason, type StartAt } from "squiffy-runtime/preview-host";
 import { PREVIEW_STORY, type PreviewStoryParams, type PreviewStoryResult } from "../protocol.js";
 import { isStoryFile, listFiles } from "./files.js";
 
@@ -35,9 +35,10 @@ export class Preview implements vscode.Disposable {
     readonly onDidVisit = this.visited.event;
     // The last place visited: a hot update reports the one that's showing again
     private lastPlace = "";
-    // Whether the author has been told that an edit shows only after Restart, since the story
-    // last started (#720)
-    private toldToRestart = false;
+    // What the author has been told shows only after Restart, since the story last started (#720)
+    private toldToRestart = new Set<RestartReason>();
+    // Where the story was last run from, for Restart
+    private startAt: StartAt | undefined;
 
     constructor(private client: BaseLanguageClient, log: vscode.OutputChannel) {
         this.log = log;
@@ -75,10 +76,10 @@ export class Preview implements vscode.Disposable {
         await this.run(startAt);
     }
 
-    // Loads the story again, from the start, so that a change to its scripts shows too: the page's
-    // own restart would carry on with the scripts it has
+    // Loads the story again, from where it was last run from, so that a change to its scripts
+    // shows too: the page's own restart would carry on with the scripts it has
     restart() {
-        if (this.host && this.storyUri) void this.run();
+        if (this.host && this.storyUri) void this.run(this.startAt);
     }
 
     private startedAgain() {
@@ -116,7 +117,7 @@ export class Preview implements vscode.Disposable {
         this.host = createPreviewHost(channel, {
             // A later ready means the webview reloaded the page and lost the story
             onReady: () => {
-                if (pageStarted && this.running) void this.run();
+                if (pageStarted && this.running) void this.run(this.startAt);
                 pageStarted = true;
             },
             onNavigated: (section, passage) => {
@@ -131,11 +132,11 @@ export class Preview implements vscode.Disposable {
                 this.log.appendLine(`Error: ${stack ?? message}`);
                 void vscode.window.showErrorMessage(`The story stopped with an error: ${notificationText(message)}`);
             },
-            // An edit the hot update can't show. Said once until the story starts again, as each
-            // edit after it would say it again.
-            onRestartNeeded: reason => {
-                if (this.toldToRestart) return;
-                this.toldToRestart = true;
+            // An edit the hot update can't show. Each is said once until the story starts again, as
+            // each edit after it would say it again.
+            onUpdated: reason => {
+                if (!reason || this.toldToRestart.has(reason)) return;
+                this.toldToRestart.add(reason);
                 const text = reason == "scripts"
                     ? "The story's scripts have changed. Restart the preview to run the new ones."
                     : "You changed a link the story has gone past. Restart the preview to follow it.";
@@ -170,8 +171,9 @@ export class Preview implements vscode.Disposable {
             this.showErrors(result.errors);
             return;
         }
+        this.startAt = startAt;
         this.log.clear();
-        this.toldToRestart = false;
+        this.toldToRestart.clear();
         this.startedAgain();
         await this.sendAssets();
         // An unset {{name}} shows faintly, for the author (#712)
@@ -196,7 +198,7 @@ export class Preview implements vscode.Disposable {
             if (!this.running) await this.run();
             // With the story's stylesheets, so a CSS change shows without a restart. Its scripts
             // can't be swapped into a running story, so those only change on Restart: the preview
-            // says when they've changed (onRestartNeeded).
+            // says when they've changed (onUpdated).
             else this.host?.update(result.js, result.css, result.scripts);
         });
     }

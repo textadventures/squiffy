@@ -191,9 +191,10 @@
                 onRuntimeError: message => {
                     runtimeError = message;
                 },
-                onRestartNeeded: reason => {
-                    // The scripts are the more important to say, as nothing of them shows
-                    if (restartNeeded !== "scripts") restartNeeded = reason;
+                // Each update says whether the story is still out of date, so the bar goes when an
+                // edit is undone
+                onUpdated: reason => {
+                    restartNeeded = reason ?? null;
                 },
             });
             // The story follows the editor's Light, Dark or Match system setting, and changing that
@@ -264,7 +265,7 @@
             compileErrors = null;
             // With the story's stylesheets, so a CSS change shows without a restart. Its scripts
             // can't be swapped into a running story, so those only change on Run or Restart: the
-            // preview says when they've changed, to show the Restart bar.
+            // preview says when they've changed (onUpdated), to show the Restart bar.
             host.update(result.js, result.css, result.scripts);
         });
         return updateQueue;

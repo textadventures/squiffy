@@ -52,8 +52,8 @@ export interface StartAt {
 }
 
 export interface UpdateResult {
-    // A link the player can't click was added or changed, in a section they've left or a passage
-    // link already clicked, so they can only follow it by starting again (#720)
+    // The links in the source of a section the player has left aren't the ones it was shown with,
+    // so they can only follow a new one by starting again (#720)
     linksNeedRestart: boolean;
 }
 

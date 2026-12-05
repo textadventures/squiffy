@@ -64,7 +64,7 @@ export type HostMessage =
     | { type: "load"; story: PreviewStory; startAt?: StartAt; showUnsetNames?: boolean }
     // Hot-updates the running story, keeping its state. css, if given, replaces the story's own
     // stylesheets. Its scripts can't be replaced in a running story: that needs a load. If they're
-    // given and aren't the ones it was loaded with, the page sends "restartNeeded".
+    // given and aren't the ones it was loaded with, "updated" says so.
     | { type: "update"; js: string; css?: string[]; scripts?: string[] }
     | { type: "restart" }
     | { type: "back" }
@@ -104,10 +104,10 @@ export type PreviewMessage =
     | { type: "editRequested" }
     // A section or passage was shown, or Back went to one
     | { type: "navigated"; section: string; passage?: string }
-    // An update can't all be shown without starting the story again (#720): its scripts have
-    // changed, or a link was added or changed where the player can't click it (in a section
-    // they've left, or a passage link already clicked). Sent after the update.
-    | { type: "restartNeeded"; reason: RestartReason }
+    // A hot update was shown. restartNeeded says if the story is still out of date until it
+    // starts again (#720): its scripts aren't the ones it was loaded with, or a section the player
+    // has left has links in its source that it wasn't shown with.
+    | { type: "updated"; restartNeeded?: RestartReason }
     // An error from the story's JavaScript or the runtime
     | { type: "runtimeError"; message: string; stack?: string };
 
