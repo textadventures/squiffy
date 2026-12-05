@@ -51,6 +51,12 @@ export interface StartAt {
     set?: string[];
 }
 
+export interface UpdateResult {
+    // A link the player can't click was added or changed, in a section they've left or a passage
+    // link already clicked, so they can only follow it by starting again (#720)
+    linksNeedRestart: boolean;
+}
+
 export interface SquiffyApi {
     // Starts the story: from startAt if it's given (ignoring any saved game), otherwise from the
     // saved game, or the story's start section.
@@ -59,7 +65,9 @@ export interface SquiffyApi {
     get: (attribute: string) => any;
     set: (attribute: string, value: any) => void;
     clickLink: (link: HTMLElement) => Promise<boolean>;
-    update: (story: Story) => void;
+    // Hot-updates the running story to a new version of it, keeping its state, as the editor does
+    // after an edit
+    update: (story: Story) => UpdateResult;
     goBack: () => void;
     // Whether goBack() would go anywhere, e.g. to enable a Back button. canGoBackChanged says when it changes.
     canGoBack: () => boolean;

@@ -171,6 +171,8 @@ export function createPreview(options: PreviewOptions) {
     // Their text as the host sent it, before withAssetUrls
     let styleTexts: string[] = [];
     let scripts: HTMLScriptElement[] = [];
+    // Their text as the host sent it, to tell an update that changes them (#720)
+    let scriptTexts: string[] = [];
     // Sets the theme. It's added before any of the story's own stylesheets, so they can override it.
     const themeStyle = document.createElement("style");
     document.head.appendChild(themeStyle);
@@ -391,6 +393,7 @@ export function createPreview(options: PreviewOptions) {
         styles = [];
         styleTexts = [];
         scripts = [];
+        scriptTexts = [...story.scripts ?? []];
         setStyles(story.css ?? []);
         for (const js of story.scripts ?? []) {
             const script = document.createElement("script");
@@ -554,9 +557,14 @@ export function createPreview(options: PreviewOptions) {
                     if (message.css && setStyles(message.css)) setThemeFixed(themeIsFixed());
                     {
                         const { story } = await loadModule(message.js);
-                        api.update(story);
+                        const { linksNeedRestart } = api.update(story);
                         setPanels(story.panels);
                         setSettingsButton(story.settings);
+                        // The scripts first, as Restart is the only way to see those at all
+                        const scriptsChanged = message.scripts
+                            && (message.scripts.length != scriptTexts.length || message.scripts.some((s, i) => s != scriptTexts[i]));
+                        if (scriptsChanged) send({ type: "restartNeeded", reason: "scripts" });
+                        else if (linksNeedRestart) send({ type: "restartNeeded", reason: "links" });
                     }
                     break;
                 case "restart":

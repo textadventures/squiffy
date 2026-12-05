@@ -33,6 +33,32 @@ export function syncLinkStates(output: Element, currentSection: Element | null) 
     }
 }
 
+// Where each link on the screen that can't be clicked goes, and what it sets: one in a section the
+// player has left, or one already clicked. Links in text cleared from the screen aren't counted.
+// update() compares these before and after an edit: a new one is a way the player can't follow
+// without starting again (#720).
+export function inactiveLinkKeys(output: Element, currentSection: Element | null): string[] {
+    return [...output.querySelectorAll(LINK)]
+        .filter(link => !isLinkActive(link, currentSection) && !link.closest(".squiffy-clear-stack"))
+        .map(link => [...link.attributes]
+            .filter(a => a.name.startsWith("data-") && a.name != "data-clicked" && a.name != "data-deactivated-by")
+            .map(a => `${a.name}=${a.value}`)
+            .sort()
+            .join("\u0000"));
+}
+
+// Whether after has a key that before doesn't (counting repeats)
+export function hasNewKey(before: string[], after: string[]): boolean {
+    const counts = new Map<string, number>();
+    for (const key of before) counts.set(key, (counts.get(key) ?? 0) + 1);
+    return after.some(key => {
+        const count = counts.get(key) ?? 0;
+        if (!count) return true;
+        counts.set(key, count - 1);
+        return false;
+    });
+}
+
 // Whether the keyboard focus is in the story, or nowhere (on the page's body)
 export function focusIsIn(story: Element) {
     const active = story.ownerDocument.activeElement;

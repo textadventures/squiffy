@@ -1068,6 +1068,32 @@ New section`);
     expect(element.innerHTML).toMatchSnapshot();
 });
 
+test("An update says when a link the player can't click was added or changed (#720)", async () => {
+    const script = `Go to the [[hall]] or [look].
+
+[look]:
+A room.
+
+[[hall]]:
+A hall. [[back]]
+
+[[back]]:
+Back.`;
+    const { squiffyApi, element } = await initScript(script);
+    await squiffyApi.clickLink(findLink(element, "passage", "look"));
+    await squiffyApi.clickLink(findLink(element, "section", "hall"));
+    const update = async (text: string) => squiffyApi.update((await compile(text)).story).linksNeedRestart;
+
+    // Text in a section the player has left is shown as it is now, so needs no restart
+    expect(await update(script.replace("Go to the", "Head to the"))).toBe(false);
+    // Nor does a link in the section being shown, which can be clicked
+    expect(await update(script.replace("A hall. [[back]]", "A hall. [[back]] [[cellar]]\n\n[[cellar]]:\nDark."))).toBe(false);
+    // A link added in a section the player has left can't be followed without starting again
+    expect(await update(script.replace("or [look].", "or [look] or [[garden]].\n\n[[garden]]:\nGreen."))).toBe(true);
+    // Or one changed, such as where it goes
+    expect(await update(script.replace("Go to the [[hall]]", "Go to the [[hall]] [[the cellar]]\n\n[[the cellar]]:\nDark."))).toBe(true);
+});
+
 test("Delete passage", async () => {
     const { squiffyApi, element } = await initScript(`Click this: [a]
 

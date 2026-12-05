@@ -1,4 +1,4 @@
-import { SquiffyApi, SquiffyInitOptions, SquiffyScriptApi, SquiffyScriptEvent, Story, Section, Passage, StartAt, SavedGame, LoadSaveResult, TagFilter } from "./types.js";
+import { SquiffyApi, SquiffyInitOptions, SquiffyScriptApi, SquiffyScriptEvent, Story, Section, Passage, StartAt, SavedGame, LoadSaveResult, TagFilter, UpdateResult } from "./types.js";
 import { listPassages, listSections, tagsOf } from "./storyLists.js";
 import { TextProcessor, afterClear, errorHtml } from "./textProcessor.js";
 import { toNumber } from "./numbers.js";
@@ -12,7 +12,7 @@ import { LinkHandler } from "./linkHandler.js";
 import { Animation } from "./animation.js";
 import { imports } from "./import.js";
 import { areInputsValid, setupInputValidation } from "./inputValidation.js";
-import { focusIsIn, focusNewText, holdFocus, isLinkActive, setLinkActive, syncLinkStates } from "./linkStates.js";
+import { focusIsIn, focusNewText, hasNewKey, holdFocus, inactiveLinkKeys, isLinkActive, setLinkActive, syncLinkStates } from "./linkStates.js";
 import { createAssetHtmlResolver, isAbsolute } from "./assets.js";
 import { Sound, DEFAULT_FADE } from "./sound.js";
 import { EveryTimers } from "./every.js";
@@ -24,7 +24,7 @@ import { PlayerSettings } from "./playerSettings.js";
 import { applyUndoChange, undoEntry, UndoChange } from "./undoChanges.js";
 
 export type { StartAt, SquiffyInitOptions, Story } from "./types.js";
-export type { SquiffyApi, SquiffyScriptApi, SquiffyScriptEvent, SavedGame, LoadSaveResult, PlayerSetting, PlayerSettingOption, SettingValue } from "./types.js";
+export type { SquiffyApi, UpdateResult, SquiffyScriptApi, SquiffyScriptEvent, SavedGame, LoadSaveResult, PlayerSetting, PlayerSettingOption, SettingValue } from "./types.js";
 export type { SquiffyEventHandler, SquiffyEventMap } from "./events.js";
 export { createSavesDialog, formatSaveTime, SAVES_STRINGS, SAVE_FILE_EXTENSION } from "./savesDialog.js";
 export type { SavesDialog, SavesDialogOptions, SavesStringName } from "./savesDialog.js";
@@ -1277,11 +1277,12 @@ export const init = async (options: SquiffyInitOptions): Promise<SquiffyApi> => 
         },
     };
 
-    function update(newStory: Story) {
+    function update(newStory: Story): UpdateResult {
         if (newStory.start != story.start) {
             startAgain(newStory);
-            return;
+            return { linksNeedRestart: false };
         }
+        const linksBefore = inactiveLinkKeys(outputElement, currentSectionElement);
 
         // Switch to the new story before re-rendering, so that text processing (e.g. {{embed}})
         // sees sections that were added in this update.
@@ -1315,7 +1316,7 @@ export const init = async (options: SquiffyInitOptions): Promise<SquiffyApi> => 
         // has been renamed or deleted, so there's nowhere to carry on from: start again
         if (!lastSectionElement()) {
             startAgain(newStory);
-            return;
+            return { linksNeedRestart: false };
         }
 
         setCurrentSectionElement();
@@ -1324,6 +1325,7 @@ export const init = async (options: SquiffyInitOptions): Promise<SquiffyApi> => 
         // The {{#every}}s shown again start again
         everyTimers.sync();
         emitter.emit("storyUpdated", {});
+        return { linksNeedRestart: hasNewKey(linksBefore, inactiveLinkKeys(outputElement, currentSectionElement)) };
     }
 
     // A master section passage for a panel or dialog (#14, #443): rendered with the attributes as

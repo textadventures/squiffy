@@ -35,6 +35,9 @@ export class Preview implements vscode.Disposable {
     readonly onDidVisit = this.visited.event;
     // The last place visited: a hot update reports the one that's showing again
     private lastPlace = "";
+    // Whether the author has been told that an edit shows only after Restart, since the story
+    // last started (#720)
+    private toldToRestart = false;
 
     constructor(private client: BaseLanguageClient, log: vscode.OutputChannel) {
         this.log = log;
@@ -72,9 +75,10 @@ export class Preview implements vscode.Disposable {
         await this.run(startAt);
     }
 
+    // Loads the story again, from the start, so that a change to its scripts shows too: the page's
+    // own restart would carry on with the scripts it has
     restart() {
-        this.host?.restart();
-        this.startedAgain();
+        if (this.host && this.storyUri) void this.run();
     }
 
     private startedAgain() {
@@ -127,6 +131,18 @@ export class Preview implements vscode.Disposable {
                 this.log.appendLine(`Error: ${stack ?? message}`);
                 void vscode.window.showErrorMessage(`The story stopped with an error: ${notificationText(message)}`);
             },
+            // An edit the hot update can't show. Said once until the story starts again, as each
+            // edit after it would say it again.
+            onRestartNeeded: reason => {
+                if (this.toldToRestart) return;
+                this.toldToRestart = true;
+                const text = reason == "scripts"
+                    ? "The story's scripts have changed. Restart the preview to run the new ones."
+                    : "You changed a link the story has gone past. Restart the preview to follow it.";
+                void vscode.window.showInformationMessage(text, "Restart").then(choice => {
+                    if (choice == "Restart") this.restart();
+                });
+            },
         });
         this.host.setTheme(previewTheme(vscode.window.activeColorTheme.kind));
         panel.onDidDispose(() => {
@@ -155,6 +171,7 @@ export class Preview implements vscode.Disposable {
             return;
         }
         this.log.clear();
+        this.toldToRestart = false;
         this.startedAgain();
         await this.sendAssets();
         // An unset {{name}} shows faintly, for the author (#712)
@@ -178,8 +195,9 @@ export class Preview implements vscode.Disposable {
             }
             if (!this.running) await this.run();
             // With the story's stylesheets, so a CSS change shows without a restart. Its scripts
-            // can't be swapped into a running story, so those only change on Restart.
-            else this.host?.update(result.js, result.css);
+            // can't be swapped into a running story, so those only change on Restart: the preview
+            // says when they've changed (onRestartNeeded).
+            else this.host?.update(result.js, result.css, result.scripts);
         });
     }
 

@@ -183,6 +183,34 @@ describe("preview", () => {
         expect(element.querySelector("img")!.getAttribute("src")).toBe(objectUrls[0]);
     });
 
+    test("says when an update needs a restart to show: changed scripts, or a link the player can't click (#720)", async () => {
+        const { preview, messages, element } = setUp();
+        // jsdom doesn't load scripts, so say each one has loaded
+        const append = document.head.appendChild.bind(document.head);
+        vi.spyOn(document.head, "appendChild").mockImplementation(<T extends Node>(node: T) => {
+            append(node);
+            if (node instanceof window.HTMLScriptElement) setTimeout(() => node.onload?.(new window.Event("load")));
+            return node;
+        });
+        const js = await compileJs(script);
+        await preview.receive({ type: "load", story: { js, scripts: ["window.a = 1;"] } });
+        element.querySelector<HTMLElement>("a[data-section='cellar']")!.click();
+        await vi.waitFor(() => expect(element.textContent).toContain("It's dark"));
+        const restarts = () => messages.filter(m => m.type == "restartNeeded");
+
+        // The same scripts, or none sent, and a text change
+        await preview.receive({ type: "update", js: await compileJs(script.replace("It's dark", "It's pitch black")), scripts: ["window.a = 1;"] });
+        await preview.receive({ type: "update", js });
+        expect(restarts()).toEqual([]);
+
+        await preview.receive({ type: "update", js, scripts: ["window.a = 2;"] });
+        expect(restarts()).toEqual([{ type: "restartNeeded", reason: "scripts" }]);
+
+        // A new link in the section the player left
+        await preview.receive({ type: "update", js: await compileJs(script.replace("or [look].", "or [look] or [[garden]].\n\n[[garden]]:\nGreen.")) });
+        expect(restarts().at(-1)).toEqual({ type: "restartNeeded", reason: "links" });
+    });
+
     test("restart, and hot updates that keep the story's state", async () => {
         const { preview, element } = setUp();
         await preview.receive({ type: "load", story: { js: await compileJs(script) } });
