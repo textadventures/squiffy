@@ -1568,6 +1568,18 @@ Text from next section.
     expect(output).toBe("Here is updated text from the next section: Text from next section.");
 });
 
+test("random chooses from an array, or from the items given (#720)", async () => {
+    const { element, squiffyApi } = await initScript(`From an array: {{random (array "x") set="first"}}.
+From the items: {{random "a" "b" "c" set="second"}}.
+One item: {{random "only"}}.`);
+    expect(element.textContent).not.toContain("Template error");
+    expect(element.textContent).toContain("From an array: x.");
+    expect(["a", "b", "c"]).toContain(squiffyApi.get("second"));
+    expect(element.textContent).toContain(`From the items: ${squiffyApi.get("second")}.`);
+    expect(element.textContent).toContain("One item: only.");
+    expect(squiffyApi.get("first")).toBe("x");
+});
+
 test("Section link to a random section", async () => {
     const script = `
 [[start]]:
