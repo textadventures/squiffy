@@ -1568,6 +1568,34 @@ Text from next section.
     expect(output).toBe("Here is updated text from the next section: Text from next section.");
 });
 
+test("random chooses from an array, or from the items given (#720)", async () => {
+    const { element, squiffyApi } = await initScript(`From an array: {{random (array "x") set="first"}}.
+From the items: {{random "a" "b" "c" set="second"}}.
+One item: {{random "only"}}.`);
+    expect(element.textContent).not.toContain("Template error");
+    expect(element.textContent).toContain("From an array: x.");
+    expect(["a", "b", "c"]).toContain(squiffyApi.get("second"));
+    expect(element.textContent).toContain(`From the items: ${squiffyApi.get("second")}.`);
+    expect(element.textContent).toContain("One item: only.");
+    expect(squiffyApi.get("first")).toBe("x");
+});
+
+test("random with an array and items, or an empty array (#720)", async () => {
+    const mixed = await initScript("{{random (array \"a\") \"a\" set=\"choice\"}}. Empty: ({{random (array)}}).");
+    expect(mixed.squiffyApi.get("choice")).toBe("a");
+    expect(mixed.element.textContent).toContain("a. Empty: ().");
+});
+
+test("random with no items says what it needs (#720)", async () => {
+    const { element } = await initScript("{{random}}");
+    expect(element.textContent).toContain("random needs some items to choose from");
+});
+
+test("random with words without quotes says to quote them (#720)", async () => {
+    const { element } = await initScript("{{random sunny cloudy}}");
+    expect(element.textContent).toContain("put them in quotes");
+});
+
 test("Section link to a random section", async () => {
     const script = `
 [[start]]:

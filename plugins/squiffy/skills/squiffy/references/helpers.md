@@ -170,7 +170,7 @@ See dynamic-text.md for details.
 
 | Helper | Parameters | Description |
 |---|---|---|
-| `random` | `(array ...) [set="attr"]` | Pick one at random, optionally storing it. Also `(random bag)` |
+| `random` | `(array ...)` or `"a" "b" ... [set="attr"]` | Pick one at random, optionally storing it. Also `(random bag)`, and the items given separately: `{{random "a" "b"}}` |
 | `#animate` | `"typewriter"`/`"toast"`/`"fadeIn"`/`"continue"`, options | Animate the text inside |
 | `#style` | `"class" ...` | Gives the text classes, for CSS or a built-in effect. The text goes in a span, or in a div if it has blank lines. For the built-in effects, see styling.md |
 | `#label` | `"name"` | Mark some text to replace later |

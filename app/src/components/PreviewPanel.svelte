@@ -14,6 +14,7 @@
     import X from "@lucide/svelte/icons/x";
     import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
     import ChevronRight from "@lucide/svelte/icons/chevron-right";
+    import ChevronDown from "@lucide/svelte/icons/chevron-down";
     import Sun from "@lucide/svelte/icons/sun";
     import Moon from "@lucide/svelte/icons/moon";
     import Volume2 from "@lucide/svelte/icons/volume-2";
@@ -280,7 +281,17 @@
     <header class="relative flex items-center gap-1 px-2 py-1 border-b border-surface-200-800">
         <h2 class="text-[11px] font-semibold text-surface-600-400 uppercase tracking-wide flex-1 pl-1">Preview</h2>
         {#if sections}
-            <button type="button" class="btn-icon btn-icon-sm" title="Start at a section" aria-label="Start at a section" aria-haspopup="dialog" aria-expanded={startMenuOpen} onclick={toggleStartMenu}><Flag size={14} /></button>
+            <!-- Labelled, not just a flag, so it can be found (#720). Its name starts with the words
+                 shown, for speech input. -->
+            <button
+                type="button"
+                class="btn btn-xs gap-1 px-1.5 hover:preset-tonal"
+                title="Start at a section"
+                aria-label="Start at a section"
+                aria-haspopup="dialog"
+                aria-expanded={startMenuOpen}
+                onclick={toggleStartMenu}
+            ><Flag size={14} /> Start at <ChevronDown size={12} /></button>
             {#if startMenuOpen}
                 <!-- Catches a click anywhere else, including over the story's frame -->
                 <div class="fixed inset-0 z-20" role="presentation" onclick={() => { startMenuOpen = false; }}></div>

@@ -166,7 +166,7 @@ Sections marked `@test` are left out of the published story (the files in `build
 
 `--serve` shows a testing copy of the story, with the `@test` sections and the flag button. But the files that it writes to `build/` are the published story, without them. So a published story cannot start anywhere, and nor can the editor's Play in a new tab. The exception is a story whose `squiffy.json` has `"startAnywhere": true`, for a build that other people test. That build keeps the `@test` sections too.
 
-With `--play`, use `--start section` instead (a `@test` section works there too). The editor's preview has the same flag button, and Run from this section.
+With `--play`, use `--start section` instead (a `@test` section works there too). The editor's preview has the same list, under **Start at**, and Run from this section.
 
 ## Images, video and fonts
 

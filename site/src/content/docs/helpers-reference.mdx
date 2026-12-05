@@ -467,11 +467,16 @@ For more, with examples, see [Dynamic text](/dynamic-text/).
 
 | Helper | Parameters | Description |
 |--------|------------|-------------|
-| `{{random}}` | `(array ...) [set="attribute"]` | Chooses a random item from an array. `set` keeps the result in an attribute |
+| `{{random}}` | `(array ...)` or `"item" "item" ... [set="attribute"]` | Chooses a random item from an array, or from the items. `set` keeps the result in an attribute |
 
 Example:
 ```squiffy
 The weather is {{random (array "sunny" "cloudy" "rainy") set="weather"}}.
+```
+
+You can also give the items without `array`. This is the same as the example above:
+```squiffy
+The weather is {{random "sunny" "cloudy" "rainy" set="weather"}}.
 ```
 
 ### Animation

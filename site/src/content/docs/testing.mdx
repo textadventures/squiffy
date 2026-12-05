@@ -21,9 +21,9 @@ An [AI agent](/writing-with-ai/) can also do all of these for you.
 
 To test a scene late in your story, you do not have to play up to it.
 
-**In the editor**, the flag button above the preview lists your story's sections. To run the story from a section:
+**In the editor**, **Start at** above the preview lists your story's sections. To run the story from a section:
 
-1. Click the flag button.
+1. Click **Start at**.
 2. Type to find the section.
 3. Click the section.
 
@@ -31,7 +31,7 @@ To test a scene late in your story, you do not have to play up to it.
 
 <Screenshot name="start-at" alt="The preview's Start at menu, listing the story's sections, with a box to find one" />
 
-**In a browser**, a story served by the command-line tool's [`--serve`](/cli/#http-server) has the same flag button above the story. You can also add `?start=` and the section's name to the address. You can bookmark this address:
+**In a browser**, a story served by the command-line tool's [`--serve`](/cli/#http-server) has a flag button above the story, which does the same. You can also add `?start=` and the section's name to the address. You can bookmark this address:
 
 ```text
 http://localhost:8282/?start=the vault
@@ -63,7 +63,7 @@ Start at that section, and you are in the vault with the key.
 
 You can test in the editor's preview, VS Code's preview or a story served by `--serve`. There, if `{{name}}` refers to an attribute that the story has not set, the preview shows `{{name}}` faintly. So you can see which attributes a scene needs. Players never see this. In the published story, it shows nothing.
 
-`@test` tells Squiffy that the section is for testing, so the rest of the story does not need a link to it. The editor and `--check` do not warn that the player [cannot get to it](/cli/#checking-a-story). [`--random`](/cli/#playing-at-random) does not expect to go to it. The flag button lists `@test` sections first.
+`@test` tells Squiffy that the section is for testing, so the rest of the story does not need a link to it. The editor and `--check` do not warn that the player [cannot get to it](/cli/#checking-a-story). [`--random`](/cli/#playing-at-random) does not expect to go to it. **Start at** and the flag button list `@test` sections first.
 
 A `@test` section can link to other sections. So one `@test` section can be a list of shortcuts:
 

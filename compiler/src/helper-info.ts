@@ -85,7 +85,7 @@ export const HELPER_INFO: Record<string, HelperInfo> = {
     passages: { detail: "The names of a section's passages", args: "\"${1:section}\"", docs: "/helpers-reference/#listing-sections-and-passages" },
     pop: { detail: "Remove and return an array attribute's first item", args: "\"${1:attribute}\"", docs: "/helpers-reference/#creating-and-modifying-arrays" },
     prepend: { detail: "Add a value to the start of an array attribute", args: "\"${1:attribute}\" ${2:value}", docs: "/helpers-reference/#creating-and-modifying-arrays" },
-    random: { detail: "A random item from an array", args: "${1:array}", docs: "/helpers-reference/#random-text" },
+    random: { detail: "A random item from an array, or from the items given", args: "${1:array}", docs: "/helpers-reference/#random-text" },
     range: { detail: "The whole numbers from one number to another", args: "${1:from} ${2:to}", docs: "/helpers-reference/#joining-sorting-and-more" },
     remove: { detail: "Remove a value from an array attribute", args: "\"${1:attribute}\" ${2:value}", docs: "/helpers-reference/#creating-and-modifying-arrays" },
     removeclass: { detail: "Take classes off the story", args: "\"${1:class}\"", docs: "/helpers-reference/#class-helpers" },
