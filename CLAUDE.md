@@ -76,7 +76,7 @@ npm run lint
 
 ## Pull Requests
 
-After opening a PR, have it reviewed by a subagent that starts with a fresh context, never a fork. A reviewer that shares the author's reasoning tends to agree with it. Brief it with just the PR number and ask it to run `/code-review high <PR#> --comment`, so the findings land on the PR as inline comments. Then go through each finding: fix the real ones in a follow-up commit on the branch, and reply on the PR to the ones that are wrong, saying why. Don't dismiss a finding without checking it against the code. Skip the review for release-please and Dependabot PRs, and for PRs that only change `site/` or other docs.
+Open a PR that will be reviewed as a draft (`gh pr create --draft`), and have it reviewed by a subagent that starts with a fresh context, never a fork. A reviewer that shares the author's reasoning tends to agree with it. Brief it with just the PR number and ask it to run `/code-review high <PR#> --comment`, so the findings land on the PR as inline comments. Then go through each finding: fix the real ones in a follow-up commit on the branch, and reply on the PR to the ones that are wrong, saying why. Don't dismiss a finding without checking it against the code. Once every finding is fixed or answered and the fixes are pushed, mark the PR ready with `gh pr ready <PR#>`. That is the user's signal that the PR is theirs to review and merge, so a draft PR always means Claude hasn't finished with it: don't mark it ready before the review is done, and leave it a draft if the work stops partway. Skip the review for release-please and Dependabot PRs, and for PRs that only change `site/` or other docs. Those are opened ready.
 
 ## Releasing
 
