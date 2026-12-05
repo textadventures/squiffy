@@ -1,6 +1,6 @@
 {
   "name": "@textadventures/squiffy-cli",
-  "version": "7.0.0",
+  "version": "7.1.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/textadventures/squiffy.git",
@@ -39,13 +39,13 @@
     "squiffy-packager": "dist/squiffy.js"
   },
   "dependencies": {
-    "@textadventures/squiffy-packager": "^7.0.0",
+    "@textadventures/squiffy-packager": "^7.1.0",
     "finalhandler": "^2.1.0",
     "glob": "^15.0.0",
     "jsdom": "^31.0.1",
     "serve-static": "^2.2.0",
-    "squiffy-compiler": "^7.0.0",
-    "squiffy-runtime": "^7.0.0",
+    "squiffy-compiler": "^7.1.0",
+    "squiffy-runtime": "^7.1.0",
     "yargs": "^18.2.0"
   },
   "devDependencies": {

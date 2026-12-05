@@ -1,5 +1,27 @@
 # Changelog
 
+## [7.1.0](https://github.com/textadventures/squiffy/compare/v7.0.0...v7.1.0) (2026-12-05)
+
+
+### Features
+
+* complete attributes inside {{ }}, and ignore a {{name}} warning everywhere without a master section ([#819](https://github.com/textadventures/squiffy/issues/819)) ([23d20ea](https://github.com/textadventures/squiffy/commit/23d20eaa106f89c9f75bb54db00ff1aed7f36c97))
+* **editor:** add a font from your own font files ([#815](https://github.com/textadventures/squiffy/issues/815)) ([5dc6985](https://github.com/textadventures/squiffy/commit/5dc6985dadaff5e4752e7cc9fc760bdfebff9d12))
+* label the preview's Start at button, and let {{random}} take its items without array ([#823](https://github.com/textadventures/squiffy/issues/823)) ([b7fe938](https://github.com/textadventures/squiffy/commit/b7fe938f72f173becb5b181f5a87d3fd996c9260))
+* say when an edit shows in the preview only after Restart ([#822](https://github.com/textadventures/squiffy/issues/822)) ([d054e07](https://github.com/textadventures/squiffy/commit/d054e07d271909cb1ae96f38d92ca405494cdd78))
+* squiffy.json's url gives link previews the cover's full address ([#755](https://github.com/textadventures/squiffy/issues/755)) ([a7821f0](https://github.com/textadventures/squiffy/commit/a7821f08cf698f4f3ba73394ae3037c930da95f6))
+
+
+### Bug Fixes
+
+* change only what's changed when saving squiffy.json ([#816](https://github.com/textadventures/squiffy/issues/816)) ([a6288e4](https://github.com/textadventures/squiffy/commit/a6288e423ad2ee0dfcdcb5c60f9dd17f94097473))
+* **cli:** don't write over the author's own files when building beside the story ([#810](https://github.com/textadventures/squiffy/issues/810)) ([b146280](https://github.com/textadventures/squiffy/commit/b1462803ffb500e026a9533aa3caa1e216ff7c5f))
+* **editor:** ask before closing a file whose changes can't be saved ([#809](https://github.com/textadventures/squiffy/issues/809)) ([4577958](https://github.com/textadventures/squiffy/commit/4577958430421d6770181854126e19c9773ff73b))
+* **editor:** the Keyboard shortcuts list can be scrolled from the keyboard ([#762](https://github.com/textadventures/squiffy/issues/762)) ([373245b](https://github.com/textadventures/squiffy/commit/373245b18321fdde48d0fe4a0bd0cfef1de5a539))
+* offer the quick fix to ignore a warning in the text before the first section header ([#817](https://github.com/textadventures/squiffy/issues/817)) ([4b8af8a](https://github.com/textadventures/squiffy/commit/4b8af8a46c833b350cb18b93b3997d6fcf97ade7))
+* publish, export and share only the files a story uses ([#811](https://github.com/textadventures/squiffy/issues/811)) ([6686263](https://github.com/textadventures/squiffy/commit/66862633ab5b37595444b7698627320057c52305))
+* **vscode:** find the links to every section in one pass for code lenses ([#818](https://github.com/textadventures/squiffy/issues/818)) ([a70d146](https://github.com/textadventures/squiffy/commit/a70d1464532e0f5c2c9b1e325f37c0a2e114da38))
+
 ## [7.0.0](https://github.com/textadventures/squiffy/compare/v6.0.1...v7.0.0) (2026-11-27)
 
 Squiffy 7 is here, with a brand new editor, a desktop app, a VS Code extension, and many additions to the language. See [What's new in Squiffy 7](https://squiffystory.com/whats-new/) for everything, and the 7.0.0 betas in [the changelog](https://github.com/textadventures/squiffy/blob/main/CHANGELOG.md) for each change. Squiffy 6 stories still work, and the editor and the command-line tool convert them to Squiffy 7's rules: see [Coming from Squiffy 6](https://squiffystory.com/coming-from-squiffy-6/).
