@@ -41,7 +41,7 @@
   "dependencies": {
     "@textadventures/squiffy-packager": "^7.0.0",
     "finalhandler": "^2.1.0",
-    "glob": "^15.0.0",
+    "glob": "^15.0.2",
     "jsdom": "^31.0.1",
     "serve-static": "^2.2.0",
     "squiffy-compiler": "^7.0.0",
@@ -54,7 +54,7 @@
     "@types/node": "^26.6.11",
     "@types/serve-static": "^2.2.0",
     "@types/yargs": "^17.0.33",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
