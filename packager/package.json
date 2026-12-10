@@ -29,7 +29,7 @@
   },
   "description": "",
   "dependencies": {
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "squiffy-compiler": "^7.0.0",
     "squiffy-runtime": "^7.0.0"
   },
@@ -37,7 +37,7 @@
     "esbuild": "^0.28.2",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "vite-plugin-dts": "^5.1.2",
     "vitest": "^5.1.2"
   },
