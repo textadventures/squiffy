@@ -14,6 +14,6 @@
   "devDependencies": {
     "@textadventures/vite-plugin-squiffy": "^7.0.0",
     "typescript": "^6.0.3",
-    "vite": "^8.4.0"
+    "vite": "^8.4.1"
   }
 }
