@@ -55,7 +55,7 @@
     "vite-plugin-dts": "^5.1.2"
   },
   "dependencies": {
-    "animejs": "^4.5.0",
+    "animejs": "^5.0.0",
     "handlebars": "^4.7.10",
     "marked": "^18.3.0"
   },
