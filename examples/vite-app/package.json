@@ -1,6 +1,6 @@
 {
   "name": "squiffy-example-vite-app",
-  "version": "7.0.0",
+  "version": "7.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,10 +9,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "squiffy-runtime": "^7.0.0"
+    "squiffy-runtime": "^7.1.0"
   },
   "devDependencies": {
-    "@textadventures/vite-plugin-squiffy": "^7.0.0",
+    "@textadventures/vite-plugin-squiffy": "^7.1.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.0"
   }
