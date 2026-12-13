@@ -48,16 +48,16 @@
     "css.escape": "^1.5.1",
     "esbuild": "^0.28.2",
     "global-jsdom": "^31.0.0",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.1.0",
     "squiffy-compiler": "^7.0.0",
     "typescript": "^6.0.3",
-    "vite": "^8.4.0",
+    "vite": "^8.4.2",
     "vite-plugin-dts": "^5.1.2"
   },
   "dependencies": {
-    "animejs": "^5.0.0",
+    "animejs": "^5.0.1",
     "handlebars": "^4.7.10",
-    "marked": "^18.3.0"
+    "marked": "^18.4.1"
   },
   "publishConfig": {
     "timeout": 60000
