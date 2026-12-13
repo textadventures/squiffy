@@ -115,6 +115,15 @@ const TRANSITION_TIME = 500;
 // The most animation frames to run in a row: more than enough for any animation that ends
 const MAX_FRAMES = 600;
 
+// jsdom (from 31.1) updates a page's styles with a timer of its own, a frame (1000 / 60 ms)
+// after they change, when its stylesheets have @media rules. That timer isn't the story's, so it
+// runs in real time. Run with the story's timers, every frame of an animation that changes
+// styles, such as a continue's wave, would make one more timer to run, and each timer runs more
+// frames, so playing a step would take thousands of frames rather than a few.
+const RENDERING_UPDATE_DELAY = 1000 / 60;
+const isJsdomRenderingUpdate = (ms: number | undefined) =>
+    ms === RENDERING_UPDATE_DELAY && /[\\/]jsdom[\\/].*RenderingScheduler\.js/.test(new Error().stack ?? "");
+
 // The time skipped so far, in milliseconds. Date.now() and performance.now() are ahead of the
 // real time by this much while a story's playing, as Anime.js keeps the Date.now it finds when
 // it's first imported.
@@ -232,6 +241,12 @@ async function createEnvironment(): Promise<Environment> {
     };
     g.setTimeout = (fn: unknown, ms?: number, ...args: unknown[]) => {
         if (typeof fn != "function") return 0;
+        if (isJsdomRenderingUpdate(ms)) {
+            // Node's, which mustn't keep the process running once the story's finished
+            const handle = realSetTimeout(fn as () => void, ms, ...args) as unknown as NodeJS.Timeout;
+            handle.unref();
+            return handle;
+        }
         if (!ms || ms <= 0) {
             const handle = realSetTimeout(() => {
                 pending.delete(handle);
