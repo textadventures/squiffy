@@ -21,7 +21,7 @@
     import { builtInSnippets, type Snippet } from "#lib/snippets.js";
     import type { EditorCommand } from "#lib/editor-commands.js";
     import { isNarrow } from "#lib/layout.svelte.js";
-    import { DISCORD_URL, DOCS_URL, GAMES_URL, GITHUB_URL, ISSUES_URL } from "#lib/links.js";
+    import { DISCORD_URL, DOCS_URL, FORUM_URL, GAMES_URL, GITHUB_URL, ISSUES_URL } from "#lib/links.js";
     import FolderDown from "@lucide/svelte/icons/folder-down";
     import FolderOpen from "@lucide/svelte/icons/folder-open";
     import { folderReveal } from "#lib/desktop.js";
@@ -63,6 +63,7 @@
     import Library from "@lucide/svelte/icons/library";
     import Gamepad2 from "@lucide/svelte/icons/gamepad-2";
     import Bug from "@lucide/svelte/icons/bug";
+    import MessagesSquare from "@lucide/svelte/icons/messages-square";
     import DiscordIcon from "#components/DiscordIcon.svelte";
     import CircleX from "@lucide/svelte/icons/circle-x";
     import Share2 from "@lucide/svelte/icons/share-2";
@@ -224,6 +225,7 @@
             { label: "Squiffy games", action: () => openLink(GAMES_URL), icon: Gamepad2 },
             { label: "Report an issue", action: () => openLink(ISSUES_URL), icon: Bug },
             { label: "GitHub", action: () => openLink(GITHUB_URL), icon: GithubIcon },
+            { label: "Forum", action: () => openLink(FORUM_URL), icon: MessagesSquare },
             { label: "Discord", action: () => openLink(DISCORD_URL), icon: DiscordIcon },
             { label: "About Squiffy", action: () => onabout?.(), icon: Info },
             { label: "Settings", action: () => { settings.open = true; }, icon: SettingsIcon, divider: true },
