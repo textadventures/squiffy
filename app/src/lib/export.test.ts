@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { strToU8, strFromU8, zipSync } from "fflate";
 import { fileName, guessMainFile, readProjectZip, zipMainFile, zipTwineFile } from "./export.js";
 import { relativePath, storyPath } from "./paths.js";
+import { zipThatSaysItsHuge } from "./test-zips.js";
 
 describe("project zips", () => {
     test("reads the files, unwrapping a single top-level folder and skipping junk", () => {
@@ -74,20 +75,6 @@ describe("a zip's Twine story", () => {
     });
 });
 
-// A zip whose directory says its one file unpacks to nearly 4 GB, which it doesn't (#644)
-function zipThatSaysItsHuge(): Uint8Array {
-    const zip = zipSync({ "story.squiffy": strToU8("Hello") });
-    const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
-    for (let i = zip.length - 22; i >= 0; i--) {
-        // The central directory's entry, whose uncompressed size is what unzipSync reads
-        if (view.getUint32(i, true) === 0x02014b50) {
-            view.setUint32(i + 24, 0xfffffff0, true);
-            break;
-        }
-    }
-    return zip;
-}
-
 test("a zip that would unpack to too much isn't opened", () => {
-    expect(() => readProjectZip(zipThatSaysItsHuge())).toThrow("This zip is too big to open");
+    expect(() => readProjectZip(zipThatSaysItsHuge({ "story.squiffy": strToU8("Hello") }))).toThrow("This zip is too big to open");
 });
