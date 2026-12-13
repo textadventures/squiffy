@@ -44,6 +44,7 @@ export default defineConfig({
             },
             social: [
                 { icon: "github", label: "GitHub", href: "https://github.com/textadventures/squiffy" },
+                { icon: "comment-alt", label: "Forum", href: "https://textadventures.co.uk/forum/squiffy" },
                 { icon: "discord", label: "Discord", href: "https://textadventures.co.uk/community/discord" }
             ],
             sidebar: [

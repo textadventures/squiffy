@@ -17,6 +17,7 @@ export interface MenuOptions {
 }
 
 const DOCS_URL = "https://squiffystory.com";
+// Also in app/src/lib/links.ts, which the editor's own Help menu uses
 const FORUM_URL = "https://textadventures.co.uk/forum/squiffy";
 const ISSUES_URL = "https://github.com/textadventures/squiffy/issues";
 
