@@ -115,6 +115,14 @@ const TRANSITION_TIME = 500;
 // The most animation frames to run in a row: more than enough for any animation that ends
 const MAX_FRAMES = 600;
 
+// jsdom (from 31.1) has a timer of its own for what a browser does when it next draws the page:
+// updating its styles after they change (when its stylesheets have @media rules), moving the
+// focus off an element that's been removed, and a frame's animation frames. It isn't one of the
+// story's timers: run as one, every frame of an animation that changes styles, such as a
+// continue's wave, would make one more timer to run, and each timer runs more frames, so a step
+// would take thousands of frames, not a few. So it's kept apart, and run by settle().
+const isJsdomRenderingUpdate = () => /[\\/]jsdom[\\/]lib[\\/]jsdom[\\/]browser[\\/]RenderingScheduler\.js/.test(new Error().stack ?? "");
+
 // The time skipped so far, in milliseconds. Date.now() and performance.now() are ahead of the
 // real time by this much while a story's playing, as Anime.js keeps the Date.now it finds when
 // it's first imported.
@@ -221,6 +229,8 @@ async function createEnvironment(): Promise<Environment> {
     let later: { id: number; due: number; fn: (...args: unknown[]) => void; args: unknown[] }[] = [];
     const frames = new Map<number, (time: number) => void>();
     activeFrames = frames;
+    // jsdom's own timers (see isJsdomRenderingUpdate)
+    const renderingUpdates = new Map<number, { fn: (...args: unknown[]) => void; args: unknown[] }>();
     let nextId = 1;
     const run = (fn: (...args: unknown[]) => void, args: unknown[]) => {
         try {
@@ -232,6 +242,11 @@ async function createEnvironment(): Promise<Environment> {
     };
     g.setTimeout = (fn: unknown, ms?: number, ...args: unknown[]) => {
         if (typeof fn != "function") return 0;
+        if (ms && ms > 0 && isJsdomRenderingUpdate()) {
+            const id = nextId++;
+            renderingUpdates.set(id, { fn: fn as () => void, args });
+            return id;
+        }
         if (!ms || ms <= 0) {
             const handle = realSetTimeout(() => {
                 pending.delete(handle);
@@ -247,6 +262,7 @@ async function createEnvironment(): Promise<Environment> {
     g.clearTimeout = (handle: unknown) => {
         if (typeof handle == "number") {
             later = later.filter(t => t.id != handle);
+            renderingUpdates.delete(handle);
         }
         else if (pending.has(handle)) {
             pending.delete(handle);
@@ -289,10 +305,23 @@ async function createEnvironment(): Promise<Environment> {
             let timers = 0;
             let everyTicks = 0;
             let frameCount = 0;
+            let renderingCount = 0;
             const started = realDateNow();
             for (;;) {
                 await tick();
                 if (pending.size) {
+                    quiet = 0;
+                    continue;
+                }
+                // jsdom's update of the page (see isJsdomRenderingUpdate), straight away, as before
+                // jsdom had a timer for it: a story can play differently if it waits (the game show
+                // example runs hundreds of times as many animation frames). It has a limit, in
+                // case each update asks for another.
+                if (renderingUpdates.size && renderingCount < MAX_FRAMES) {
+                    renderingCount++;
+                    const updates = [...renderingUpdates.values()];
+                    renderingUpdates.clear();
+                    for (const update of updates) run(update.fn, update.args);
                     quiet = 0;
                     continue;
                 }
@@ -320,7 +349,7 @@ async function createEnvironment(): Promise<Environment> {
                     everyTicks = isEveryTick(next.fn) ? everyTicks + 1 : 0;
                     skipped = Math.max(skipped, next.due);
                     timers++;
-                    frameCount = 0;
+                    frameCount = renderingCount = 0;
                     run(next.fn, next.args);
                     quiet = 0;
                     continue;
