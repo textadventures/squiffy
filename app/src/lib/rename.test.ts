@@ -64,6 +64,37 @@ describe("renaming an open file (#796)", () => {
         expect(await fs.exists("story.squiffy")).toBe(false);
     });
 
+    it("keeps typing during the move unsaved, rather than saving it at the old name", async () => {
+        const { project, fs } = await setUp();
+        const file = project.fileAt("story.squiffy")!;
+        const remove = fs.delete.bind(fs);
+        // After the move has copied the file, and before it deletes the old one, the author types
+        // and the file's saved
+        vi.spyOn(fs, "delete").mockImplementation(async path => {
+            if (path === "story.squiffy") {
+                file.setText("newer");
+                await file.save();
+            }
+            return remove(path);
+        });
+        await project.renameFile("story.squiffy", "cave.squiffy");
+        const moved = project.fileAt("cave.squiffy")!;
+        expect(moved.text).toBe("newer");
+        expect(moved.dirty).toBe(true);
+        await moved.save();
+        expect(await fs.readText("cave.squiffy")).toBe("newer");
+    });
+
+    it("goes on saving at the old name if the move fails", async () => {
+        const { project, fs } = await setUp();
+        await fs.write("cave.squiffy", "another file");
+        await expect(project.renameFile("story.squiffy", "cave.squiffy")).rejects.toThrow("already exists");
+        const file = project.fileAt("story.squiffy")!;
+        file.setText("more");
+        await file.save();
+        expect(await fs.readText("story.squiffy")).toBe("more");
+    });
+
     it("keeps a file that couldn't be saved unsaved, with its error", async () => {
         const { project, fs } = await setUp();
         const write = fs.write.bind(fs);
