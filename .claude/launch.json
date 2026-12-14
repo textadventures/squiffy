@@ -10,8 +10,8 @@
     {
       "name": "site",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--workspace", "site", "--", "--ignore-lock"],
-      "port": 4321
+      "runtimeArgs": ["run", "dev", "--workspace", "site", "--", "--port", "4331", "--ignore-lock"],
+      "port": 4331
     },
     {
       "name": "vscode-web",

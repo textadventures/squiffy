@@ -28,7 +28,8 @@ async function startSamples(page: Page) {
 }
 
 // Astro's dev toolbar isn't on the published site, and YouTube's player (a {{youtube}} sample's
-// video) is YouTube's page, which changes without us
+// video) is YouTube's page, which changes without us. axe can't leave out only what's in that
+// frame (it's another site's), so the frame goes too: its title is checked in videos.test.ts.
 const check = (page: Page) => checkAccessibility(page, { exclude: ["astro-dev-toolbar", 'iframe[src*="youtube-nocookie.com"]'] });
 
 for (const colorScheme of ["light", "dark"] as const) {
