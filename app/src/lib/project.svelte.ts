@@ -111,6 +111,8 @@ class OpenFile {
 
     private autosaveTimer: ReturnType<typeof setTimeout> | undefined;
     private saveQueue: Promise<void> = Promise.resolve();
+    // Being renamed: nothing more is written at this path (saveBeforeMove)
+    private moving = false;
 
     constructor(private readonly project: OpenProject, path: string, text: string) {
         this.path = path;
@@ -176,6 +178,7 @@ class OpenFile {
     }
 
     private async write(force: boolean) {
+        if (this.moving) return;
         if (this.held && !force) return;
         if (!force && this.text === this.savedText && !this.saveError) return;
         // Last line of defence, for a change the watcher missed (or a file system that can't be
@@ -207,6 +210,33 @@ class OpenFile {
         } finally {
             this.saving = false;
         }
+    }
+
+    // Saves before the file's renamed, then writes nothing more at this path, so a save can't
+    // land between the move copying the file and deleting it (#796). Typing meanwhile is kept, as
+    // unsaved changes, for movedTo. stayed() undoes this if the move fails.
+    async saveBeforeMove() {
+        await this.save();
+        this.moving = true;
+        clearTimeout(this.autosaveTimer);
+    }
+
+    stayed() {
+        this.moving = false;
+        if (this.dirty && !this.held) this.scheduleSave();
+    }
+
+    // The same file at another path, after it's been renamed: with its unsaved text, and still
+    // held or failing to save if it was, so its changes are neither lost nor taken as saved (#796)
+    movedTo(path: string): OpenFile {
+        const moved = new OpenFile(this.project, path, this.savedText);
+        moved.text = this.text;
+        moved.conflict = this.conflict;
+        moved.deleted = this.deleted;
+        if (moved.dirty) moved.saveError = this.saveError;
+        // A save that failed may work at the new path
+        if (moved.dirty && !moved.held) moved.scheduleSave();
+        return moved;
     }
 
     stop() {
@@ -500,12 +530,17 @@ class OpenProject {
 
     async renameFile(from: string, to: string) {
         const open = this.fileAt(from);
-        if (open) await open.save();
-        await moveFile(this.fs, from, to);
+        if (open) await open.saveBeforeMove();
+        try {
+            await moveFile(this.fs, from, to);
+        } catch (err) {
+            open?.stayed();
+            throw err;
+        }
         if (open) {
             const index = this.openFiles.indexOf(open);
             open.stop();
-            this.openFiles[index] = new OpenFile(this, to, open.text);
+            this.openFiles[index] = open.movedTo(to);
             if (this.activePath === from) this.activePath = to;
         }
         await this.refreshFiles();
