@@ -27,8 +27,9 @@ async function startSamples(page: Page) {
     await page.waitForTimeout(1000);
 }
 
-// Astro's dev toolbar isn't on the published site
-const check = (page: Page) => checkAccessibility(page, { exclude: ["astro-dev-toolbar"] });
+// Astro's dev toolbar isn't on the published site, and YouTube's player (a {{youtube}} sample's
+// video) is YouTube's page, which changes without us
+const check = (page: Page) => checkAccessibility(page, { exclude: ["astro-dev-toolbar", 'iframe[src*="youtube-nocookie.com"]'] });
 
 for (const colorScheme of ["light", "dark"] as const) {
     test.describe(`${colorScheme} theme`, () => {

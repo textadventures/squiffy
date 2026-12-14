@@ -79,7 +79,9 @@ export default defineConfig({
       stderr: "pipe",
     },
     {
-      command: "npm run dev --workspace site -- --port 4329",
+      // --ignore-lock: run by an AI agent, astro dev would otherwise start in the background and
+      // exit, which Playwright takes as a failure
+      command: "npm run dev --workspace site -- --port 4329 --ignore-lock",
       env: { PUBLIC_BETA_SITE: "true" },
       url: "http://localhost:4329",
       reuseExistingServer: !process.env.CI,

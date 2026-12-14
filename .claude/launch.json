@@ -10,7 +10,7 @@
     {
       "name": "site",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--workspace", "site"],
+      "runtimeArgs": ["run", "dev", "--workspace", "site", "--", "--ignore-lock"],
       "port": 4321
     },
     {
