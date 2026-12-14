@@ -209,6 +209,18 @@ class OpenFile {
         }
     }
 
+    // The same file at another path, after it's been renamed: with its unsaved text, and still
+    // held or failing to save if it was, so its changes are neither lost nor taken as saved (#796)
+    movedTo(path: string): OpenFile {
+        const moved = new OpenFile(this.project, path, this.savedText);
+        moved.text = this.text;
+        moved.conflict = this.conflict;
+        moved.saveError = this.saveError;
+        // A save that failed may work at the new path
+        if (moved.dirty && !moved.held) moved.scheduleSave();
+        return moved;
+    }
+
     stop() {
         clearTimeout(this.autosaveTimer);
     }
@@ -505,7 +517,7 @@ class OpenProject {
         if (open) {
             const index = this.openFiles.indexOf(open);
             open.stop();
-            this.openFiles[index] = new OpenFile(this, to, open.text);
+            this.openFiles[index] = open.movedTo(to);
             if (this.activePath === from) this.activePath = to;
         }
         await this.refreshFiles();
