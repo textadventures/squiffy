@@ -35,7 +35,13 @@ const api: SquiffyDesktopApi = {
     playStory: (html) => invoke("play-story", html),
     onBeforeClose: (listener) =>
         on("before-close", () => {
-            void listener().finally(() => ipcRenderer.send(CHANNEL_PREFIX + "close-ready"));
+            // The editor's here to answer, so the main process waits for it, however long the
+            // author takes over a question
+            ipcRenderer.send(CHANNEL_PREFIX + "close-pending");
+            void listener().then(
+                ready => ipcRenderer.send(CHANNEL_PREFIX + (ready ? "close-ready" : "close-cancelled")),
+                () => ipcRenderer.send(CHANNEL_PREFIX + "close-ready"),
+            );
         }),
 };
 

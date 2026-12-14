@@ -121,9 +121,10 @@ export function initDesktopShell(): () => void {
             if (project.current?.source.kind === "folder" && project.current.source.id === id && page.route.id === "/edit") return;
             void openInEditor(() => pickDesktopRecent(id), "That folder has moved or been deleted.");
         }),
-        desktop.onBeforeClose(async () => {
-            await project.current?.save();
-        }),
+        // As Close story does: saves, and asks about any file whose changes can't be saved, so
+        // closing the window can't lose them (#812). Once it's closed, the story has no unsaved
+        // changes for the page's "Leave site?" to ask about again.
+        desktop.onBeforeClose(() => closeProject()),
         watchForDesktopUpdates(),
     ];
     return () => stops.forEach(stop => stop());

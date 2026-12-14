@@ -72,6 +72,9 @@ export interface SquiffyDesktopApi {
      * window of its own, with its own origin and storage and no way back to the editor (#644)
      */
     playStory(html: string): Promise<void>;
-    /** The window's about to close: the editor saves, then calls the function it's given. */
-    onBeforeClose(listener: () => Promise<void>): () => void;
+    /**
+     * The window's about to close: the editor saves, asking the author about any file whose
+     * changes can't be saved, and answers whether to go ahead. False keeps the window open (#812).
+     */
+    onBeforeClose(listener: () => Promise<boolean>): () => void;
 }

@@ -141,8 +141,9 @@ function createWindow(route: string) {
     win.webContents.once("did-finish-load", show);
     void win.loadURL(appOrigin + route);
 
-    // Give the editor a chance to save before the window goes. It answers with close-ready; if it
-    // doesn't within a few seconds, close anyway.
+    // Give the editor a chance to save before the window goes, and to ask the author about changes
+    // that can't be saved (#812). It says close-pending at once, then close-ready or
+    // close-cancelled; if it says nothing within a few seconds (it's hung), close anyway.
     win.on("close", (event) => {
         if (readyToClose) return;
         event.preventDefault();
@@ -158,6 +159,13 @@ function createWindow(route: string) {
     win.on("closed", () => {
         if (mainWindow === win) mainWindow = null;
     });
+}
+
+// The editor's window was going to close (or the app to quit), and isn't
+function closeCancelled() {
+    clearTimeout(closeTimer);
+    readyToClose = false;
+    quitting = false;
 }
 
 function focusWindow() {
@@ -198,6 +206,9 @@ app.on("web-contents-created", (_event, contents) => {
         };
         const choice = win ? dialog.showMessageBoxSync(win, options) : dialog.showMessageBoxSync(options);
         if (choice === 0) event.preventDefault();
+        // Stay: the editor's window isn't closing after all, so the next close asks the editor
+        // again, and a cancelled quit doesn't quit when the window's closed (#800)
+        else if (win && win === mainWindow) closeCancelled();
     });
 });
 
@@ -302,6 +313,13 @@ function registerDesktopHandlers(projectFs: ProjectFsMain) {
         openStoryWindow(html, process.platform === "linux" ? iconPath() : undefined);
     });
 
+    ipcMain.on(CHANNEL_PREFIX + "close-pending", (event) => {
+        if (fromEditor(event)) clearTimeout(closeTimer);
+    });
+    // The author chose to keep the window open
+    ipcMain.on(CHANNEL_PREFIX + "close-cancelled", (event) => {
+        if (fromEditor(event)) closeCancelled();
+    });
     ipcMain.on(CHANNEL_PREFIX + "close-ready", (event) => {
         if (!fromEditor(event) || !mainWindow) return;
         clearTimeout(closeTimer);

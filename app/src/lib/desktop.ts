@@ -52,7 +52,7 @@ export interface SquiffyDesktopApi {
     };
     showInFolder(rootId: string, path: string): Promise<void>;
     playStory(html: string): Promise<void>;
-    onBeforeClose(listener: () => Promise<void>): () => void;
+    onBeforeClose(listener: () => Promise<boolean>): () => void;
 }
 
 declare global {
