@@ -12,8 +12,8 @@ const desktop = join(import.meta.dirname, "..", "..", "desktop");
 const built = existsSync(join(desktop, "dist", "main.js")) && existsSync(join(desktop, "..", "app", "build", "index.html"));
 
 test.skip(!built, "Build the desktop app first: ./electron.sh");
-// chmod doesn't stop the owner writing a file on Windows
-test.skip(process.platform === "win32", "Needs a file that can't be written");
+// A read-only file can still be written on Windows, and by root
+test.skip(process.platform === "win32" || process.getuid?.() === 0, "Needs a file that can't be written");
 
 let app: ElectronApplication;
 let editor: Page;
@@ -52,6 +52,8 @@ test("closing the window after a failed save asks first, and Cancel keeps it ope
     // the author isn't hurried
     await editor.waitForTimeout(6000);
     expect(await windowCount()).toBe(1);
+    // No download: the window would be gone before it was
+    await expect(editor.getByRole("button", { name: "Download a copy and close" })).toHaveCount(0);
     await editor.getByRole("button", { name: "Cancel" }).click();
     await expect(question).toBeHidden();
     expect(await windowCount()).toBe(1);
@@ -64,5 +66,6 @@ test("closing the window after a failed save asks first, and Cancel keeps it ope
     await closeWindow();
     await editor.getByRole("button", { name: "Close without saving" }).click();
     await closed;
-    expect(await windowCount()).toBe(0);
+    // Elsewhere, closing the last window quits the app
+    if (process.platform === "darwin") expect(await windowCount()).toBe(0);
 });

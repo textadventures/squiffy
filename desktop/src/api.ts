@@ -75,6 +75,8 @@ export interface SquiffyDesktopApi {
     /**
      * The window's about to close: the editor saves, asking the author about any file whose
      * changes can't be saved, and answers whether to go ahead. False keeps the window open (#812).
+     * It calls `asking` when it shows a question, so the window waits for the answer, rather than
+     * closing after a few seconds as it does for an editor that doesn't answer.
      */
-    onBeforeClose(listener: () => Promise<boolean>): () => void;
+    onBeforeClose(listener: (asking: () => void) => Promise<boolean>): () => void;
 }

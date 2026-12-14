@@ -8,6 +8,7 @@ import {
     closeProject, openPicked, rememberPicked, pickDesktopFile, pickDesktopFolder, pickDesktopNewStory, pickDesktopRecent, project,
     type PickedFolder,
 } from "./project.svelte.js";
+import { dialogState } from "./confirm.js";
 import { settings } from "./settings.svelte.js";
 import { shortcutsDialog } from "./shortcuts-dialog.svelte.js";
 import { watchForDesktopUpdates } from "./desktop-updates.svelte.js";
@@ -123,8 +124,16 @@ export function initDesktopShell(): () => void {
         }),
         // As Close story does: saves, and asks about any file whose changes can't be saved, so
         // closing the window can't lose them (#812). Once it's closed, the story has no unsaved
-        // changes for the page's "Leave site?" to ask about again.
-        desktop.onBeforeClose(() => closeProject()),
+        // changes for the page's "Leave site?" to ask about again. While a question's showing,
+        // the main process waits for the author, rather than closing after a few seconds.
+        desktop.onBeforeClose(async asking => {
+            const stop = dialogState.subscribe(dialog => { if (dialog) asking(); });
+            try {
+                return await closeProject({ download: false });
+            } finally {
+                stop();
+            }
+        }),
         watchForDesktopUpdates(),
     ];
     return () => stops.forEach(stop => stop());

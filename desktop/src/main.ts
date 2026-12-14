@@ -142,8 +142,9 @@ function createWindow(route: string) {
     void win.loadURL(appOrigin + route);
 
     // Give the editor a chance to save before the window goes, and to ask the author about changes
-    // that can't be saved (#812). It says close-pending at once, then close-ready or
-    // close-cancelled; if it says nothing within a few seconds (it's hung), close anyway.
+    // that can't be saved (#812). It answers close-ready or close-cancelled; if it hasn't within a
+    // few seconds (it's hung, or a save is), close anyway, unless it's said close-pending: it's
+    // asking the author.
     win.on("close", (event) => {
         if (readyToClose) return;
         event.preventDefault();
