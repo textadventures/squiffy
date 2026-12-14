@@ -103,6 +103,19 @@ describe("closing the story", () => {
     });
 });
 
+describe("closing the desktop app's window (#812)", () => {
+    it("doesn't offer to download a copy, as the window would be gone before it was", async () => {
+        const { project, fs } = await setUp();
+        opened.push(project);
+        vi.spyOn(fs, "write").mockRejectedValue(new Error("The drive has gone"));
+        const closing = readyToCloseProject(project, { download: false });
+        await vi.waitFor(() => expect(get(dialogState)).not.toBeNull());
+        expect(get(dialogState)!.choices.map(c => c.label)).toEqual(["Cancel", "Close without saving"]);
+        await answer("Close without saving");
+        expect(await closing).toBe(true);
+    });
+});
+
 describe("dialogs", () => {
     it("dismisses one that's showing when another is shown, so its caller isn't left waiting", async () => {
         const first = confirmDialog("First?");

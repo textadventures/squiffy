@@ -454,7 +454,7 @@ class OpenProject {
     // file was changed or deleted outside the editor while it had unsaved changes, asks which to
     // keep; if saving it fails, asks before its changes are lost, and offers to download them.
     // Dismissing either question (Escape, or a click outside) is Cancel, so nothing is lost.
-    async readyToClose(file: OpenFile): Promise<boolean> {
+    async readyToClose(file: OpenFile, options: CloseOptions = {}): Promise<boolean> {
         if (!file.held) await file.save();
         if (file.held && file.dirty) {
             const choice = await chooseDialog(`${heldMessage(file)} Keep your changes?`, [
@@ -470,7 +470,7 @@ class OpenProject {
             const choice = await chooseDialog(`${file.path} couldn't be saved (${file.saveError}). If it's closed now, your changes are lost.`, [
                 { label: "Cancel", value: null },
                 { label: "Close without saving", value: "discard", danger: true },
-                { label: "Download a copy and close", value: "download" },
+                ...(options.download === false ? [] : [{ label: "Download a copy and close", value: "download" }]),
             ]);
             if (!choice) return false;
             if (choice === "download") await downloadText(file.path, file.text);
@@ -704,15 +704,22 @@ async function start(fs: ProjectFileSystem, source: ProjectSource, storedMainFil
 // as a file's changes couldn't be saved (readyToClose). A second call while one is asking gets
 // the same answer.
 let closing: Promise<boolean> | null = null;
-export function closeProject(): Promise<boolean> {
-    closing ??= closeCurrent().finally(() => { closing = null; });
+export function closeProject(options: CloseOptions = {}): Promise<boolean> {
+    closing ??= closeCurrent(options).finally(() => { closing = null; });
     return closing;
 }
 
-async function closeCurrent(): Promise<boolean> {
+// When a file's changes couldn't be saved, closing offers to download a copy, unless `download`
+// is false: closing the desktop app's window, where the window (and on Windows and Linux, the
+// app) would be gone before the download was (#812)
+export interface CloseOptions {
+    download?: boolean;
+}
+
+async function closeCurrent(options: CloseOptions): Promise<boolean> {
     if (!current) return true;
     const project = current;
-    if (!(await readyToCloseProject(project))) return false;
+    if (!(await readyToCloseProject(project, options))) return false;
     // Unless another story's been opened meanwhile, which closed this one
     if (current === project) setCurrent(null);
     return true;
@@ -720,9 +727,9 @@ async function closeCurrent(): Promise<boolean> {
 
 // Saves every open file before the project's closed, asking about any whose changes can't be
 // saved. Returns false if the author cancelled.
-export async function readyToCloseProject(project: OpenProject): Promise<boolean> {
+export async function readyToCloseProject(project: OpenProject, options: CloseOptions = {}): Promise<boolean> {
     for (const file of [...project.openFiles]) {
-        if (!(await project.readyToClose(file))) {
+        if (!(await project.readyToClose(file, options))) {
             // A story converted from Twine that was going to open on the map isn't opening now
             cancelOpenOnMap();
             return false;
