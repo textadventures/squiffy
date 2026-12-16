@@ -7,7 +7,7 @@ sidebar:
 import { Code } from "@astrojs/starlight/components";
 import { version } from "../../../package.json";
 
-You can embed your Squiffy story in your own HTML page. This gives you more control over how the page shows the story. You can change the layout, add your own styles, or put the story into a website that you have already.
+If you want more control over how the page shows your Squiffy story, you can embed it in your own HTML page. There you can change the layout, add your own styles, or put the story into a website that you've already got.
 
 ## Basic setup
 
@@ -19,14 +19,14 @@ npx @textadventures/squiffy-cli mygame.squiffy --scriptonly
 
 This makes `story.js`, which contains your compiled story.
 
-You also need the Squiffy runtime and its stylesheet. Do one of these:
+You'll also need the Squiffy runtime and its stylesheet. Do one of these:
 - Do a full export first, and keep `squiffy.runtime.global.js` and `squiffy.css`.
-- Load them from a CDN such as jsDelivr, which serves the [`squiffy-runtime`](https://www.npmjs.com/package/squiffy-runtime) npm package. Use the same version of Squiffy that you compiled your story with. For the current version ({version}), use this:
+- Load them from a CDN such as jsDelivr, which serves the [`squiffy-runtime`](https://www.npmjs.com/package/squiffy-runtime) npm package. Use the same version of Squiffy that you compiled your story with. For the current version ({version}), that's:
 
 <Code lang="html" code={`<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/squiffy-runtime@${version}/dist/squiffy.runtime.css">
 <script src="https://cdn.jsdelivr.net/npm/squiffy-runtime@${version}/dist/squiffy.runtime.global.js"></script>`} />
 
-This is a minimal HTML page that runs a Squiffy story:
+Here's a minimal HTML page that runs a Squiffy story:
 
 ```html
 <!DOCTYPE html>
@@ -56,7 +56,7 @@ This is a minimal HTML page that runs a Squiffy story:
 
 ## Using Vite
 
-If you make a web app with [Vite](https://vite.dev), you can import `.squiffy` files directly with the Squiffy Vite plugin. Vite compiles them as part of your build, so you do not need to export the story:
+If you make a web app with [Vite](https://vite.dev), you can import `.squiffy` files directly with the Squiffy Vite plugin. Vite compiles them as part of your build, so you don't need to export the story:
 
 ```bash
 npm install --save-dev @textadventures/vite-plugin-squiffy
@@ -88,11 +88,11 @@ const squiffyApi = await init({
 await squiffyApi.begin();
 ```
 
-If the story's folder has a [`squiffy.json` project file](/project-file/), import its main file. This gets the whole story, with its stylesheets and scripts, and Vite bundles them. Keep the story in a folder of its own, such as `src/story`. Every `.css` and `.js` file in the folder is part of the story. The plugin does not include Vite's output folder, its `public` folder or its config file.
+If the story's folder has a [`squiffy.json` project file](/project-file/), import its main file. This gets the whole story, with its stylesheets and scripts, and Vite bundles them. Keep the story in a folder of its own, such as `src/story`, because every `.css` and `.js` file in the folder is part of it. The plugin leaves out Vite's output folder, its `public` folder and its config file.
 
-While Vite's dev server runs, it compiles the story again each time that you save one of the story's `.squiffy` files. With some more lines, you can update the running story and keep the player's progress. The [plugin's README](https://github.com/textadventures/squiffy/tree/main/vite-plugin) tells you how, and how to set up TypeScript. For a complete example, see [`examples/vite-app`](https://github.com/textadventures/squiffy/tree/main/examples/vite-app).
+While Vite's dev server is running, it compiles the story again each time you save one of the story's `.squiffy` files. With a few more lines, you can update the running story without losing the player's progress. The [plugin's README](https://github.com/textadventures/squiffy/tree/main/vite-plugin) tells you how to do that, and how to set up TypeScript. For a complete example, see [`examples/vite-app`](https://github.com/textadventures/squiffy/tree/main/examples/vite-app).
 
-The options and the API below are the same for the two ways to load the story. With Vite, import `init` from `squiffy-runtime`. Do not call it as `squiffyRuntime.init`.
+The options and API below are the same whichever way you load the story. With Vite, import `init` from `squiffy-runtime` instead of calling it as `squiffyRuntime.init`.
 
 ## Initialization options
 
@@ -103,15 +103,15 @@ The `squiffyRuntime.init()` function takes an object with these options:
 | `element` | `HTMLElement` | (required) | The container element for the story output |
 | `story` | `Story` | (required) | The compiled story object (from `story.js`) |
 | `persist` | `boolean` | `true` | Whether to save state to localStorage |
-| `storyId` | `string` | The `id` in the story's [`squiffy.json`](/project-file/#id). If there is no `id`, the URL path. For a story opened from a local file, an ID made when the story is compiled | Key used for localStorage, so that one domain can have more than one story |
+| `storyId` | `string` | The `id` in the story's [`squiffy.json`](/project-file/#id). If there's no `id`, the URL path. For a story opened from a local file, an ID made when the story is compiled | Key used for localStorage, so that one domain can have more than one story |
 | `scroll` | `string` | `"body"` | Scroll behavior: `"body"`, `"element"`, or `"none"` |
 | `onSet` | `function` | - | Called when the story sets an attribute |
 | `resolveAssetUrl` | `function` | - | Changes the path of an image or other file in the story to the URL to load it from. See [Asset URLs](#asset-urls) |
-| `strings` | `object` | - | The page's text in another language, with the [names in `squiffy.json`](/buttons-panels-settings/#the-pages-text-in-another-language). Used for the text of [`{{restart}}`, `{{saves}}` and `{{settings}}`](/basic-concepts/#restarting-and-saving-from-the-story) links, and the dialogs that they open. Text that you do not give is in English |
+| `strings` | `object` | - | The page's text in another language, with the [names in `squiffy.json`](/buttons-panels-settings/#the-pages-text-in-another-language). Used for the text of [`{{restart}}`, `{{saves}}` and `{{settings}}`](/basic-concepts/#restarting-and-saving-from-the-story) links, and the dialogs that they open. Any text you leave out is in English |
 
 ### Persistence
 
-By default, Squiffy saves the player's progress in localStorage. So the player can come back and continue from the same place. The `storyId` option sets the storage key:
+By default, Squiffy saves the player's progress in localStorage, so they can come back and carry on from the same place. The `storyId` option sets the storage key:
 
 ```javascript
 const squiffyApi = await squiffyRuntime.init({
@@ -122,7 +122,7 @@ const squiffyApi = await squiffyRuntime.init({
 });
 ```
 
-The browser keeps only a few megabytes in localStorage for each site, and all the site's stories share it. If it is full, the story continues, but it stops keeping its progress there until it restarts. A warning in the browser's console tells you this. If the player then reloads the page, the story starts again. This does not change saved games, from [`getSave()`](#getsave) or [the Saved games dialog](#the-saved-games-dialog).
+The browser only keeps a few megabytes in localStorage for each site, and all the site's stories share it. If it's full, the story carries on, but it stops keeping its progress there until it restarts, and a warning in the browser's console tells you. If the player then reloads the page, the story starts again. This doesn't affect saved games, from [`getSave()`](#getsave) or [the Saved games dialog](#the-saved-games-dialog).
 
 To turn off saving, set `persist: false`:
 
@@ -136,11 +136,11 @@ const squiffyApi = await squiffyRuntime.init({
 
 ### Scroll behavior
 
-The `scroll` option sets how the page scrolls when the story shows new text:
+The `scroll` option controls how the page scrolls when the story shows new text:
 
 - `"body"` (default): scrolls the page's body.
 - `"element"`: scrolls inside the container element. Use it for a container with a fixed height.
-- `"none"`: does not scroll.
+- `"none"`: doesn't scroll.
 
 ```javascript
 const squiffyApi = await squiffyRuntime.init({
@@ -152,7 +152,7 @@ const squiffyApi = await squiffyRuntime.init({
 
 ### Asset URLs
 
-By default, file paths in the story, such as `cat.png` in `![A cat](cat.png)`, load relative to the page. If your files are in a different place, give `resolveAssetUrl` to change each path to a URL:
+By default, file paths in the story, such as `cat.png` in `![A cat](cat.png)`, load relative to the page. If your files are somewhere else, give `resolveAssetUrl` to change each path to a URL:
 
 ```javascript
 const squiffyApi = await squiffyRuntime.init({
@@ -166,14 +166,14 @@ The runtime uses it for:
 - `src`, `srcset` and `poster` attributes, so images, audio, video and `<source>` elements
 - `url(...)` in inline `style` attributes, also in `{{#animate}}` blocks
 
-The function gets the path as it is in the story, with any `%20`-style encoding decoded. To keep a path as it is, return it with no change.
+The function gets the path as it's written in the story, with any `%20`-style encoding decoded. To leave a path as it is, return it unchanged.
 
-The runtime does not use it for:
+The runtime doesn't use it for:
 - absolute URLs (`http:`, `https:`, `data:`, `blob:` and other schemes), or protocol-relative URLs (`//example.com/...`)
 - links (`href`)
 - `<style>` elements and stylesheets
 
-When the player comes back to a saved story, the runtime calls `resolveAssetUrl` again for the saved text. So URLs that last for only one session, such as `blob:` URLs, still work.
+When the player comes back to a saved story, the runtime calls `resolveAssetUrl` again for the saved text, so URLs that only last for one session, such as `blob:` URLs, still work.
 
 ## API methods
 
@@ -181,13 +181,13 @@ The `init()` function returns a `SquiffyApi` object with these methods:
 
 ### begin()
 
-Starts the story, or continues it. Call it after `init()`:
+Starts the story, or carries it on. Call it after `init()`:
 
 ```javascript
 await squiffyApi.begin();
 ```
 
-To start at a different place, give a section, and if you want, a passage in it. This ignores a saved game:
+To start somewhere else, give a section and, if you like, a passage in it. This ignores any saved game:
 
 ```javascript
 await squiffyApi.begin({ section: 'cellar', passage: 'look around' });
@@ -229,7 +229,7 @@ squiffyApi.goBack();
 
 ### canGoBack()
 
-Returns whether there is something to go back to. For example, use it to enable a Back button when the story starts. After that, the `canGoBackChanged` event tells you when it changes:
+Returns whether there's anything to go back to, for example to enable a Back button when the story starts. After that, the `canGoBackChanged` event tells you when it changes:
 
 ```javascript
 backButton.disabled = !squiffyApi.canGoBack();
@@ -237,7 +237,7 @@ backButton.disabled = !squiffyApi.canGoBack();
 
 ### getSave()
 
-Returns the game as it is now, as an object. You can keep it, for example as JSON in a file or a database, and load it again with `loadSave()`. It has:
+Returns the game as it is now, as an object. You can keep it, for example as JSON in a file or a database, and load it again with `loadSave()`. It includes:
 - the story's [`id`](/buttons-panels-settings/#saved-games)
 - where the player was
 - the start of the text that the player was reading (`summary`)
@@ -251,7 +251,7 @@ localStorage.setItem('my-save', JSON.stringify(save));
 
 ### loadSave(save)
 
-Continues from a saved game, in place of the game as it is now. It does not load a save from a story with a different `id`:
+Carries on from a saved game, replacing the game as it is now. It won't load a save from a story with a different `id`:
 
 ```javascript
 const result = await squiffyApi.loadSave(JSON.parse(localStorage.getItem('my-save')));
@@ -262,9 +262,9 @@ if (!result.success) {
 
 ### renderPassage(name)
 
-Returns a passage in the master section `[[]]` as HTML, with the attributes as they are now. The published page's [panels](/buttons-panels-settings/#panels) show passages in this way. It does not change the story:
+Returns a passage in the master section `[[]]` as HTML, with the attributes as they are now. The published page's [panels](/buttons-panels-settings/#panels) show passages in this way. It doesn't change the story:
 - It ignores `{{set}}` and similar helpers.
-- The passage's `@set` and JavaScript do not run.
+- The passage's `@set` and JavaScript don't run.
 - Its links are disabled.
 
 ```javascript
@@ -273,7 +273,7 @@ statusElement.innerHTML = squiffyApi.renderPassage('status');
 
 ### isMuted() and setMuted(muted)
 
-`isMuted()` returns whether the story's [music and sounds](/images-and-files/#music-and-sound) are muted, and `setMuted()` mutes or unmutes them. Use them for a mute button. With `persist` on, the story remembers this setting, and a restart does not change it.
+`isMuted()` returns whether the story's [music and sounds](/images-and-files/#music-and-sound) are muted, and `setMuted()` mutes or unmutes them. Use them for a mute button. With `persist` on, the story remembers this setting, and restarting doesn't change it.
 
 ```javascript
 muteButton.addEventListener('click', () => {
@@ -283,34 +283,34 @@ muteButton.addEventListener('click', () => {
 
 ### usesSound()
 
-Returns whether the story plays music or sounds: it names a sound file, or it played one. The `sound` event tells you when something plays. Use it for a mute button that shows only when the story needs it.
+Returns whether the story plays music or sounds: it names a sound file, or it's played one. The `sound` event tells you when something plays, so you can have a mute button that only shows when the story needs it.
 
 ### getSettings(), getSetting(name), setSetting(name, value) and resetSettings()
 
 Use the story's [player settings](/buttons-panels-settings/#player-settings) with your own settings controls.
 - `getSettings()` returns the settings as they are in `squiffy.json`.
-- `getSetting()` returns a setting's value. This is its default until the player changes it.
-- `setSetting()` changes a setting's value, as the Settings dialog does. It ignores a value that the setting cannot have.
-- `resetSettings()` sets all the settings back to their defaults.
+- `getSetting()` returns a setting's value, which is its default until the player changes it.
+- `setSetting()` changes a setting's value, as the Settings dialog does. It ignores a value that the setting can't have.
+- `resetSettings()` puts all the settings back to their defaults.
 
 ```javascript
 squiffyApi.setSetting('textSize', 'Large');
 squiffyApi.getSetting('textSize');  // "Large"
 ```
 
-With `persist` on, the story remembers its settings. Going back, a restart and loading a saved game do not change them, and saved games do not include them.
+With `persist` on, the story remembers its settings. Going back, restarting and loading a saved game don't change them, and saved games don't include them.
 
 ### dispose()
 
-Stops the story's music and sounds permanently. Use it when you replace the story with a different one.
+Stops the story's music and sounds for good. Use it when you're replacing the story with another one.
 
 ## Panels
 
-The published page's [panels](/buttons-panels-settings/#panels) are part of the runtime too. `createPanels()` does these things:
+The published page's [panels](/buttons-panels-settings/#panels) are part of the runtime too. `createPanels()` does two things:
 - It adds a button for each panel to the start of an element, such as your page's header.
 - It puts side panels in an `<aside class="squiffy-panels-side">` at the end of a second element, and gives that element the class `squiffy-has-side`.
 
-It renders the panels again each time that the story continues:
+It renders the panels again each time the story moves on:
 
 ```javascript
 squiffyRuntime.createPanels(squiffyApi, {
@@ -331,7 +331,7 @@ squiffyRuntime.createPanels(squiffyApi, {
 It returns an object with these methods:
 - `refresh()` renders the panels again.
 - `open(passage)` opens a panel's dialog.
-- `dispose()` removes all the panels from the page.
+- `dispose()` takes all the panels off the page.
 
 Their styles are in `squiffy.runtime.css`. The published page's layout is in `squiffy.page.css`.
 
@@ -348,8 +348,8 @@ The browser keeps the saves in its IndexedDB, under the page's path. These optio
 
 | Option | Description |
 |---|---|
-| `key` | Which story the saves are for, if it is not the page's path. The published page gives the story's [`id`](/project-file/#id), so the saves still work if you move the story to a different address |
-| `slots` | A different place to keep the saves: an object with `list`, `get`, `add`, `overwrite`, `rename` and `delete` methods, as the runtime's `memorySaveSlots()` has |
+| `key` | Which story the saves are for, if it isn't the page's path. The published page gives the story's [`id`](/project-file/#id), so the saves still work if you move the story to another address |
+| `slots` | Somewhere else to keep the saves: an object with `list`, `get`, `add`, `overwrite`, `rename` and `delete` methods, as the runtime's `memorySaveSlots()` has |
 | `strings` | The dialog's text, using the [names in `squiffy.json`](/buttons-panels-settings/#the-pages-text-in-another-language) |
 | `fileName` | The name Save to file gives the file, before `.squiffy-save`. The page's title by default |
 | `container` | Where to put the dialog in the page. The end of the body by default |
@@ -376,7 +376,7 @@ Its styles are in `squiffy.runtime.css`.
 
 ## Asking the player
 
-`confirmDialog()` asks the player a question, such as whether to restart. It uses a dialog with the same style as the Saved games dialog, not the browser's `confirm()`. It returns a promise of whether the player went ahead:
+`confirmDialog()` asks the player a question, such as whether to restart. It uses a dialog styled like the Saved games one, instead of the browser's `confirm()`, and returns a promise of whether the player went ahead:
 
 ```javascript
 if (await squiffyRuntime.confirmDialog({ message: 'Are you sure you want to restart?', confirm: 'Restart' })) {
@@ -388,15 +388,15 @@ if (await squiffyRuntime.confirmDialog({ message: 'Are you sure you want to rest
 |---|---|
 | `message` | The question |
 | `confirm` | The text of the button that goes ahead |
-| `cancel` | The text of the button that does not go ahead. "Cancel" by default |
-| `danger` | `true` to colour the button that goes ahead as a warning, for something that you cannot undo |
+| `cancel` | The text of the button that doesn't go ahead. "Cancel" by default |
+| `danger` | `true` to colour the button that goes ahead as a warning, for something that can't be undone |
 | `container` | Where to put the dialog in the page. The end of the body by default |
 
-Escape, Cancel and a click outside the dialog all answer no. Its styles are in `squiffy.runtime.css`.
+Escape, Cancel and clicking outside the dialog all answer no. Its styles are in `squiffy.runtime.css`.
 
 ## Events
 
-To listen for events, use `on()`, `off()` and `once()`:
+You can listen for events with `on()`, `off()` and `once()`:
 
 ### linkClick
 
@@ -450,7 +450,7 @@ squiffyApi.on('storyUpdated', () => {
 
 ### sound
 
-Fired when music or a sound starts to play, even when it is muted:
+Fired when music or a sound starts to play, even if it's muted:
 
 ```javascript
 squiffyApi.on('sound', () => {
@@ -461,10 +461,10 @@ squiffyApi.on('sound', () => {
 ### restartRequested and savesRequested
 
 Fired when the player clicks a [`{{restart}}` or `{{saves}}`](/basic-concepts/#restarting-and-saving-from-the-story) link. If nothing listens, the runtime handles the link:
-- For `{{restart}}`, it asks the player if they are sure, then restarts.
+- For `{{restart}}`, it asks the player if they're sure, then restarts.
 - For `{{saves}}`, it opens a Saved games dialog of its own.
 
-To use your page's own dialogs, listen for these events. For example, open the same dialog as your Save button:
+To use your page's own dialogs, listen for these events, for example to open the same dialog as your Save button:
 
 ```javascript
 squiffyApi.on('restartRequested', async (event) => {
@@ -486,7 +486,7 @@ squiffyApi.on('settingsRequested', () => settingsDialog.open());
 
 ### settingChanged
 
-Fired when a [player setting](/buttons-panels-settings/#player-settings) changes, with its name and new value. When the settings go back to their defaults, it is fired for each setting that changes.
+Fired when a [player setting](/buttons-panels-settings/#player-settings) changes, with its name and new value. When the settings go back to their defaults, it's fired for each setting that changes.
 
 ```javascript
 squiffyApi.on('settingChanged', (event) => {
@@ -496,7 +496,7 @@ squiffyApi.on('settingChanged', (event) => {
 
 ### squiffy:ready
 
-When `init()` has set up the story, the story's element sends a `squiffy:ready` DOM event, which bubbles up to `document`. The story's [own scripts](/javascript/#scripts-on-the-page) get the story from this event. So they work on your page too, if the element is in the page when you call `init()`. They get a smaller API than `init()` returns. It does not have `begin()`, `restart()` and similar methods, because your page calls those.
+When `init()` has set up the story, the story's element sends a `squiffy:ready` DOM event, which bubbles up to `document`. The story's [own scripts](/javascript/#scripts-on-the-page) get the story from this event, so they work on your page too, as long as the element is in the page when you call `init()`. They get a smaller API than `init()` returns. It doesn't have `begin()`, `restart()` and similar methods, because those are for your page to call.
 
 ### Unsubscribing
 
@@ -517,7 +517,7 @@ squiffyApi.off('linkClick', handler);
 
 ## Complete example
 
-This is a more complete example, with custom controls:
+Here's a more complete example, with custom controls:
 
 ```html
 <!DOCTYPE html>
@@ -606,11 +606,11 @@ Squiffy adds CSS classes to the text that it shows. You can style them:
 - `.squiffy-link`: all links that the player can click
 - `.squiffy-link.disabled`: links that the player clicked, or that are disabled
 
-You can write all your styles yourself. Or you can include the default styles, and change what you want in a stylesheet of your own:
+You can write all your styles from scratch, or include the default styles and change what you want in a stylesheet of your own:
 
 1. Link to the default styles: `squiffy.css` from a full export, or `squiffy.runtime.css` from the CDN.
 2. After it, link to your stylesheet.
 
 For a reference to the default styles, see [Customising styles](/styling/).
 
-The colours in `squiffy.runtime.css` follow your page's [`color-scheme`](https://developer.mozilla.org/en-US/docs/Web/CSS/color-scheme). A page that does not set one is light. So an embedded story stays light, unless your page supports dark mode, for example with `:root { color-scheme: light dark; }`. The page layout of an exported story, with its background and text colours, is in `squiffy.page.css` in the same package.
+The colours in `squiffy.runtime.css` follow your page's [`color-scheme`](https://developer.mozilla.org/en-US/docs/Web/CSS/color-scheme). A page that doesn't set one is light, so an embedded story stays light unless your page supports dark mode, for example with `:root { color-scheme: light dark; }`. The page layout of an exported story, with its background and text colours, is in `squiffy.page.css` in the same package.

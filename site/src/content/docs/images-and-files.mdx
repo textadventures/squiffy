@@ -10,13 +10,13 @@ import cinema from "../../samples/video/cinema.squiffy?raw";
 
 export const sounds = { "sea.mp3": "/tutorial/sounds/sea.mp3", "snuffle.mp3": "/tutorial/sounds/snuffle.mp3" };
 
-A story can show images, play sound and video, and use its own fonts. The files go in your story's folder, and Squiffy includes them when you [publish](/publishing/) the story.
+A story can show images, play sound and video, and use its own fonts. The files go in your story's folder, and they're included when you [publish](/publishing/) the story.
 
-Squiffy includes only the files that your story uses. It finds them by their names in your story, your stylesheets and your scripts. It does not include the other files in the folder.
+Squiffy includes only the files that your story uses. It finds them by their names in your story, your stylesheets and your scripts. It doesn't include the other files in the folder.
 
 ## Adding files
 
-- **In the editor:** the image button in the toolbar opens **Images and other files**. There, you can add images, sounds and fonts. **Insert** puts an image into your story at the cursor, as an `<img>` tag.
+- **In the editor:** the image button in the toolbar opens **Images and other files**, where you can add images, sounds and fonts. **Insert** puts an image into your story at the cursor, as an `<img>` tag.
 - **With the command-line tool:** put the files in your story's folder, or in a folder below it. To find out how each output format includes them, see [Images and other files](/cli/#images-and-other-files).
 
 <Screenshot name="files" alt="The Images and other files dialog, listing a story's sounds, each with Insert and Delete buttons" />
@@ -36,11 +36,11 @@ Or use HTML, for example for video:
 <video src="intro.mp4" controls></video>
 ```
 
-Paths are relative to the story's main file, even in the story's other files. Squiffy makes images smaller to fit the page width (see [Customising styles](/styling/#page-layout)).
+Paths are relative to the story's main file, whichever file they're in. Squiffy makes images smaller to fit the page width (see [Customising styles](/styling/#page-layout)).
 
 For music and sound effects, see [Music and sound](#music-and-sound) below.
 
-To use a font, add it with the editor's **Fonts** button. Or add its files yourself, and refer to them from your own stylesheet with `@font-face`. See [Fonts](/styling/#fonts).
+To use a font, add it with the editor's **Fonts** button. You can also add its files yourself, and refer to them from your own stylesheet with `@font-face`. See [Fonts](/styling/#fonts).
 
 ## Music and sound
 
@@ -50,12 +50,12 @@ Play music with `@music`, at the start of a section or passage:
 
 The sea plays on the beach, stops in the cave, where something sniffs at you, and comes back outside. Turn your sound on to hear it.
 
-- **`@music file`** plays music again and again, until a different `@music` changes it. It continues to play when the player goes from one section to the next. If a section has the music that is playing already, the music continues and does not start again. When the music changes, the old music fades out over a second while the new music fades in.
+- **`@music file`** plays music over and over, until another `@music` changes it. It keeps playing as the player moves from one section to the next. If a section has the music that's already playing, it carries on rather than starting again. When the music changes, the old music fades out over a second while the new music fades in.
 - **`@music stop`** fades the music out.
-- **`@sound file`** plays a sound once, such as a door that closes.
-- **`@sound stop`** stops the sounds that play once. The music continues.
+- **`@sound file`** plays a sound once, such as a door closing.
+- **`@sound stop`** stops the sounds that are playing once. The music carries on.
 
-To play music or a sound part of the way through the text, or only sometimes, use the helpers. As other [helpers](/helpers-reference/#sound-helpers) do, they obey `{{#if}}`:
+To play music or a sound part of the way through the text, or only sometimes, use the helpers. Like other [helpers](/helpers-reference/#sound-helpers), they respect `{{#if}}`:
 
 ```squiffy
 {{#if door_open}}{{sound "creak.mp3"}}{{/if}}
@@ -64,15 +64,15 @@ To play music or a sound part of the way through the text, or only sometimes, us
 {{stopsounds}}
 ```
 
-`fade=` is how many seconds the change takes. `fade=0` changes the music immediately. `{{sound}}` can have a `volume=`, from 0 (silent) to 1 (the default): `{{sound "whisper.mp3" volume=0.5}}`.
+`fade=` is how many seconds the change takes, and `fade=0` changes the music straight away. `{{sound}}` can have a `volume=`, from 0 (silent) to 1 (the default): `{{sound "whisper.mp3" volume=0.5}}`.
 
-The music that plays is part of the story's state, as its attributes are. The **Back** button plays the music that was playing before. When the player loads a saved game, the game's music plays. The `_music` attribute contains the music's file name. A sound from `@sound` or `{{sound}}` does not play again when the player goes back.
+The music that's playing is part of the story's state, like its attributes. The **Back** button brings back the music that was playing before, and a saved game plays its music when it's loaded. The `_music` attribute contains the music's file name. A sound from `@sound` or `{{sound}}` doesn't play again when the player goes back.
 
 A story with music or sounds has a mute button above it, and the story remembers the player's choice.
 
-Browsers do not let a page play sound until the player clicks something. So music on the story's first screen starts only at the player's first click. A sound that plays once there does not play at all. The editor and [`--check`](/cli/#checking-a-story) warn about sound on the first screen. If your story is embedded in a page where the player always clicks first, you can [turn the warning off](/cli/#turning-off-a-warning).
+Browsers don't let a page play sound until the player has clicked something. So music on the story's first screen only starts at their first click, and a sound that plays once there isn't heard at all. The editor and [`--check`](/cli/#checking-a-story) warn about sound on the first screen. If your story is embedded in a page where the player always has to click first, you can [turn the warning off](/cli/#turning-off-a-warning).
 
-To have music from the start, start your story with a title screen and a link such as "Begin". Then start the music in the section that the link goes to:
+To have music from the start, begin your story with a title screen and a link such as "Begin", and start the music in the section that the link goes to:
 
 ```squiffy
 @title The Haunted House
@@ -86,7 +86,7 @@ To have music from the start, start your story with a title screen and a link su
 The gate creaks open.
 ```
 
-The sound files go in your story's folder, as images do, and Squiffy includes them when you publish the story. They start to load when the story starts, so they are ready to play when the story needs them. MP3 files work in the most browsers.
+The sound files go in your story's folder, as images do, and Squiffy includes them when you publish the story. They start loading when the story starts, so they're ready to play when they're needed. For the widest browser support, use MP3.
 
 ## Videos
 
@@ -99,18 +99,18 @@ Show a video from YouTube with `{{youtube}}`. Give it the address of the video's
 {{youtube "aqz-KE-bpKQ" start=90 title="Big Buck Bunny"}}
 ```
 
-`start=` is where the video starts, in seconds or as `1:30`. A `t=` in the address does the same. `title=` gives the video's name to screen readers. The name also shows on the video in places where it cannot play in the page.
+`start=` is where the video starts, in seconds or as `1:30`. A `t=` in the address does the same. `title=` gives the video's name to screen readers. The name also shows on the video in places where it can't play in the page.
 
-A published story plays the video in the page, as wide as the text. YouTube's player comes from youtube-nocookie.com, so YouTube does not set cookies until the player plays the video.
+A published story plays the video in the page, as wide as the text. YouTube's player comes from youtube-nocookie.com, so YouTube doesn't set cookies until the player plays the video.
 
-In some places, YouTube's player cannot show inside the story:
+In some places, YouTube's player can't show inside the story:
 - the editor's preview
 - a story [shared as a link](/publishing/#sharing-a-link)
-- a story opened directly from its file, not from a website
+- a story opened straight from its file rather than from a website
 
-There, the video shows as its picture with a play button, which opens it on YouTube in a new tab. For a story in a different language, set the "Watch on YouTube" text with `watchOnYouTube` in [`strings`](/buttons-panels-settings/#the-pages-text-in-another-language).
+There, the video shows as its picture with a play button, which opens it on YouTube in a new tab. For a story in another language, set the "Watch on YouTube" text with `watchOnYouTube` in [`strings`](/buttons-panels-settings/#the-pages-text-in-another-language).
 
-The video is not part of your story's files. So the player must be online to play it. It cannot play if its owner deletes it or makes it private.
+The video isn't part of your story's files, so the player needs to be online to watch it. It can't play if it's been deleted or made private.
 
 ### Your own video files
 
@@ -120,9 +120,9 @@ A video can also be one of your story's own files. Show it with HTML's `<video>`
 <video src="intro.mp4" controls></video>
 ```
 
-It plays in all places, including the editor's preview, and no website has to keep it online. But it is part of your story, so:
+It plays everywhere, including the editor's preview, and you don't rely on another website to keep it online. It's part of your story, though, so:
 - it makes the story bigger for players to download
 - it plays only at the quality of your file
-- a story [shared as a link](/publishing/#sharing-a-link) cannot include it
+- a story [shared as a link](/publishing/#sharing-a-link) can't include it
 
-MP4 files work in the most browsers.
+For the widest browser support, use MP4.

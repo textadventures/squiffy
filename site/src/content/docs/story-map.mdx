@@ -13,61 +13,61 @@ Use **Code**, **Code + Map** and **Map** in the toolbar to choose what the edito
 
 On the map, each section is a box, and its passages are under it. Links are arrows. The story starts at the top of the map and goes down to its endings.
 
-A long story goes into columns side by side, as in a newspaper, so the whole story fits on the screen. Each column continues from the bottom of the column before it.
+A long story folds into columns side by side, like a newspaper's, so that the whole story fits on the screen. Each column carries on from the bottom of the one before.
 
-The script is still your story. The editor makes the map from the script, and updates it as you type. Each thing that you do on the map changes the script. The [VS Code extension](/vscode/#the-story-map) also has the map.
+The script is still your story: the editor draws the map from it, and updates the map as you type. When you edit your story on the map, the script changes. The [VS Code extension](/vscode/#the-story-map) also has the map.
 
 <Screenshot name="story-map" alt="The story map, between the script and the preview, showing the way the player went through the story in green, a link to a missing section in red, a dead end in orange, and a section nothing links to faded" />
 
-- **Click** a section or passage to go to it in the script. When you move the cursor in the script, the map highlights the section that the cursor is in.
-- **Hover over** a box to see the start of its text, and what its marks mean. When you select a box, the bottom of the map shows the start of its text too, with the links to it and from it.
+- **Click** a section or passage to go to it in the script. As you move the cursor around the script, the map highlights the section that it's in.
+- **Hover over** a box to see the start of its text, and what its marks mean. When you select a box, the start of its text shows at the bottom of the map too, with its links in and out.
 - **Drag** the background to move around the map. Scroll or pinch to zoom.
 - The buttons above the map zoom in and out, and fit the whole story in view. If the selected section or passage is in view, they zoom on it.
-- The editor remembers which of **Code**, **Code + Map** and **Map** you used last for a story. So if you like to work on the map, the story opens on the map next time.
+- The editor remembers which of **Code**, **Code + Map** and **Map** you used last for a story, so if you like to work on the map, that's where the story opens next time.
 - **Zoom in** to see the start of each section's text in its box, under its name:
   - One step in from 100%, a box shows two lines of text.
   - Further in, a box shows three smaller lines, and each passage shows one line.
-- **Make a box bigger** to show more of its text. A bigger box shows its text at all zoom levels, and the boxes around it move to make space. To change a box's size, do one of these:
+- **Make a box bigger** to show more of its text. A bigger box shows its text at any zoom, and the boxes around it move to make room. To change a box's size, do one of these:
   - Select the box, then click the size button in its details at the bottom of the map.
-  - Right-click the box, then choose **Box: wide**, **Box: tall** or **Box: large**. **Box: usual size** makes it the usual size again.
-- **Drag a box** to move it. It stays where you put it. Its passages move with it, and so do the boxes that only it links to. All other boxes stay where they are.
-- To move several boxes together, select them, then drag one of them. To select boxes, hold Shift and drag across empty space, or Shift+click each box. To clear the selection, click empty space or press Escape.
-- **Search** with the box above the map. Or press Ctrl+F (Cmd+F on a Mac) when the map has the focus. See [Searching the map](#searching-the-map).
+  - Right-click the box, then choose **Box: wide**, **Box: tall** or **Box: large**. **Box: usual size** puts it back.
+- **Drag a box** to move it. It stays where you put it. Its passages come with it, and so does any box that's linked only to it, while everything else stays put.
+- To move several boxes at once, select them, then drag any one of them. To select boxes, hold Shift and drag across empty space, or Shift+click each box. To clear the selection, click empty space or press Escape.
+- **Search** with the box above the map, or press Ctrl+F (Cmd+F on a Mac) while the map has the focus. See [Searching the map](#searching-the-map).
 
 ### Where the map keeps its layout
 
-The editor saves the positions of the boxes in `squiffy.json`. So they are the same next time you open the story. A section keeps its position when you rename it or move it to a different file.
+The editor saves the positions of the boxes in `squiffy.json`. So they're in the same places next time you open the story. A section keeps its position if you rename it or move it to another file.
 
-- A section without a name of its own starts with `+++` or `---`. The editor saves its position under the name that the map gives it, such as `+++Day Two`.
-- If you edit `squiffy.json` while the map is open, the map follows your changes. If you remove a position, the map lays out that box again.
-- A story from an earlier version of Squiffy might not have a `squiffy.json`. Then the editor adds one. The new file does not include `.squiffy` files in the folder that are not part of the story, so the story does not change.
+- A section without a name of its own, which starts with `+++` or `---`, is saved under what the map calls it, such as `+++Day Two`.
+- If you edit `squiffy.json` while the map's open, the map follows your changes. If you remove a position, the map lays out that box again.
+- If a story from an earlier version of Squiffy doesn't have a `squiffy.json`, the editor adds one. It leaves out any `.squiffy` files in the folder that aren't part of the story, so the story stays the same.
 - The editor also saves the sizes of boxes that you made bigger.
 
 **Lay out again** forgets the positions of the boxes, but keeps their sizes.
 
 ### Searching the map
 
-The search finds sections and passages by their names and their contents. For example, it finds a word in their text, or an attribute that they set. The map fades the other boxes.
+The search finds sections and passages by their names, and by what's in them, such as a word in their text or an attribute that they set. The map fades the other boxes.
 
 - Press Enter to go to the next match, and Shift+Enter to go back.
 - Press Escape to clear the search.
 
-The editor highlights the matches in the script. It also highlights them in a section that you open from the map, and scrolls to the first match. The outline's search box is the same search, so a search in either box filters the map and the outline.
+The editor highlights the matches in the script, and in a section that you open from the map, where it scrolls to the first one. The outline's search box is the same search, so either box filters both the map and the outline.
 
 ## Problems on the map
 
-- A link to a section or passage that does not exist ends in a red box, with the missing name.
-- A section that the player cannot get to is faded, with a dashed outline.
-- A dead end has an orange outline and a **!**. A dead end is a section with no way out that is not marked as an [ending](/basic-concepts/#endings).
+- A link to a section or passage that doesn't exist ends in a red box, with the missing name.
+- A section that the player can't get to is faded, with a dashed outline.
+- A dead end has an orange outline and a **!**. A dead end is a section with no way out that isn't marked as an [ending](/basic-concepts/#endings).
 - The start has a ▶. An ending has a double outline.
 
-If a dead end is one of your story's endings, choose **Mark as an ending**. This adds `@end` to the section. The command is in the box's right-click menu, and in the details of the selected box.
+If a dead end is one of your story's endings, choose **Mark as an ending** to add `@end` to the section. You'll find it in the box's right-click menu, and in the details of the selected box.
 
 ### Sections that go to an unknown place
 
-Some sections go to a place that Squiffy cannot know until the story is played. An example is a link whose target is an expression, or JavaScript that calculates where to go. These sections have a **?**. If the player can get to one of these sections, the map cannot know which sections are unreachable. So it does not fade any sections.
+Some sections go somewhere that can't be known until the story is played, such as a link whose target is an expression, or JavaScript that works out where to go. These sections have a **?**. If the player can get to one of them, the map can't tell which sections are unreachable, so it doesn't fade any.
 
-The map draws a `{{goto}}` with an attribute, such as `{{goto vision}}`, as a link to each section that the story sets the attribute to. For this, the story must set the attribute to the section's name in quotes, such as `{{set "vision" "smoke"}}` or `@set vision = "smoke"`. If the story also sets the attribute to something else, the section has a **?** too.
+The map draws a `{{goto}}` with an attribute, such as `{{goto vision}}`, as a link to each section that the story sets the attribute to. For this, the story has to set the attribute to the section's name in quotes, such as `{{set "vision" "smoke"}}` or `@set vision = "smoke"`. If the story ever sets the attribute to anything else, the section has a **?** too.
 
 ### Kinds of link
 
@@ -76,10 +76,10 @@ Different kinds of link look different:
 - Links to passages are lighter.
 - [Embeds](/basic-concepts/#embed-text) are dotted.
 - [`{{goto}}`](/basic-concepts/#go-to-another-section), and `squiffy.story.go` in JavaScript, are a different colour.
-- Links that are only inside `{{#if}}` or `{{#unless}}` are dashed.
+- Links that only appear inside `{{#if}}` or `{{#unless}}` are dashed.
 - A fine dotted line joins a passage that runs by itself, such as [`@last`](/basic-concepts/#running-a-passage-after-some-clicks), to its section.
 
-Long links are faint, so they do not hide the links between sections that are near each other. Examples are links to a section much further on, or back to the start. To see a section's links clearly, hover over one of them, or select the section.
+Long links, such as those to a section much further on or back to the start, are faint so that they don't hide the links between sections that are close together. To see a section's links clearly, hover over one of them, or select the section.
 
 The **?** button above the map shows the key.
 
@@ -93,19 +93,19 @@ To add a link, select a section or passage, then drag the dot under it:
 
 Squiffy puts the link on a new line at the end of the section or passage. But if the script's cursor is in that section or passage, and you can see the script, the link goes at the cursor. If the cursor is on a line such as `@end` or `@set`, the link still goes at the end.
 
-When you add a link from an [ending](/basic-concepts/#endings) to another section, the story does not stop there now. So the same change also removes the `@end`. Undo puts it back.
+When you add a link from an [ending](/basic-concepts/#endings) to another section, the story doesn't stop there any more, so the same change also removes the `@end`. Undo puts it back.
 
 To add a section without a link, double-click an empty space, or use **+** above the map.
 
-You type a new section's name on the map, where its box will be. Press Enter to add the section, or Escape to cancel. You rename a box, and name a new passage, in the same way.
+You type a new section's name on the map, where its box will be. Press Enter to add the section, or Escape to cancel. Renaming a box and naming a new passage work the same way.
 
-A red box is a link to a section or passage that does not exist yet. To add the missing section or passage, double-click the red box, or select it and press Enter.
+A red box is a link to a section or passage that doesn't exist yet. To add what's missing, double-click the red box, or select it and press Enter.
 
-You can also add it while you write. When you type `[[the cellar]]` in a section's text, the bar under the cursor offers to add the cellar immediately. The shortcut is Ctrl+. (Cmd+. on a Mac). See [the editor](/editor/#writing-your-story).
+You can also add it as you write. When you type `[[the cellar]]` in a section's text, the bar under the cursor offers to add the cellar there and then. The shortcut is Ctrl+. (Cmd+. on a Mac). See [the editor](/editor/#writing-your-story).
 
 Right-click a section or passage for a menu of what you can do with it. The buttons in the corner of the map do the same for the selected section or passage:
 
-- **Rename** renames it everywhere that it is used. The shortcut is F2.
+- **Rename** renames it everywhere that it's used. The shortcut is F2.
 - **Add a passage** adds a passage to the section, with a link to it.
 - **Run from here** plays the story from it.
 - **Start the story here** sets [`@start`](/basic-concepts/#set-the-start-section) to that section.
@@ -115,21 +115,21 @@ When you delete a section, Squiffy also deletes:
 
 - its passages
 - each section after it that starts with `+++` or `---`, because those sections continue from it
-- each link to it that is on a line by itself, as the map adds them
+- each link to it that's on a line by itself, as the map adds them
 
-Squiffy does not remove links that are in other text, because you must change the words around them. Before it deletes the section, the editor tells you how many links will be broken. After, the broken links are red on the map, so you can find them. To delete several sections or passages, select them with Shift, then press Delete.
+Squiffy leaves links that are in among other text, because you'll need to reword them. Before it deletes the section, the editor tells you how many links will be broken. Afterwards, they show in red on the map, so you can find them. To delete several sections or passages, select them with Shift, then press Delete.
 
-To undo the last change on the map, press Ctrl+Z (Cmd+Z on a Mac). This works for changes to the script, and for boxes that you moved. To redo, press Ctrl+Shift+Z or Ctrl+Y. If a change is to a file that is not open, the editor opens the file, so you can undo the change.
+To undo the last change on the map, press Ctrl+Z (Cmd+Z on a Mac). That works whether you changed the script or moved a box. To redo, press Ctrl+Shift+Z or Ctrl+Y. If a change is to a file that isn't open, the editor opens the file so that it can undo the change.
 
 ### Where new sections go in the script
 
-When you add a section from the map, Squiffy does not put it at the end of the file. It puts it in a logical place in the script:
+When you add a section from the map, Squiffy doesn't put it at the end of the file. It goes where it makes sense in the script:
 
-- A section that you add with a link from a different section goes after the sections that the different section already links to. If it does not link to a section yet, the new section goes directly after it. So a section's choices follow it in the script, in the order that you added them. Squiffy does not count a section that something earlier in the file also links to, such as an ending that several sections go to.
-- A section that you add without a link goes after the selected section. If no section is selected, it goes after the section nearest to it on the map.
+- A section that you add with a link from another one goes after the sections that the other one already links to, or straight after it if it doesn't link to any yet. So a section's choices follow it in the script, in the order that you added them. Squiffy doesn't count a section that something earlier in the file also links to, such as an ending that several sections go to.
+- A section that you add without a link goes after the selected section. If no section is selected, it goes after the one nearest to it on the map.
 - A new passage goes at the end of its section.
 
-Squiffy does not move text that is already in the script.
+Nothing that's already in the script is moved.
 
 ## Writing on the map
 
@@ -138,34 +138,34 @@ You can write your story without leaving the map:
 1. Choose **Map** in the toolbar.
 2. Double-click a section, or select it and press Enter.
 
-The section's text opens in a panel on the right of the map, without the remainder of the script. The map becomes narrower, but its boxes stay where they are. A box moves only if the panel would hide it. The map continues to update as you type. To make the panel wider or narrower, drag its left edge.
+The section's text opens in a panel on the right of the map, without the rest of the script around it. The map gets narrower, but its boxes stay where they are. A box only moves if the panel would hide it. The map carries on updating as you type. To make the panel wider or narrower, drag its left edge.
 
 <Screenshot name="story-map-card" alt="The full-screen map with the right tunnel section open in a panel beside it, showing the section's text to write in" />
 
 - The panel shows a section with its passages, because passage links work only inside their section. If you open a passage, the panel shows its section, with the cursor at that passage.
 - The section's name is above its text. To rename the section, use the pencil there. This also changes every link to it.
-- When a section is open, you can open a different one. Click its box, or move to it with the arrow keys. You can also go to a link's section or passage with F12, or from the right-click menu.
+- While a section is open, you can switch to another one: click its box, or move to it with the arrow keys. You can also go to a link's section or passage with F12, or from the right-click menu.
 - The back arrow in the toolbar goes back to the section that you had open before, with the cursor where it was. The shortcut is Alt+Left, or Ctrl+- on a Mac. The forward arrow goes forward again.
-- The panel edits the script itself, but shows only one section of it. So completion, problems and undo work as they do in the script. The line numbers are the script's line numbers.
-- The panel does not show the section's name line, which is where the quick fix for a dead end is. So if the section is a dead end, use **Mark as an ending** above its text to add `@end` to it.
-- If you type a link to a section that does not exist yet, the bar under the cursor offers to add it. The shortcut is Ctrl+. (Cmd+. on a Mac). Its box shows on the map, and you continue to write where you were. If the cursor is in a link to a section that exists, the bar goes to that section.
+- It's the script itself that you're editing, one section at a time, so completion, problems and undo work as they do in the script. The line numbers are the script's too.
+- The panel doesn't show the section's name line, which is where the quick fix for a dead end is. So if the section is a dead end, use **Mark as an ending** above its text to add `@end` to it.
+- If you type a link to a section that doesn't exist yet, the bar under the cursor offers to add it. The shortcut is Ctrl+. (Cmd+. on a Mac). Its box appears on the map, and you carry on writing where you were. If the cursor is in a link to a section that's there already, the bar goes to that section.
 - The problems list, and Find in Files, open under the map. Choose a problem or a search result to open its section, with the cursor on it.
 - To close the panel and go back to the map, press Escape. The section's box stays selected. If a list of completions or the Find panel is open, Escape closes that first.
 - **Show in the whole script**, above the text, shows the section in the whole script. **Close** closes the panel.
 
-Find and Replace look only in the open section, and count and replace only what is in it.
+Find and Replace only search the open section, and only count and replace what's in it.
 
-**Add** in the toolbar also works here. If you select some text, it becomes a link to a new section or passage with that name. If you select nothing, you type the new section's or passage's name on the map.
+**Add** in the toolbar works here too. If you select some text, it becomes a link to a new section or passage with that name. With nothing selected, you type the name of the new section or passage on the map.
 
 ## Testing with the map
 
-When you run your story, the map shows in green the sections, passages and links that the player went through. So you can see which parts of the story you tested.
+When you run your story, the map shows in green the sections, passages and links that the player went through, so you can see which parts of your story you've tested.
 
 ## Using the keyboard
 
-Click the map, or move to it with Tab. Then use the arrow keys to move between sections and passages.
+Click the map, or tab to it, then use the arrow keys to move between sections and passages.
 
-- Enter goes to the selected section or passage in the script. If only the map is shown, Enter opens it to [write beside the map](#writing-on-the-map).
+- Enter goes to the selected section or passage in the script. If only the map is showing, Enter opens it to [write beside the map](#writing-on-the-map).
 - F2 renames it.
 - Delete deletes it.
 - The menu key, or Shift+F10, opens its menu.
@@ -173,4 +173,4 @@ Click the map, or move to it with Tab. Then use the arrow keys to move between s
 
 When you move to a section, a screen reader reads the links to it and from it.
 
-When the map makes space for new sections, the boxes move smoothly to their new positions. If you set your system to reduce motion, they do not move smoothly. The map waits until the boxes are in their new positions, then shows them.
+The boxes slide into place as the map makes room for new sections. If you've asked your system to reduce motion, they don't slide: the map works out their new positions first, then shows them there.

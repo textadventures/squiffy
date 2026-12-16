@@ -6,7 +6,7 @@ description: What a story's squiffy.json project file is, how to add one, and ev
 A story's project file, `squiffy.json`, is in the story's folder. It does these things:
 - It makes the folder into one story.
 - It gives the name of the file that the story starts in.
-- It sets up the parts of a published story that are not in the story's text, such as its buttons, panels and player settings.
+- It sets up the parts of a published story that aren't in the story's text, such as its buttons, panels and player settings.
 
 ```json
 {
@@ -19,7 +19,7 @@ A story's project file, `squiffy.json`, is in the story's folder. It does these 
 
 ## Adding a project file
 
-Every story made in the [editor](/editor/) has a `squiffy.json`. So does every story that the command-line tool [converts](/converting-from-twine/). For a story without a `squiffy.json`, the editor also:
+Every story made in the [editor](/editor/) has a `squiffy.json`. So does every story that the command-line tool [converts](/converting-from-twine/). For a story that doesn't have one, the editor also:
 - offers to add one when you add a second `.squiffy` file
 - adds one when you move something on the [story map](/story-map/), to save where you put it
 
@@ -32,15 +32,15 @@ To add one by hand:
 
 Then the [command-line tool](/cli/#usage) builds the folder as one story, into a `build` folder next to `squiffy.json`.
 
-A story does not need a `squiffy.json`. One `.squiffy` file is a story too. But without a `squiffy.json`, a story in several files needs an [`@import`](/multiple-files/#importing-files) for each file. Also, it cannot use the properties below.
+A story doesn't need a `squiffy.json`, because a single `.squiffy` file is a story too. But without one, a story in several files needs an [`@import`](/multiple-files/#importing-files) for each file, and it can't use any of the properties below.
 
 ## Squiffy 7's rules for setting attributes
 
-A story with a `squiffy.json` also uses Squiffy 7's rules for [setting attributes](/attributes/#setting-attributes), where text goes in quotes: `@set weapon = "sword"`. A story without one keeps the Squiffy 6 rules. See [Coming from Squiffy 6](/coming-from-squiffy-6/). That page also tells you how the command-line tool converts a Squiffy 6 story and adds a `squiffy.json` to it.
+A story with a `squiffy.json` also uses Squiffy 7's rules for [setting attributes](/attributes/#setting-attributes), where text goes in quotes: `@set weapon = "sword"`. A story without one keeps the Squiffy 6 rules. See [Coming from Squiffy 6](/coming-from-squiffy-6/). That page also explains how the command-line tool converts a Squiffy 6 story and adds a `squiffy.json` to it.
 
 ## The basics
 
-Only `version` and `main` are necessary.
+Only `version` and `main` are required.
 
 ### `$schema`
 
@@ -48,20 +48,20 @@ The `$schema` line is optional. With it, text editors such as VS Code can check 
 
 ### `version`
 
-The version of the project file format, which is `1`. If a version of Squiffy does not know the format's version, it does not build the story. It tells you that you need a newer Squiffy.
+The version of the project file format, which is `1`. A version of Squiffy that doesn't know the format's version won't build the story, and tells you that you need a newer Squiffy.
 
 A later version of Squiffy 7 can add these things to the project file without changing the format's version:
 - a new property
 - a new [page string](/buttons-panels-settings/#the-pages-text-in-another-language)
 - a new panel icon or type of setting
 
-An earlier version ignores what it does not know, and warns you. Then it builds the story without those things. You also get this warning for a property name that is spelled incorrectly.
+An earlier version ignores anything that it doesn't know, warns you, and builds the story without it. You'll see the same warning for a misspelt property name.
 
 ### `id`
 
-Identifies your story. A player can load a [saved game](/buttons-panels-settings/#saved-games) only into the story that it came from. The player's browser keeps their progress, saved games and choices under the `id`. So they are still there when you publish a new version of the story at a different address, such as a new upload to itch.io. A story without an `id` keeps them under its web address. The published page also gives the `id` as the story's IFID, which sites that list stories use to identify it: see [Story details](/publishing/#story-details).
+Identifies your story. A player can load a [saved game](/buttons-panels-settings/#saved-games) only into the story that it came from. The player's browser keeps their progress, saved games and choices under the `id`. So they're still there when you publish a new version of the story at a different address, such as a new upload to itch.io. A story without an `id` keeps them under its web address. The published page also gives the `id` as the story's IFID, which sites that list stories use to identify it: see [Story details](/publishing/#story-details).
 
-The editor and the command-line tool give a new `squiffy.json` a random `id`. The `id` can be any text that no other story uses. Keep it the same when you publish a new version of your story. Do not copy it into a different story.
+The editor and the command-line tool give a new `squiffy.json` a random `id`. The `id` can be any text, as long as no other story uses it. Keep it the same when you publish a new version of your story, and do not copy it into another story.
 
 ### `main`
 
@@ -75,7 +75,7 @@ The story's main file, relative to the folder that has `squiffy.json`. The story
 | `version` | The project file format's version, `1`. Required | [`version`](#version) |
 | `id` | Identifies the story, for saved games and sites that list stories | [`id`](#id) |
 | `main` | The file the story starts in. Required | [`main`](#main) |
-| `exclude` | Files in the folder that are not part of the story | [Leaving files out](/multiple-files/#leaving-files-out) |
+| `exclude` | Files in the folder that aren't part of the story | [Leaving files out](/multiple-files/#leaving-files-out) |
 | `description` | What the story is about, for search results and link previews | [Story details](/publishing/#story-details) |
 | `author` | Who wrote the story | [Story details](/publishing/#story-details) |
 | `cover` | An image for link previews | [Story details](/publishing/#story-details) |
@@ -89,5 +89,5 @@ The story's main file, relative to the folder that has `squiffy.json`. The story
 | `strings` | The page's text, for a story in another language | [The page's text in another language](/buttons-panels-settings/#the-pages-text-in-another-language) |
 | `persistent` | Attributes that last between playthroughs | [Attributes that last between playthroughs](/attributes/#attributes-that-last-between-playthroughs) |
 | `ignore` | Warnings to turn off for the whole story, such as `["dead-end"]` | [Turning off a warning](/cli/#turning-off-a-warning) |
-| `startAnywhere` | `true` lets anyone start the published story at any section, for a build that is for testing | [When you publish](/testing/#when-you-publish) |
+| `startAnywhere` | `true` lets anyone start the published story at any section, for a build that's for testing | [When you publish](/testing/#when-you-publish) |
 | `map` | Where you put sections and passages on the story map, and which boxes you made bigger. The editor and the VS Code extension write it, and only their maps use it | [Story map](/story-map/) |

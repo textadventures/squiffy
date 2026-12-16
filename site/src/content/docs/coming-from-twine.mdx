@@ -8,9 +8,9 @@ import Sample from "@components/Sample.astro";
 import Screenshot from "@components/Screenshot.astro";
 
 
-If you wrote stories with [Twine](https://twinery.org/), a lot of Squiffy will be familiar. A story is made of named pieces of text, joined by links. Variables remember what the player did. This page tells you what is different, and how to write in Squiffy the things that you write in Harlowe or SugarCube.
+If you wrote stories with [Twine](https://twinery.org/), a lot of Squiffy will be familiar. A story is made of named pieces of text, joined by links, and variables remember what the player did. This page explains what's different, and how to write in Squiffy the things you'd write in Harlowe or SugarCube.
 
-If you have a Twine story already, Squiffy can convert it for you: see [Converting a Twine story](/converting-from-twine/).
+If you already have a Twine story, Squiffy can convert it for you: see [Converting a Twine story](/converting-from-twine/).
 
 ## Why Squiffy?
 
@@ -40,7 +40,7 @@ For the smaller differences in the language itself, see [What Twine has that Squ
 
 ## The same story, three ways
 
-Here is a short story in Harlowe, SugarCube and Squiffy. The player finds a key in a drawer, and needs the key to open a door.
+Here's a short story in Harlowe, SugarCube and Squiffy. The player finds a key in a drawer, and needs it to open a door.
 
 <Tabs>
 <TabItem label="Harlowe">
@@ -91,31 +91,31 @@ The door is locked. [[Go back]](Hall)
 Fresh air, at last."></Sample>
 
 
-Some things to see:
+A few things to notice:
 
-- Twine's passages are Squiffy's **sections**. A section starts with its name in double square brackets and a colon: `[[Hall]]:`. Twine uses a `::` line or a box on the story map.
-- The drawer is a Squiffy **passage**. A passage is a smaller piece of text that shows in the same section when the player clicks its link. Twine has nothing exactly the same. The nearest thing is a link that shows text, such as `(link-reveal:)` or `<<linkappend>>`.
-- Variables do not start with `$`. Squiffy calls them **attributes**.
-- When the player goes back to the hall, Squiffy does not replace the door. It adds the hall below the door, and the player can open the drawer again. See [The story scrolls](#the-story-scrolls) below.
+- Twine's passages are Squiffy's **sections**. A section starts with its name in double square brackets and a colon, `[[Hall]]:`, rather than a `::` line or a box on the story map.
+- The drawer is a Squiffy **passage**. A passage is a smaller piece of text that appears in the same section when the player clicks its link. Twine has nothing quite like it. The nearest thing is a link that reveals text, such as `(link-reveal:)` or `<<linkappend>>`.
+- Variables don't start with `$`. Squiffy calls them **attributes**.
+- When the player goes back to the hall, Squiffy doesn't replace the door. It adds the hall again below it, and the player can open the drawer again. See [The story scrolls](#the-story-scrolls) below.
 
 ## What's different
 
 ### "Passage" means something else
 
-Learn this difference first. Squiffy has two kinds of text block:
+This is the one to get used to first. Squiffy has two kinds of text block:
 
-- A **section**, `[[name]]:`, is what Twine calls a passage. Links to a section use double square brackets: `[[name]]`. When the player clicks one, the story moves on.
-- A **passage**, `[name]:`, is a smaller piece of text that belongs to a section. Links to a passage use single square brackets: `[name]`. Its text shows in the same section, and the section's other links still work. So the player can explore passages in any order.
+- A **section**, `[[name]]:`, is what Twine calls a passage. Links to a section use double square brackets: `[[name]]`. Clicking one moves the story on.
+- A **passage**, `[name]:`, is a smaller piece of text that belongs to a section. Links to a passage use single square brackets: `[name]`. Its text appears in the same section, and the section's other links still work, so the player can explore passages in any order.
 
-Passages are good for looking around a room, or asking a character questions. They are good for anything that does not move the story on. See [Basic concepts](/basic-concepts/).
+Passages are good for looking around a room, asking a character questions, or anything else that doesn't move the story on. See [Basic concepts](/basic-concepts/).
 
 ### The story scrolls
 
-A Twine story usually shows one passage at a time. A Squiffy story is more like a transcript. Squiffy adds each new section below the last one, so the player can scroll back and read the story so far.
+A Twine story usually shows one passage at a time. A Squiffy story is more like a transcript: each new section is added below the last, so the player can scroll back and read the story so far.
 
-When the player moves to a new section, the links in the old sections stop working. To make a different choice, the player can go back: see [Going back and saving](#going-back-and-saving).
+When the player moves to a new section, the links in the old ones stop working. To choose differently, the player can go back: see [Going back and saving](#going-back-and-saving).
 
-To show one section at a time, clear the screen before each section. Do this in a [master section](/basic-concepts/#master-sections-and-passages), which runs before every section:
+If you'd rather show one section at a time, clear the screen before each one, with a [master section](/basic-concepts/#master-sections-and-passages), which runs before every section:
 
 ```squiffy
 [[]]:
@@ -124,13 +124,13 @@ To show one section at a time, clear the screen before each section. Do this in 
 
 ### Going back and saving
 
-As in Harlowe and SugarCube, players can undo their choices. A published Squiffy story has a **Back** button next to **Restart**. It goes back one section or passage at a time. If you want the player's choices to be final, you can turn it off: see [The Back button](/buttons-panels-settings/#the-back-button).
+As in Harlowe and SugarCube, players can undo their choices. A published Squiffy story has a **Back** button next to **Restart**. It goes back one section or passage at a time. If you'd rather the player's choices were final, you can turn it off: see [The Back button](/buttons-panels-settings/#the-back-button).
 
-Squiffy saves the player's progress in their browser automatically. So the player can close the page, then come back later and continue from the same place. Players can also keep as many saved games as they want, with the **Save** button: see [Saved games](/buttons-panels-settings/#saved-games).
+Squiffy saves the player's progress in their browser automatically, so they can close the page, and carry on from the same place when they come back. They can also keep as many saved games as they like, with the **Save** button: see [Saved games](/buttons-panels-settings/#saved-games).
 
 ### Setting attributes
 
-Attributes do not start with `$`. To set an attribute, use `@set` on a line by itself at the start of a section or passage:
+Attributes don't start with `$`. To set one, use `@set` on a line of its own at the start of a section or passage:
 
 ```squiffy
 @set gold = 10
@@ -138,11 +138,11 @@ Attributes do not start with `$`. To set an attribute, use `@set` on a line by i
 @set hasKey
 ```
 
-Text goes in quotes, but numbers do not. `@set hasKey` by itself sets the attribute to `true`. See [Attributes](/attributes/).
+Text goes in quotes, but numbers don't. `@set hasKey` on its own sets the attribute to `true`. See [Attributes](/attributes/).
 
 ### Setting up the story at the start
 
-Squiffy has no `startup` passage or `StoryInit`. The text before the first section is the start of the story. So put the `@set` lines that set up the story there, at the top:
+Squiffy has no `startup` passage or `StoryInit`. The text before the first section is the start of the story, so put the `@set` lines that set up the story there, at the top:
 
 ```squiffy
 @set gold = 10
@@ -154,12 +154,12 @@ You wake on a beach. [[Look around]](beach)
 ...
 ```
 
-An `@set` runs each time that Squiffy shows its section, not only once. The story might come back to the start, or to a hub section with its own `@set` lines. Then those lines set the attributes again, and the player's gold goes back to 10.
+An `@set` runs each time its section is shown, not just once. So if the story comes back to the start, or to a hub section with `@set` lines of its own, they set the attributes again, and the player's gold goes back to 10.
 
 To prevent this, do one of these:
 
-- Set up the story in a section that the player never comes back to. Then link from there to the hub.
-- Use `{{set}}` inside an `{{#unless}}`, to set something only the first time that Squiffy shows a section. `{{#unless}}` runs only when its condition is false:
+- Set up the story in a section that the player never comes back to. Link on from there to the hub.
+- Use `{{set}}` inside an `{{#unless}}`, to set something only the first time a section is shown. `{{#unless}}` only runs when its condition is false:
 
 ```squiffy
 [[hub]]:
@@ -168,16 +168,16 @@ You're in the village square.
 ```
 
 <Aside type="caution">
-An `@set` line always runs when Squiffy shows its section or passage, even if it is inside an `{{#if}}`. To change an attribute only when a condition is true, use the `{{set}}`, `{{inc}}` and `{{dec}}` helpers inside the `{{#if}}`. These work as `(set:)` and `<<set>>` do in Twine. See [Conditional attribute changes](/attributes/#conditional-attribute-changes).
+An `@set` line always runs when its section or passage is shown, even if it's inside an `{{#if}}`. To change an attribute only when a condition is true, use the `{{set}}`, `{{inc}}` and `{{dec}}` helpers inside the `{{#if}}`. These work like `(set:)` and `<<set>>` in Twine. See [Conditional attribute changes](/attributes/#conditional-attribute-changes).
 </Aside>
 
 ### Conditions and text
 
-Squiffy's dynamic text uses [Handlebars](https://handlebarsjs.com/). It puts things in `{{double curly brackets}}`. Blocks such as `{{#if}}...{{/if}}` take the place of Harlowe's hooks and SugarCube's `<<if>>...<</if>>`.
+Squiffy's dynamic text uses [Handlebars](https://handlebarsjs.com/), which puts things in `{{double curly brackets}}`. Blocks such as `{{#if}}...{{/if}}` take the place of Harlowe's hooks and SugarCube's `<<if>>...<</if>>`.
 
 - Comparisons use `=` and `!=`, not `is` or `eq`.
-- `and`, `or` and `not` work as you expect.
-- SugarCube's `==`, `&&`, `||` and `!` also work.
+- `and`, `or` and `not` work as you'd expect.
+- SugarCube's `==`, `&&`, `||` and `!` work too.
 
 See [Dynamic text](/dynamic-text/).
 
@@ -185,31 +185,31 @@ See [Dynamic text](/dynamic-text/).
 
 Squiffy formats text with [Markdown](https://daringfireball.net/projects/markdown/syntax) and HTML, not with Twine's markup. For example, write `**bold**` and `_italic_`, not `''bold''` and `//italic//`.
 
-In Markdown, one line break is only a space. Put a blank line between paragraphs, as you do in an email.
+In Markdown, a single line break is just a space. Put a blank line between paragraphs, as you would in an email.
 
 ### Indented lines are JavaScript
 
-At the start of a section or passage, lines indented with four spaces or a tab are [JavaScript](/javascript/). So do not indent the text of your story.
+At the start of a section or passage, lines indented with four spaces or a tab are [JavaScript](/javascript/). Don't indent the text of your story.
 
 ### One file, not boxes
 
-A Squiffy story is a text file. It is more like Twee than Twine's boxes. The [editor](/editor/) helps you find your way around it:
+A Squiffy story is a text file, more like Twee than Twine's boxes. The [editor](/editor/) helps you find your way around it:
 
 - The outline lists every section and passage.
 - The [story map](/story-map/) shows them as boxes with links between them, much as Twine does. You can also add sections, passages and links from the map, and rename or delete them.
-- If you prefer to write in boxes, as in Twine, choose **Map** in the toolbar. Then double-click a section to [write it on the map](/story-map/#writing-on-the-map), without the remainder of the script around it. The editor remembers that you work this way. A story converted from Twine opens on the map at first.
+- If you'd rather write in boxes, as in Twine, choose **Map** in the toolbar. Then double-click a section to [write it on the map](/story-map/#writing-on-the-map), without the rest of the script around it. The editor remembers that you work this way. A story converted from Twine opens on the map to begin with.
 
-Twine adds a passage immediately when you type a link to it. In Squiffy, when you type a link to a section that does not exist yet, a bar under the cursor offers to add the section. The shortcut is Ctrl+. (Cmd+. on a Mac). So a typing mistake never leaves an unwanted section in your story.
+Twine adds a passage as soon as you type a link to it. In Squiffy, when you type a link to a section that isn't there yet, a bar under the cursor offers to add the section. The shortcut is Ctrl+. (Cmd+. on a Mac). So a typo never leaves a stray section behind.
 
-From habit, you might write a link in Twine's format, such as `[[Go in->Cave]]` or `[[Go in|Cave]]`. The editor tells you, and offers to change it to Squiffy's format: `[[Go in]](Cave)`.
+Out of habit, you might write a link in Twine's format, such as `[[Go in->Cave]]` or `[[Go in|Cave]]`. The editor tells you, and offers to change it to Squiffy's format: `[[Go in]](Cave)`.
 
 ### One story format
 
-There is one Squiffy language, so there is no story format to choose.
+There's one Squiffy language, so there's no story format to choose.
 
 ## Phrasebook
 
-How to write in Squiffy what you write in Harlowe or SugarCube.
+How to write in Squiffy what you'd write in Harlowe or SugarCube.
 
 ### Links and passages
 
@@ -341,20 +341,20 @@ Squiffy fades from one track to the next by itself, and players get a mute butto
 
 ## What Twine has that Squiffy doesn't
 
-Squiffy has almost everything that Harlowe and SugarCube have. It leaves out the other things on purpose, because it does them in a different way.
+Squiffy has almost everything that Harlowe and SugarCube have. The rest is left out on purpose, because Squiffy does it another way.
 
 ### Left out on purpose
 
-- **Temporary variables**, such as SugarCube's `_name`. In Twine, these are mostly for loop counters, and for values that the story calculates as it goes.
+- **Temporary variables**, such as SugarCube's `_name`. In Twine, they're mostly for loop counters, and values worked out along the way.
   - In Squiffy, `{{this}}` and `{{@index}}` give you a loop's item and position.
-  - Squiffy saves every attribute, and the Back button undoes every attribute. So a value cannot stay behind when the story goes back.
-  - The one exception is an embed's [parameters](/basic-concepts/#parameters). As with a widget's `_args`, they last only while Squiffy shows the embed.
-- **Loops that are not over an array**, such as `<<for _i lt 10>>`, and `<<break>>` and `<<continue>>`. Squiffy calculates a section's text each time that it shows the section. A loop that never ended would stop the page working. To go through an array, use [`{{#each}}`](/attributes/#going-through-an-array). To skip items, use `{{#if}}` inside it.
-- **A link back to where the player came from**, such as `<<return>>`. In Twine, this is mostly for screens that the player goes to and leaves, such as an inventory, a map or a help page.
-  - Squiffy's story scrolls. So when the player goes back to a section, Squiffy shows it again below the screen that the player left. It does not put the player back where they were.
-  - Use a [panel](/buttons-panels-settings/#panels) instead. A panel is beside the story, or opens from a button in the header, so the player never leaves the story to see it.
+  - Squiffy saves every attribute, and the Back button undoes every attribute, so a value can't be left behind, out of step with the story.
+  - The one exception is an embed's [parameters](/basic-concepts/#parameters). As with a widget's `_args`, they only last while the embed is shown.
+- **Loops that aren't over an array**, such as `<<for _i lt 10>>`, and `<<break>>` and `<<continue>>`. A section's text is worked out each time it's shown, so a loop that never ended would freeze the page. To go through an array, use [`{{#each}}`](/attributes/#going-through-an-array). To skip items, use `{{#if}}` inside it.
+- **A link back to where the player came from**, such as `<<return>>`. In Twine, it's mostly for screens that the player visits and leaves, such as an inventory, a map or a help page.
+  - Squiffy's story scrolls, so going back to a section shows it again below the screen the player left, rather than putting them back where they were.
+  - Use a [panel](/buttons-panels-settings/#panels) instead. A panel sits beside the story, or opens from a button in the header, so the player never leaves the story to see it.
   - To link back from a section to the section before it, use `{{section previous_section text="Return"}}`: see [Where the player came from](/attributes/#where-the-player-came-from).
-- **Harlowe's and SugarCube's JavaScript**, such as `State` and `setup`. It is written for the engines of those story formats. Squiffy has [its own JavaScript functions](/javascript/), which can do almost anything. For example, you can add your own helpers.
+- **Harlowe's and SugarCube's JavaScript**, such as `State` and `setup`. It's written for those formats' engines. Squiffy has [its own JavaScript functions](/javascript/), which can do almost anything. For example, you can add your own helpers.
 
 ## Next steps
 

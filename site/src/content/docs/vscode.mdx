@@ -8,7 +8,7 @@ import VscodeBetaInstall from "@components/VscodeBetaInstall.astro";
 
 <VscodeBetaInstall />
 
-If you prefer to write in [Visual Studio Code](https://code.visualstudio.com/), Squiffy has an extension for it. The extension understands your story as the [editor](/editor/) does. It finds problems as you type, and runs your story beside your script as you write.
+If you'd rather write in [Visual Studio Code](https://code.visualstudio.com/), Squiffy has an extension for it. It understands your story as the [editor](/editor/) does, finding problems as you type, and it runs your story beside your script as you write.
 
 <Screenshot name="vscode" alt="VS Code, with a story's script in the editor, its sections in the Outline, and the story running in the Squiffy Preview beside it" />
 
@@ -44,32 +44,32 @@ The extension makes a [`squiffy.json` project file](/project-file/), and a `stor
 1. Do one of these:
    - For a Twine story, choose **Convert Twine Story** in the sidebar, or **Squiffy: Convert Twine Story** from the Command Palette.
    - For a Quest gamebook, choose **Convert Quest Gamebook**.
-2. Choose the file. For Twine, this is a `.twee` file, or Twine's published or archive HTML. For Quest, it is the `.quest` or `.aslx` file.
-3. Choose a folder for the converted story. If the folder is not empty, the story goes in a new folder in it, with the file's name.
+2. Choose the file. For Twine, this is a `.twee` file, or Twine's published or archive HTML. For Quest, it's the `.quest` or `.aslx` file.
+3. Choose a folder for the converted story. If the folder isn't empty, the story goes in a new folder in it, with the file's name.
 
-The story's main file opens. `twine-import.txt` or `quest-import.txt` lists what the extension could not convert exactly. See [Converting from Twine](/converting-from-twine/) and [Converting from Quest](/converting-from-quest/).
+The story's main file opens. `twine-import.txt` or `quest-import.txt` lists anything that the extension couldn't convert exactly. See [Converting from Twine](/converting-from-twine/) and [Converting from Quest](/converting-from-quest/).
 
 ### Opening a story
 
-To work on a story that you have already, open its folder.
+To work on a story that you've already got, open its folder.
 
 - For a story that you made in the editor, choose **File > Download project (.zip)** in the editor. Then unzip the file.
-- A folder from the [desktop app](/desktop-app/) opens with no changes.
+- A folder from the [desktop app](/desktop-app/) opens as it is.
 
 A folder with a `squiffy.json` is a story. The story is every `.squiffy`, `.css` and `.js` file in the folder, as in the editor and the [command-line tool](/cli/).
 
-A `.squiffy` file in a different folder is part of a story in its own folder. That story's main file is the first file that you open there, with the files that it [imports](/multiple-files/). To choose a different main file, use **Squiffy: Use as Main File**.
+A `.squiffy` file anywhere else is part of the story in its own folder. That story's main file is the first one that you open there, along with the files that it [imports](/multiple-files/). To choose a different main file, use **Squiffy: Use as Main File**.
 
 ## The Squiffy sidebar
 
-The **Sq.** button in the Activity Bar opens the Squiffy sidebar. Its **Sections** view lists every section in your story, from all its files, with the passages under each section. If there is more than one file, the view groups the sections by file, with the main file first. The view updates as you type. When you move around your script, it selects the section that the cursor is in.
+The **Sq.** button in the Activity Bar opens the Squiffy sidebar. Its **Sections** view lists every section in your story, from all its files, with the passages under each section. If there's more than one file, the view groups the sections by file, with the main file first. The view updates as you type, and selects the section that the cursor is in as you move around your script.
 
-Each section has the same marks as on the [story map](#the-story-map). There are marks for:
+Each section has the same marks as on the [story map](#the-story-map), for:
 
 - the start
 - endings
 - dead ends
-- sections that the player cannot get to
+- sections that the player can't get to
 - sections for [testing](/testing/)
 - sections that are only shown inside other sections
 
@@ -80,22 +80,22 @@ To see what a section's marks mean, hover over it.
 - The buttons at the top of the view run the preview, add a section, show the story map and export the story.
 - The view's **...** menu shares the story as a link, publishes it to textadventures.co.uk, or plays it in your browser.
 
-If your workspace has more than one story, the view shows the story that you are working on.
+If your workspace has more than one story, the view shows the one that you're working on.
 
 ## Writing
 
-- **Problems as you type.** The extension finds problems in the whole story. It shows them in the **Problems** panel, and underlines them in your script. They are the problems that the editor reports, such as links to sections that do not exist, sections that nothing links to, and dead ends.
+- **Problems as you type.** The extension finds problems in the whole story. It shows them in the **Problems** panel, and underlines them in your script. They're the same problems that the editor reports, such as links to sections that don't exist, sections that nothing links to, and dead ends.
   - Many problems have a quick fix: click the light bulb, or press **Ctrl+.**.
-  - The quick fix for a broken link to a section adds the section after the one that you are writing in, [as the map does](/story-map/#where-new-sections-go-in-the-script). For a broken link to a passage, it adds the passage at the end of its section.
-  - You can [turn off](/cli/#turning-off-a-warning) a warning that you do not want. Some warnings, such as a `{{name}}` that is not an attribute, have a quick fix that does this for you.
+  - The quick fix for a broken link to a section adds the section after the one that you're writing in, [as the map does](/story-map/#where-new-sections-go-in-the-script). For a broken link to a passage, it adds the passage at the end of its section.
+  - You can [turn off](/cli/#turning-off-a-warning) a warning that you don't want. Some warnings, such as a `{{name}}` that isn't an attribute, have a quick fix that does this for you.
 - **Completion.** The extension completes section and passage names in links, attributes and directives. It also completes [helpers](/helpers-reference/) after `{{`, `{{#` and `(`, and attributes in a helper or an expression inside `{{ }}`, such as `{{#if score > 1}}`. Hover over a suggestion to see its description.
   - When you choose a block helper such as `if` after `{{#`, the extension also adds its `{{/if}}`.
-  - `{{/` closes the block that you are in.
-  - To see what a helper takes, with a link to its page here, hover over its name. Or press **Ctrl+Space** in the list of suggestions.
+  - `{{/` closes the block that you're in.
+  - To see what a helper takes, with a link to its page here, hover over its name, or press **Ctrl+Space** in the list of suggestions.
 - **Go to Definition** goes from a link to its section or passage. **Find All References** lists every link to a section or passage. **Rename Symbol** (**F2**) renames it everywhere.
 - The **Outline** view and the breadcrumbs list the sections and passages in a file. The [Squiffy sidebar](#the-squiffy-sidebar) lists the sections and passages in the whole story.
 - Above each section and passage, the extension shows how many links go to it. Click this to see the links.
-- **Squiffy: Add Section** and **Add Passage** add a header after the section that the cursor is in, below its passages. Then you type the name. See [Adding sections and passages](#adding-sections-and-passages).
+- **Squiffy: Add Section** and **Add Passage** add a header after the section that the cursor is in, below its passages, for you to type the name into. See [Adding sections and passages](#adding-sections-and-passages).
 - The extension offers the editor's [snippets](/snippets/#built-in-snippets) at the start of a line. For example, `ifelse` adds an `{{#if}}...{{else}}` block.
 - The extension highlights the syntax, and lets you fold sections and passages.
 
@@ -103,7 +103,7 @@ If your workspace has more than one story, the view shows the story that you are
 
 If you select some text before you use **Add Section** or **Add Passage**, such as "open the door", the text becomes a link. The link goes to a new section or passage with the same name, as in the editor.
 
-A passage belongs to the section that it is in. So for **Add Passage**, the cursor must be in a section, or in the text at the start of the story. It cannot be above the text.
+A passage belongs to the section that it's in, so **Add Passage** needs the cursor to be in a section, or in the text at the start of the story, not above it.
 
 The two commands are also in the right-click menu, and at the top right of a `.squiffy` file. The **+** button adds a section, and the **...** menu next to it has **Add Passage**.
 
@@ -115,36 +115,36 @@ To run your story beside your script, do one of these:
 - Click the ▷ button at the top right of a `.squiffy` file or the story's `squiffy.json`.
 - Click **Preview** in the status bar at the bottom.
 
-The preview updates as you type. Its buttons go back one step and restart the story. Some changes show only after a restart, such as a change to a [script](/javascript/). Then a message tells you to restart the preview.
+The preview updates as you type. Its buttons go back one step and restart the story. Some changes, such as a change to a [script](/javascript/), only show after a restart, and a message tells you when you need one.
 
-**Squiffy: Show Preview** and **Squiffy: Show Story Map** are in the Command Palette when the open folder has a story. They are also there when a `.squiffy` file or `squiffy.json` is open in front.
+**Squiffy: Show Preview** and **Squiffy: Show Story Map** are in the Command Palette when the open folder has a story, or when a `.squiffy` file or `squiffy.json` is open in front.
 
-To try a part of the story without playing from the start, click **Preview from here** above a section or passage. Or right-click in one and choose **Start Preview at This Section**. For more ways to test, see [Testing your story](/testing/).
+To try a part of the story without playing from the start, click **Preview from here** above a section or passage, or right-click in one and choose **Start Preview at This Section**. For more ways to test, see [Testing your story](/testing/).
 
 The **Output** panel lists the attributes that the story sets as you play. To see them, choose **Squiffy Preview** from the dropdown at the top right of the panel.
 
 ## The story map
 
-To show the [story map](/story-map/) beside your script, choose **Squiffy: Show Story Map**. Or click the map button at the top right of a `.squiffy` file or `squiffy.json`.
+To show the [story map](/story-map/) beside your script, choose **Squiffy: Show Story Map**, or click the map button at the top right of a `.squiffy` file or `squiffy.json`.
 
-The map shows your sections as boxes, with their passages under them, and the links between them as arrows. It marks dead ends, broken links, and sections that nothing goes to. The map updates as you type, and it uses VS Code's light or dark theme.
+The map shows your sections as boxes, with their passages under them, and the links between them as arrows. It marks dead ends, broken links, and sections that nothing leads to. The map updates as you type, and follows VS Code's light or dark theme.
 
 <Screenshot name="vscode-story-map" alt="VS Code, with the game show's script on the left and its story map on the right, zoomed in on the section the cursor is in, play the round, which is selected, with arrows to the rounds it leads to. A panel along the bottom of the map shows the section's buttons and the sections it links to and from." />
 
 - **Click** a box to go to it in your script. To go there and start typing, **double-click** it, or select it and press **Enter**. A broken link's red box goes to the link.
 - The map highlights the box for the section that the cursor is in.
 - **Hover over** a box to see the start of its text, and what its marks mean.
-- **Drag** a box to move it. The extension saves its position in `squiffy.json`, as the editor does. So the editor's map and VS Code's map look the same.
+- **Drag** a box to move it. The extension saves its position in `squiffy.json`, as the editor does, so the editor's map and VS Code's look the same.
 - **Zoom in** to see the start of each section's text in its box.
-- To **make a box bigger**, use **Size…** in its details. Or right-click it and choose **Box: wide**, **Box: tall** or **Box: large**. The extension saves the size in `squiffy.json` too, as the [editor](/story-map/) does.
-- To **add a link**, click a box, then drag the dot under it to a different box. The extension adds the link to your script. If the cursor is in that section, the link goes at the cursor. **Undo** removes it.
+- To **make a box bigger**, use **Size…** in its details. You can also right-click it and choose **Box: wide**, **Box: tall** or **Box: large**. The extension saves the size in `squiffy.json` too, as the [editor](/story-map/) does.
+- To **add a link**, click a box, then drag the dot under it to a different box. The extension adds the link to your script. If the cursor is in that section, the link goes at the cursor. **Undo** takes it out again.
 
 ### The selected box's details
 
 The bottom of the map shows the selected box's details:
 
 - the start of its text
-- if the story starts or ends there, or if the player cannot get to it
+- whether the story starts or ends there, or the player can't get to it
 - buttons to **Show** it in your script, **Rename** it, **Add a passage**, **Run** the preview from it, change its box's **Size**, or **Delete** it
 - for a dead end, **Mark as an ending**, which adds `@end`
 - the sections that it links to, and that link to it. Click one of them to select it.
@@ -157,9 +157,9 @@ To open a box's menu, right-click it, or select it and press **Shift+F10**. The 
 - **Add a passage**, which adds a passage to the section, with a link to it.
 - **Run from here**, which runs the preview from it.
 - **Start the story here**.
-- **Delete**, which deletes it, with the links to it that are on lines by themselves. The shortcut is **Delete**.
+- **Delete**, which deletes it, along with the links to it that are on lines by themselves. The shortcut is **Delete**.
 
-**Undo** removes each of these changes from your script.
+**Undo** takes any of these changes out of your script again.
 
 To **add a section**, do one of these, then give it a name:
 
@@ -169,7 +169,7 @@ To **add a section**, do one of these, then give it a name:
 
 The section goes in your script after the selected section. If no section is selected, it goes after the section nearest to it on the map. To add a section with a link to it, drag the dot under a box to empty space.
 
-A broken link's red box can add what is missing. Double-click it, or right-click it and choose **Add this section** or **Add this passage**.
+A broken link's red box can add what's missing. Double-click it, or right-click it and choose **Add this section** or **Add this passage**.
 
 ### Searching the map
 
@@ -180,17 +180,17 @@ To **search** the map, type in the box at its top right. Or press **Ctrl+F** (**
 
 ### Other things on the map
 
-- When you play the story in the **Squiffy Preview**, the map shows in green the sections, passages and links that you went through. When you start the story again, the map clears them.
-- **Key** tells you what the map's colours, lines and badges mean.
+- When you play the story in the **Squiffy Preview**, the map shows in green the sections, passages and links that you went through. Starting the story again clears them.
+- **Key** explains what the map's colours, lines and badges mean.
 - To put every box back where the map would put it, right-click an empty part of the map, then choose **Lay out again**.
 
 ## Exporting
 
-**Squiffy: Export** builds the playable story, as the editor and the command-line tool do, so you can [publish](/publishing/) it on a website. Choose one of these:
+**Squiffy: Export** builds the playable story, just as the editor and the command-line tool do, so that you can [publish](/publishing/) it on a website. Choose one of these:
 
-- A **folder**, with `index.html`, `story.js`, the page's stylesheets, and your story's images, sounds and other files. At first, the extension shows the story's `build` folder, as the [command-line tool](/cli/) uses. The `build` folder is not part of the story. If you choose the story's own folder, the extension asks you first.
+- A **folder**, with `index.html`, `story.js`, the page's stylesheets, and your story's images, sounds and other files. It starts in the story's `build` folder, the one that the [command-line tool](/cli/) uses, which isn't part of the story. If you choose the story's own folder, the extension asks you first.
 - A **zip** of the same files, to upload to a site such as itch.io or textadventures.co.uk.
-- A **single HTML file** that contains everything.
+- A **single HTML file** with everything in it.
 - Only **`story.js`**, to [embed](/embedding/) in a page of your own.
 
 ## Sharing and publishing
@@ -199,27 +199,27 @@ These commands put your story online, as the editor's [Share or publish](/publis
 
 ### Squiffy: Share as a Link
 
-This copies a link that contains your whole story. You can send it to anyone, and you do not upload anything. It is the same as the editor's **A link**: see [Sharing a link](/publishing/#sharing-a-link).
+This copies a link that contains your whole story. You can send it to anyone, with nothing to upload. It's the same as the editor's **A link**: see [Sharing a link](/publishing/#sharing-a-link).
 
-A link is for a small story. If the link does not include something, such as a sound or a bigger image, the message tells you.
+A link is for a small story. If anything's left out, such as a sound or a bigger image, the message tells you.
 
 - To try the link, choose **Open in Browser**.
-- For a link that does not show **Open in editor** to players, choose **Copy Without Edit Button**.
+- For a link that doesn't show players **Open in editor**, choose **Copy Without Edit Button**.
 
 ### Squiffy: Publish to textadventures.co.uk
 
-This uploads your story, then opens textadventures.co.uk in your browser so you can finish publishing it there. Then it tells you when the story is published. See [Publishing to textadventures.co.uk](/publishing/#publishing-to-textadventurescouk).
+This uploads your story, then opens textadventures.co.uk in your browser so that you can finish publishing it there. It tells you when the story is published. See [Publishing to textadventures.co.uk](/publishing/#publishing-to-textadventurescouk).
 
-textadventures.co.uk identifies a story by the `id` in its [`squiffy.json`](/project-file/). If a story has no `id`, the extension gives it one first.
+textadventures.co.uk identifies a story by the `id` in its [`squiffy.json`](/project-file/). If a story doesn't have an `id`, the extension gives it one first.
 
-If a story has no `squiffy.json`, the extension adds one, as the editor does. This also changes how the story sets attributes, to [Squiffy 7's rules](/coming-from-squiffy-6/). So the extension converts the story's setters.
+If a story doesn't have a `squiffy.json`, the extension adds one, as the editor does. This also changes how the story sets attributes, to [Squiffy 7's rules](/coming-from-squiffy-6/). So the extension converts the story's setters.
 
 ### Squiffy: Play in Browser
 
-This plays the story from its link in your browser, as players of the link see it.
+This plays the story from its link in your browser, as players of the link will see it.
 
 ## Squiffy 5 stories
 
-**Squiffy: Convert from Squiffy 5** converts the Squiffy 5 text processor syntax in the open file. It lists what it cannot convert in the **Problems** panel.
+**Squiffy: Convert from Squiffy 5** converts the Squiffy 5 text processor syntax in the file that you have open. It lists anything that it can't convert in the **Problems** panel.
 
-It does not change how the story sets attributes to Squiffy 7's rules. To do that, use [the command-line tool](/cli/#converting-from-squiffy-5). See [Coming from Squiffy 5](/coming-from-squiffy-5/#converting-a-story).
+It doesn't change how the story sets attributes to Squiffy 7's rules. To do that, use [the command-line tool](/cli/#converting-from-squiffy-5). See [Coming from Squiffy 5](/coming-from-squiffy-5/#converting-a-story).
