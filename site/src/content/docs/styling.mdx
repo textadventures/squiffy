@@ -31,34 +31,34 @@ A Squiffy story is an ordinary web page, so you change how it looks with CSS. Th
 
 There are two ways to add your own CSS:
 
-- **In your story:** put your rules in a CSS file in your story's folder. See below.
+- **In your story:** put your rules in a CSS file in your story's folder, as described below.
 - **Your own page:** if you [embed Squiffy in a custom page](/embedding/), you control all the HTML and CSS.
 
 In a story with a [`squiffy.json`](/multiple-files/#stylesheets-and-scripts), every CSS file in the folder is part of the story. In a story without one, [import](/multiple-files/#importing-files) the file with `@import my_style.css`.
 
-In the editor, choose **Stylesheet** from the **+** menu in the files list. The new file starts with the most frequent changes and their defaults, as comments. To use one, remove the comment marks. If the story needs an `@import` for the file, the editor adds it.
+In the editor, choose **Stylesheet** from the **+** menu in the files list. The new file starts with the most common changes and their defaults as comments, so to use one, just remove the comment marks. If the story needs an `@import` for the file, the editor adds it.
 
-The published `index.html` links to your stylesheet *after* Squiffy's own styles. So your rules take precedence, and Squiffy keeps your changes each time that you publish. The editor's preview also uses your stylesheet, and shows your changes as you type.
+The published `index.html` links to your stylesheet *after* Squiffy's own styles, so your rules take precedence, and Squiffy keeps your changes every time you publish. The editor's preview uses your stylesheet too, and shows your changes as you type.
 
 <Aside>
-When you override a rule, include only the properties that you change. For example, to change the link colour, `a.squiffy-link { color: darkgreen; }` is enough. Everything else keeps its default.
+When you override a rule, you only need to include the properties that you're changing. For example, to change the link colour, `a.squiffy-link { color: darkgreen; }` is enough. Everything else keeps its default.
 </Aside>
 
 ## Light and dark mode
 
-A story follows the player's light or dark system setting. Players can also change between light and dark with the button next to Restart. The story remembers their choice for the next time that they open it.
+A story follows the player's light or dark system setting. Players can also change between light and dark with the button next to Restart. The story remembers their choice for the next time they open it.
 
-All of Squiffy's colours are [CSS variables](#colours), and each one has a light value and a dark value. So to change a colour, you usually only set a variable.
+All of Squiffy's colours are [CSS variables](#colours), and each one has a light value and a dark value, so to change a colour you usually just set a variable.
 
-To keep a story in light mode, whatever the player's setting is, do this. For dark mode, use `dark`.
+Here's how to keep a story in light mode, whatever the player's setting is. For dark mode, use `dark`.
 
 <Sample script={story} files={{ "style.css": lightCss }}></Sample>
 
 To see it, change this site to dark mode, from the menu at the top of the page. The sample stays light.
 
-This also hides the light/dark button, because it would do nothing. Do this if your own CSS sets a background or text colour for only one mode. For example, a story that sets `body { background-color: white; }` would show light text on a white background in dark mode.
+This also hides the light/dark button, because it would have no effect. Do this if your own CSS sets a background or text colour for only one mode. For example, a story that sets `body { background-color: white; }` would show light text on a white background in dark mode.
 
-In the editor, the preview follows the editor's own theme, which you choose in **Settings**. To check your story in the other mode, use the sun or moon button above the preview. A story that sets `color-scheme` also keeps its own setting in the preview, and the button is grey.
+In the editor, the preview follows the editor's own theme, which you choose in **Settings**. To check your story in the other mode, use the sun or moon button above the preview. A story that sets `color-scheme` keeps its own setting in the preview too, and the button is greyed out.
 
 ## Common changes
 
@@ -70,21 +70,21 @@ Set these variables to change the story's font and the width of the page:
 
 | Variable | What it sets | Default |
 | --- | --- | --- |
-| `--squiffy-font-family` | The font of the story and the header | Charter, or Georgia if the player does not have it |
+| `--squiffy-font-family` | The font of the story and the header | Charter, or Georgia if the player doesn't have it |
 | `--squiffy-font-size` | The size of the story text. The header's buttons stay the same size | `1.125rem` |
 | `--squiffy-line-height` | The space between lines of text | `1.6` |
 | `--squiffy-max-width` | The width of the story text | `42rem` |
 
-Sizes are in `rem`, so they change with the text size that the player chose in their browser. `1rem` is usually 16 pixels.
+Sizes are in `rem`, so they scale with the text size that the player has chosen in their browser. `1rem` is usually 16 pixels.
 
 ### Fonts
 
-Squiffy's own font is Charter, which Macs, iPhones and iPads have. On other devices, it is Georgia. To use a different font, add it to your story, so players who do not have it still see it.
+Squiffy's own font is Charter, which Macs, iPhones and iPads have. On other devices, it's Georgia. To use another font, add it to your story, so that players who don't have it still see it.
 
 In the editor, the **Fonts** button in the toolbar (the **T**) lists the fonts in your story. Use it to choose the font for the story's text. To add a font:
 
-1. Choose one of the suggestions. Or search more than 2,000 fonts from [Fontsource](https://fontsource.org), which has every Google font and other open source fonts.
-2. Choose the alphabets that you need. At first, Latin and Latin Extended are selected. They are enough for English and most European languages.
+1. Choose one of the suggestions. Or search over 2,000 fonts from [Fontsource](https://fontsource.org), which has every Google font and other open source fonts.
+2. Choose the alphabets that you need. Latin and Latin Extended are selected to start with, which covers English and most European languages.
 3. Click **Add to story**.
 
 <Screenshot name="fonts" alt="The Fonts dialog, with the story's font, a box to search for fonts, and some suggested fonts for stories, each shown in its own typeface" />
@@ -95,7 +95,7 @@ The editor downloads the font into a folder in your story's `fonts` folder, such
 - its licence, `LICENSE.txt`, which must stay with the font
 - a stylesheet, such as `literata.css`
 
-After this, the font is an ordinary part of your story. The preview and publishing work offline. The published story loads the font from its own files, not from Google. Only adding a font from Fontsource needs the internet.
+From then on, the font is an ordinary part of your story. The preview and publishing work offline, and the published story loads the font from its own files, not from Google. Adding a font from Fontsource is the only part that needs the internet.
 
 The stylesheet has an `@font-face` rule for each of the font's files. If the font is the story's font, the stylesheet also has a rule that sets `--squiffy-font-family`:
 
@@ -105,7 +105,7 @@ The stylesheet has an `@font-face` rule for each of the font's files. If the fon
 }
 ```
 
-To use a font for only part of your story, add it, but do not select **Use it for the story's text**. Then give its name to `font-family` in your own CSS:
+To use a font for only part of your story, add it without selecting **Use it for the story's text**, and give its name to `font-family` in your own CSS:
 
 ```css
 .letter {
@@ -117,18 +117,18 @@ To remove a font, use its **Remove** button. This deletes its folder.
 
 #### Your own font files
 
-You can add a font that is not on Fontsource, such as a font that you bought or made. The editor can use TrueType (`.ttf`), OpenType (`.otf`), WOFF (`.woff`) and WOFF2 (`.woff2`) files. To add the font:
+You can add a font that isn't on Fontsource, such as a font that you've bought or made. The editor can use TrueType (`.ttf`), OpenType (`.otf`), WOFF (`.woff`) and WOFF2 (`.woff2`) files. To add the font:
 
 1. Click **Fonts** in the toolbar.
 2. Click **Add from your own files**.
 3. Choose the font's files: one file for each weight and style, such as regular, bold and italic.
 4. Make sure that the name, and the weight and style of each file, are correct. The editor reads them from the files. For a WOFF2 file, the editor uses the file's name, such as `MyFont-BoldItalic.woff2`.
-5. In **Kind**, choose the kind of font. This sets the fonts that the story uses for characters that your font does not have.
+5. In **Kind**, choose the kind of font. This sets the fonts that the story uses for characters that your font doesn't have.
 6. Click **Add to story**.
 
-The editor copies the files into a folder in your story's `fonts` folder, such as `fonts/my-font/`, with a stylesheet, as for a font from Fontsource. It does not copy a licence. Make sure that the font's licence lets you publish the font, because each player gets a copy of it.
+The editor copies the files into a folder in your story's `fonts` folder, such as `fonts/my-font/`, with a stylesheet, as for a font from Fontsource. It doesn't copy a licence, so make sure that the font's licence lets you publish the font, because each player gets a copy of it.
 
-You can also add a font without the editor. Put the font's files in your story's folder. Then put an `@font-face` rule for each file in your stylesheet. A stylesheet's `url()`s start from the stylesheet's own folder, as on all web pages:
+You can also add a font without the editor. Put the font's files in your story's folder, then put an `@font-face` rule for each file in your stylesheet. A stylesheet's `url()`s start from the stylesheet's own folder, as on any web page:
 
 ```css
 @font-face {
@@ -141,7 +141,7 @@ You can also add a font without the editor. Put the font's files in your story's
 }
 ```
 
-When you publish your story, Squiffy includes the files that a stylesheet refers to with `url()`. A one-file HTML story contains them.
+When you publish your story, Squiffy includes the files that a stylesheet refers to with `url()`, and a one-file HTML story has them inside it.
 
 ### Colours
 
@@ -149,7 +149,7 @@ To change Squiffy's colours, set these variables. `light-dark()` gives a colour 
 
 <Sample script={story} files={{ "style.css": coloursCss }}></Sample>
 
-If you [keep your story in one mode](#light-and-dark-mode), you can give only one colour: `--squiffy-link: darkgreen;`.
+If you [keep your story in one mode](#light-and-dark-mode), you can give just one colour: `--squiffy-link: darkgreen;`.
 
 | Variable | What it colours | Light | Dark |
 | --- | --- | --- | --- |
@@ -165,21 +165,21 @@ If you [keep your story in one mode](#light-and-dark-mode), you can give only on
 
 ### Link colour
 
-Links are `a.squiffy-link`. The easiest way to change their colour is with the `--squiffy-link` and `--squiffy-link-hover` [variables](#colours). The underline has the same colour as the text, so you can also change the colour with a rule:
+Links are `a.squiffy-link`. The easiest way to change their colour is with the `--squiffy-link` and `--squiffy-link-hover` [variables](#colours). The underline is the same colour as the text, so you can also change the colour with a rule:
 
 <Sample script={story} files={{ "style.css": linksCss }}></Sample>
 
-When the player moves on to a new section, Squiffy disables the old links. They have the same colour as the text around them, without an underline.
+Once the player has moved on to a new section, Squiffy disables the old links. They're shown in the same colour as the text around them, without an underline.
 
 ### Section dividers
 
-When the player moves on, a faint line separates each section from the next. To change its colour, use `--squiffy-border`. To remove it, do this:
+When the player moves on, a faint line separates each section from the next. Change its colour with `--squiffy-border`, or remove it like this:
 
 <Sample script={story} files={{ "style.css": dividersCss }}></Sample>
 
 ### Styling a particular section
 
-Each section's output has a `data-section` attribute with the section's name. Each passage has a `data-passage` attribute. So you can style one section or passage by itself:
+Each section's output has a `data-section` attribute with the section's name, and each passage has a `data-passage` attribute, so you can style one on its own:
 
 <Sample script={cellar} files={{ "style.css": cellarCss }}></Sample>
 
@@ -189,15 +189,15 @@ To style a word or a few sentences, give them a class with `{{#style}}`, and sty
 
 <Sample script={warning} files={{ "style.css": warningCss }}></Sample>
 
-Squiffy puts the text in a `<span class="squiffy-style warning">`. If the text has blank lines, Squiffy uses a `<div>`, so the text can be some paragraphs.
+Squiffy puts the text in a `<span class="squiffy-style warning">`. If the text has blank lines, Squiffy uses a `<div>`, so the text can be a few paragraphs.
 
 - The text can have more than one class, as in `{{#style "warning big"}}`.
 - The classes can come from an attribute: `{{#style mood}}`.
 - Markdown and other `{{...}}` work inside it as usual.
 
-Some class names are Squiffy's own [text effects](/dynamic-text/#text-effects), such as `shudder` and `blur`. So give your own classes different names. To change how an effect looks, style `.squiffy-style.shudder`.
+Some class names are Squiffy's own [text effects](/dynamic-text/#text-effects), such as `shudder` and `blur`, so give your own classes other names. To change how an effect looks, style `.squiffy-style.shudder`.
 
-If there is more than one effect, Squiffy puts the first effect on the element. It puts each other effect on an element of its own, inside it. So all the effects apply. For example, `{{#style "warning shudder blur"}}` makes `<span class="squiffy-style warning shudder"><span class="squiffy-style blur">`.
+If there is more than one effect, Squiffy puts the first effect on the element, and each of the others on an element of its own inside it, so that they all apply. For example, `{{#style "warning shudder blur"}}` makes `<span class="squiffy-style warning shudder"><span class="squiffy-style blur">`.
 
 ### Changing the look for a scene
 
@@ -205,7 +205,7 @@ You can change how the story looks while the player is in a section, such as a d
 
 <Sample script={scene} files={{ "style.css": sceneCss }}></Sample>
 
-While that section is the current section, the classes are on the element that holds the story. In a published story, this is `div#squiffy`. When the player moves on to a different section, Squiffy removes them. The Back button and saved games put them back as they were.
+While that section is the current one, the classes are on the element that holds the story, which is `div#squiffy` in a published story. When the player moves on to another section, Squiffy takes them off. The Back button and saved games put them back as they were.
 
 - In a passage, `@class` adds its classes to the section's classes, until the player leaves the section.
 - `@class` in the [master section](/basic-concepts/#master-sections-and-passages) puts its classes on every section.
@@ -215,23 +215,23 @@ The page's background and text colour are set on `body`. To change them, or any 
 - A rule for `.dark` by itself styles only the story's element.
 - `.dark p` styles the story's paragraphs.
 
-Give your classes names that you do not use for other things in the story's text. Then `:has()` finds them only on the story.
+Give your classes names that you don't use for anything else in the story's text, so that `:has()` only finds them on the story.
 
 [Player settings](/buttons-panels-settings/#styling-with-settings) put classes on the same element, such as `setting-textSize-Large`, so the player can choose how the story looks.
 
-To change the classes in the middle of a section, use `{{addclass}}`, `{{removeclass}}` and `{{toggleclass}}`. Use them also to keep a class from section to section, until you remove it. To check a class, use `{{#if (hasclass "dark")}}`. See [Class helpers](/helpers-reference/#class-helpers).
+To change the classes in the middle of a section, or to keep one from section to section until you remove it, use `{{addclass}}`, `{{removeclass}}` and `{{toggleclass}}`. To check a class, use `{{#if (hasclass "dark")}}`. See [Class helpers](/helpers-reference/#class-helpers).
 
 ### Transitions
 
 While a [transition](/dynamic-text/#transitions) plays, the section or passage has two classes: `squiffy-transition` and the transition's name. The time from `@transition` is in `--squiffy-transition-time`.
 
-So you can change one of Squiffy's transitions, or add your own with a CSS animation. The animation starts from how the text looks at first, and ends with the text as normal:
+This means you can change one of Squiffy's transitions, or add your own with a CSS animation, which starts from how the text first looks and ends with it as normal:
 
 <Sample script={swirl} files={{ "style.css": swirlCss }}></Sample>
 
 The story uses it with `@transition swirl 1s`.
 
-The slides move by `--squiffy-slide-distance`. This is `2em` up and down, and `3em` to the sides. To slide across the full screen, set it to `100%`:
+The slides move by `--squiffy-slide-distance`, which is `2em` up and down, and `3em` to the sides. To slide all the way across the screen, set it to `100%`:
 
 <Sample script={slides} files={{ "style.css": slidesCss }}></Sample>
 
@@ -239,17 +239,17 @@ Here, the [master section](/basic-concepts/#master-sections-and-passages) clears
 
 [`@leave`](/dynamic-text/#when-the-screen-is-cleared) plays the same animations backwards, with the `squiffy-leave` class too. So `@leave swirl` makes the text spin away.
 
-This is correct for most transitions, but not for a transition that moves across the screen. If a transition comes in from the right, it goes back out to the right when it plays backwards.
+That suits most transitions, but not one that moves across the screen: played backwards, a transition that comes in from the right goes back out to the right.
 
-To give `@leave` its own animation, style `.squiffy-transition.squiffy-leave` and your class. Play the animation forwards, from how the text looks to how it leaves:
+To give `@leave` an animation of its own, style `.squiffy-transition.squiffy-leave` and your class, and play it forwards, from how the text looks to how it goes:
 
 <Sample script={train} files={{ "style.css": trainCss }}></Sample>
 
-Squiffy's own slides already work like this, so `@leave slide-left` goes off to the left.
+Squiffy's own slides work like this already, so `@leave slide-left` goes off to the left.
 
 ### The header
 
-The Back, Restart and light/dark buttons are in a header. The header stays at the top of the window, and the story scrolls under it. Its background is `--squiffy-background`. So to change the page's background, set that [variable](#colours), and do not style `body`. To make the header scroll away with the story, do this:
+The Back, Restart and light/dark buttons are in a header that stays at the top of the window while the story scrolls under it. Its background is `--squiffy-background`, so to change the page's background, set that [variable](#colours) instead of styling `body`. To make the header scroll away with the story, do this:
 
 ```css
 div#squiffy-header {
@@ -265,8 +265,8 @@ div#squiffy-header::after {
 
 [Panels](/buttons-panels-settings/#panels) beside the story are in `aside.squiffy-panels-side`. Each panel is a `section.squiffy-panel`, whose `data-passage` is its passage's name.
 
-- The page becomes wider to make space for them, by `--squiffy-side-width`. This is `16rem` by default.
-- On a screen narrower than `64rem`, the panels are buttons in the header.
+- The page gets wider to make room for them, by `--squiffy-side-width`, which is `16rem` by default.
+- On a screen narrower than `64rem`, the panels are buttons in the header instead.
 - The panels' buttons are `button.squiffy-panel-button`, and the dialog that they open is `dialog.squiffy-panel-dialog`.
 
 To put side panels on the left of the story:
@@ -295,7 +295,7 @@ To put side panels on the left of the story:
 
 ### Hiding the light/dark button
 
-To follow the player's system setting without the button, do this:
+To follow the player's system setting without offering them the button, do this:
 
 ```css
 button#squiffy-theme {
@@ -305,7 +305,7 @@ button#squiffy-theme {
 
 ### Hiding the Back button
 
-To remove the Back button, set `"backButton": false` in your story's [`squiffy.json`](/buttons-panels-settings/#the-back-button). Do not hide it with CSS.
+To remove the Back button, set `"backButton": false` in your story's [`squiffy.json`](/buttons-panels-settings/#the-back-button), instead of hiding it with CSS.
 
 ### Hiding the Save button
 
@@ -319,15 +319,15 @@ button#restart {
 }
 ```
 
-To translate the buttons' tooltips, and the message that asks the player if they are sure that they want to restart, see [The page's text in another language](/buttons-panels-settings/#the-pages-text-in-another-language).
+To translate the buttons' tooltips, and the message that asks the player if they're sure they want to restart, see [The page's text in another language](/buttons-panels-settings/#the-pages-text-in-another-language).
 
 <Aside type="caution">
-If you build with the command-line tool, each build overwrites `index.html`. After you change the other files, use `--scriptonly` to update only `story.js`. See [Using Squiffy from the command line](/cli/).
+If you build with the command-line tool, each build overwrites `index.html`. Once you've changed the other files, use `--scriptonly` to update only `story.js`. See [Using Squiffy from the command line](/cli/).
 </Aside>
 
 ## Default styles reference
 
-The exported `squiffy.css` has two sets of rules: the page layout, and the styles for the story text. These are the selectors that you will probably want to change, with their defaults.
+The exported `squiffy.css` has two sets of rules: the page layout, and the styles for the story text. These are the selectors that you're most likely to want to change, with their defaults.
 
 ### Page layout
 
@@ -347,7 +347,7 @@ The exported `squiffy.css` has two sets of rules: the page layout, and the style
 | --- | --- | --- |
 | `:root` | The whole page | The [colour variables](#colours) |
 | `a.squiffy-link` | Links | `color: var(--squiffy-link)`, underlined, with a short fade when the colour changes, and an outline when focused with the keyboard |
-| `a.squiffy-link[data-handler="rotate"]`, `a.squiffy-link[data-handler="sequence"]` | [Rotate and sequence](/dynamic-text/#rotate) links | Dotted underline, because they change in place and do not move the story on |
+| `a.squiffy-link[data-handler="rotate"]`, `a.squiffy-link[data-handler="sequence"]` | [Rotate and sequence](/dynamic-text/#rotate) links | Dotted underline, because they change in place and don't move the story on |
 | `a.squiffy-link.disabled` | Links that can no longer be clicked | Same colour as the surrounding text, no underline |
 | `a.squiffy-link.validation-disabled` | Links disabled until the player fills in the [inputs](/player-input/#input-validation) correctly | `color: var(--squiffy-muted)`, no underline |
 | `button.squiffy-header-button` | The Back, Save, Restart and light/dark buttons | `color: var(--squiffy-muted)`, no border or background, with a faint background when the mouse pointer is over it. The icons are `1.25em` across |
@@ -357,6 +357,6 @@ The exported `squiffy.css` has two sets of rules: the page layout, and the style
 | `input`, `textarea`, `select`, `button` | [Text boxes](/player-input/), lists and buttons in the story and its panels | In the story's colours and font, with a `1px solid var(--squiffy-input-border)` border and rounded corners, and a `var(--squiffy-link)` border when focused. Tick boxes, radio buttons and sliders are in `var(--squiffy-link)`. These rules are inside `:where()`, so any rule of your own, such as `input { border: none; }`, overrides them |
 | `input.squiffy-invalid` (and `textarea`, `select`) | An input that fails validation | `border-color: var(--squiffy-error)` |
 | `input:user-valid` (and `textarea`, `select`) | An input with a [validation](/player-input/#input-validation) rule that passes it, once the player has changed it | `border-color: var(--squiffy-success)` |
-| `.squiffy-continue` | [Continue](/dynamic-text/#animation) links | `color: var(--squiffy-link)`, underlined, like other links. Its pulse, glow and bounce animations are off if the player set their system to reduce motion. |
+| `.squiffy-continue` | [Continue](/dynamic-text/#animation) links | `color: var(--squiffy-link)`, underlined, like other links. Its pulse, glow and bounce animations are off if the player has set their system to reduce motion. |
 
 The full set of rules is in [`squiffy.runtime.css`](https://github.com/textadventures/squiffy/blob/main/runtime/src/squiffy.runtime.css) and [`squiffy.page.css`](https://github.com/textadventures/squiffy/blob/main/runtime/src/squiffy.page.css) on GitHub.

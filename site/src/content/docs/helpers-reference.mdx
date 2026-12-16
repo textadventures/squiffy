@@ -5,11 +5,11 @@ title: Helpers reference
 import Sample from "@components/Sample.astro";
 import {Aside} from "@astrojs/starlight/components";
 
-Squiffy uses Handlebars to process text, with a set of helpers for text that changes. This page is a short reference for all the helpers. For the rest of Squiffy's syntax, such as links and directives, see the [Syntax cheat sheet](/syntax/).
+Squiffy uses Handlebars to process text, with a set of helpers for text that changes. This page is a quick reference for all the helpers. For the rest of Squiffy's syntax, such as links and directives, see the [Syntax cheat sheet](/syntax/).
 
 ## Text processing
 
-Squiffy processes all text with Handlebars. So you can use:
+Squiffy processes all text with Handlebars, so you can use:
 - double curly brackets, `{{}}`, to show values and call helpers
 - block helpers, with `{{#helper}}...{{/helper}}`
 - comments, with `{{! comment text }}`
@@ -59,7 +59,7 @@ So `gold >= price * 2 + 1` means `gold >= ((price * 2) + 1)`, `not class = "warr
 
 Put spaces around `-` and `/` when they are operators. Without spaces, they are part of a name. `my-score` is an attribute called "my-score", and `player/score` is a Handlebars path. But `my - score` subtracts.
 
-Squiffy changes each condition to the same helpers before the condition runs. So `{{#if score > 100 and has_key}}` is the same as `{{#if (and (gt score 100) has_key)}}`. You can write conditions in that form too. To use the comparison or logic helpers outside a condition, you must use that form, as the sections below show.
+Squiffy changes each condition to the equivalent helpers before it runs, so `{{#if score > 100 and has_key}}` is the same as `{{#if (and (gt score 100) has_key)}}`. You can write conditions in that form too, and you'll need it to use the comparison or logic helpers outside a condition, as described below.
 
 ### Calculations
 
@@ -74,17 +74,17 @@ That costs {{= price * 2}} gold.
 [[Buy]](shop, gold -= price * 2)
 ```
 
-`@set` and link setters take an expression after the `=`, `+=`, `-=`, `*=` or `/=`. See [Setting attributes](/attributes/#setting-attributes). `{{set}}`, `{{inc}}` and `{{dec}}` take an expression after the attribute name. `{{= expression}}` shows the result of an expression. As with conditions, Squiffy changes them to helpers before they run. So `{{set "gold" gold + price * 2}}` is the same as `{{set "gold" (add gold (mul price 2))}}`, and `{{= price * 2}}` is the same as `{{mul price 2}}`.
+`@set` and link setters take an expression after the `=`, `+=`, `-=`, `*=` or `/=`. See [Setting attributes](/attributes/#setting-attributes). `{{set}}`, `{{inc}}` and `{{dec}}` take an expression after the attribute name. `{{= expression}}` shows the result of an expression. As with conditions, Squiffy changes them to helpers before they run, so `{{set "gold" gold + price * 2}}` is the same as `{{set "gold" (add gold (mul price 2))}}`, and `{{= price * 2}}` is the same as `{{mul price 2}}`.
 
 `+` adds numbers, including text that holds a number, such as an attribute set to `"5"` from a text box. If one of the values is other text, `+` joins the values, so `name + " the Brave"` gives "Bob the Brave". The other operators work only with numbers. An attribute that has no value counts as `0`, or as empty text when `+` joins text.
 
-The story shows an error if a calculation divides by zero. It also shows an error for `-`, `*`, `/` or `%` on a value that is not a number.
+Dividing by zero, or using `-`, `*`, `/` or `%` on a value that isn't a number, shows an error in the story.
 
-To round a result, or to use the [other helpers for numbers](#maths-helpers) and [for text](#text-helpers), put the calculation in brackets: `{{= (round (gold / 3))}}`. Each of a helper's values must be one value, so `(round gold / 3)` does not work.
+To round a result, or to use the [other helpers for numbers](#maths-helpers) and [for text](#text-helpers), put the calculation in brackets: `{{= (round (gold / 3))}}`. Each of a helper's values must be one value, so `(round gold / 3)` doesn't work.
 
 ### Choosing between two values
 
-`condition ? value : other value` gives the first value if the condition is true, and the other value if it is false. Unlike `{{#if}}...{{else}}...{{/if}}`, it works anywhere that a calculation works. So you can use it in `@set` and in a helper's values:
+`condition ? value : other value` gives the first value if the condition is true, and the other value if it's false. Unlike `{{#if}}...{{else}}...{{/if}}`, it works anywhere that a calculation does, so you can use it in `@set` and in a helper's values:
 
 ```squiffy
 @set status = hp > 0 ? "alive" : "dead"
@@ -95,7 +95,7 @@ You have {{= gold}} {{= gold = 1 ? "coin" : "coins"}}.
 
 The last example shows how to choose between more than two values: `a ? b : c ? d : e` means `a ? b : (c ? d : e)`.
 
-Squiffy changes `? :` to the `cond` helper, so `{{= hp > 0 ? "alive" : "dead"}}` is the same as `{{cond (gt hp 0) "alive" "dead"}}`. Squiffy works out both values before it chooses one. So a helper that changes something, such as `(pop "queue")`, makes its change if Squiffy chooses its value or not.
+Squiffy changes `? :` to the `cond` helper, so `{{= hp > 0 ? "alive" : "dead"}}` is the same as `{{cond (gt hp 0) "alive" "dead"}}`. Squiffy works out both values before it chooses one, so a helper that changes something, such as `(pop "queue")`, makes its change whether or not Squiffy chooses its value.
 
 ### Understanding parentheses vs double brackets
 
@@ -125,7 +125,7 @@ In these examples:
 
 **Why not `{{#if {{seen ...}}}}`?**
 
-You cannot put `{{}}` in `{{}}`, because Handlebars does not allow it. Use brackets for subexpressions:
+You can't put `{{}}` inside `{{}}`, because Handlebars doesn't allow it. Use brackets for subexpressions:
 
 ```squiffy
 ❌ Wrong:  {{#if {{seen "intro"}}}}...{{/if}}
@@ -135,15 +135,15 @@ You cannot put `{{}}` in `{{}}`, because Handlebars does not allow it. Use brack
 ✅ Right:  {{random (array "a" "b" "c")}}
 ```
 
-**Subexpressions in subexpressions:**
+**Subexpressions inside subexpressions:**
 
-You can put brackets in brackets to combine several helpers:
+You can put brackets inside brackets to combine several helpers:
 
 ```squiffy
 {{set "next_round" (random (array "music" "sport" "history"))}}
 ```
 
-Here, Squiffy works out `(array "music" "sport" "history")` first. Then `random` gets the array, and `set` gets the result of `random`.
+Here, Squiffy works out `(array "music" "sport" "history")` first, then passes the array to `random`, and then passes the result of `random` to `set`.
 
 <Aside type="tip">
 **Quick rule:** use `{{}}` to call a helper directly. Use `()` to give a helper's result to another helper.
@@ -173,12 +173,12 @@ An attribute can have the same name as a helper, such as `count` or `max`. `{{co
 | `{{forget}}` | `["attribute" ...]` | Clears the [attributes that last between playthroughs](/attributes/#attributes-that-last-between-playthroughs): all of them, or the ones that you name | `{{forget}}` or `{{forget "endings"}}` |
 
 <Aside>
-These helpers run at their place in the text, so an `{{#if}}` around them controls if they run. The `@set`, `@inc`, `@dec` and `@unset` directives always run when Squiffy shows their section or passage.
+These helpers run at their place in the text, so an `{{#if}}` around them controls whether they run. The `@set`, `@inc`, `@dec` and `@unset` directives always run when Squiffy shows their section or passage.
 </Aside>
 
 ## Comparison helpers
 
-For examples, see [Attributes](/attributes/#comparing-attributes). In `{{#if}}` and `{{#unless}}`, you can use the operator instead. See [Conditions](#conditions).
+For examples, see [Attributes](/attributes/#comparing-attributes). In `{{#if}}` and `{{#unless}}`, you can use the operator instead: see [Conditions](#conditions).
 
 | Helper | Description | Operator | Example |
 |--------|-------------|----------|---------|
@@ -191,7 +191,7 @@ For examples, see [Attributes](/attributes/#comparing-attributes). In `{{#if}}` 
 
 ## Logic helpers
 
-For examples, see [Attributes](/attributes/#logic-helpers). In `{{#if}}` and `{{#unless}}`, you can use the operator instead. See [Conditions](#conditions).
+For examples, see [Attributes](/attributes/#logic-helpers). In `{{#if}}` and `{{#unless}}`, you can use the operator instead: see [Conditions](#conditions).
 
 | Helper | Description | Operator | Example |
 |--------|-------------|----------|---------|
@@ -201,7 +201,7 @@ For examples, see [Attributes](/attributes/#logic-helpers). In `{{#if}}` and `{{
 
 ## Maths helpers
 
-You can usually use the operator instead. See [Calculations](#calculations). Each helper takes exactly two values.
+You can usually use the operator instead: see [Calculations](#calculations). Each helper takes exactly two values.
 
 | Helper | Description | Operator | Example |
 |--------|-------------|----------|---------|
@@ -211,7 +211,7 @@ You can usually use the operator instead. See [Calculations](#calculations). Eac
 | `{{div a b}}` | Divides a by b | `a / b` | `{{set "share" (div gold players)}}` |
 | `{{mod a b}}` | The remainder after dividing a by b | `a % b` | `{{#if (mod turn 2) = 0}}Even turn{{/if}}` |
 
-These helpers work out a number from other numbers. As with the helpers above, they take numbers, or text that holds a number, and show an error for other values. To use a calculation in one of them, put `{{= }}` around it, as in the examples:
+These helpers work out a number from other numbers. Like the helpers above, they take numbers, or text that holds a number, and show an error for anything else. To use a calculation in one of them, put `{{= }}` around it, as in the examples:
 
 | Helper | Description | Example |
 |--------|-------------|---------|
@@ -231,9 +231,9 @@ These helpers work out a number from other numbers. As with the helpers above, t
 | `{{lower text}}` | The text in small letters | `{{#if (lower answer) = "yes"}}` |
 | `{{capitalise text}}` | The text with a capital first letter. `capitalize` works too | `{{capitalise weapon}} in hand, you step forward.` |
 
-An attribute that has no value is empty text, and a number becomes text.
+An attribute that has no value is empty text, and a number is turned into text.
 
-To check if some text contains other text, use `contains`. `contains` sees capitals and small letters as different. To ignore the difference, use `lower` on both:
+To check whether some text has other text in it, use `contains`. It tells capitals from small letters, so use `lower` on both to ignore the difference:
 
 ```squiffy
 {{#if name contains "Mac"}}A Scottish name!{{/if}}
@@ -250,12 +250,12 @@ For examples, see [Attributes](/attributes/#tracking-sections-and-passages).
 |--------|------------|-------------|---------|
 | `{{seen}}` | `"name"` | True if the player has seen the section or passage | `{{#if (seen "intro")}}Welcome back{{/if}}` |
 | `{{visits}}` | `"name"` | The number of times that the player has been to a section or passage, or 0 | `{{#if (visits "cave") > 2}}You know this cave well{{/if}}` |
-| `{{lastvisited}}` | `"name"` | How many turns ago the player was last at a section or passage: 0 if they are there now, -1 if never. See [How long ago](/attributes/#how-long-ago) | `{{#if (lastvisited "garden") = 1}}You track mud in.{{/if}}` |
+| `{{lastvisited}}` | `"name"` | How many turns ago the player was last at a section or passage: 0 if they're there now, -1 if never. See [How long ago](/attributes/#how-long-ago) | `{{#if (lastvisited "garden") = 1}}You track mud in.{{/if}}` |
 | `{{at}}` | `"name"` or `(array ...)` | True if the player is at the section now, or at one of the sections in the array | `{{#if (at "ending")}}Game over{{/if}}` |
 | `{{goto}}` | `"name" [after=milliseconds]` | Goes to a section after Squiffy shows this one, or after a delay. The delay is in milliseconds, a time such as `"3s"`, or an expression. See [Go to another section](/basic-concepts/#go-to-another-section) | `{{#if health <= 0}}{{goto "death"}}{{/if}}` |
 | `{{#once}}...{{else}}...{{/once}}` | `["name"]` | Shows its text the first time that Squiffy shows it. After that, it shows the `{{else}}` text, or nothing. Each `{{#once}}` is separate, but `{{#once}}` helpers with the same name share their memory. `{{#firsttime}}` is another name for `{{#once}}`. See [The first time](/dynamic-text/#the-first-time) | `{{#once}}A bat flies out!{{else}}It's quiet.{{/once}}` |
 | `{{#every}}` | `milliseconds [times=n] [append=true]` | Shows its text again and again while the player is in the section. See [Repeating text](/dynamic-text/#repeating-text) | `{{#every 1000}}{{dec "fuse"}}{{fuse}}...{{/every}}` |
-| `{{clear}}` | | Clears the screen, as `@clear` does, but only if Squiffy gets to the `{{clear}}` in the text. So you can put it in an `{{#if}}`. The text before the `{{clear}}` in this section or passage goes too. See [Clear the screen](/basic-concepts/#clear-the-screen) | `{{#if previous_section != "change"}}{{clear}}{{/if}}` |
+| `{{clear}}` | | Clears the screen, as `@clear` does, but only if Squiffy gets to the `{{clear}}` in the text, so you can put it in an `{{#if}}`. The text before the `{{clear}}` in this section or passage goes too. See [Clear the screen](/basic-concepts/#clear-the-screen) | `{{#if previous_section != "change"}}{{clear}}{{/if}}` |
 | `{{stop}}` | | In `{{#every}}`, stops showing the text after this time | `{{#if fuse <= 0}}{{stop}}{{/if}}` |
 | `{{deactivate}}` | `"name" ["name"...]`, or nothing for this passage | Turns off the links to passages in this section. See [Turning off passage links](/basic-concepts/#turning-off-passage-links) | `{{#if talks > 2}}{{deactivate}}{{/if}}` |
 
@@ -265,7 +265,7 @@ For examples, see [Listing passages, and tagging them](/basic-concepts/#listing-
 
 | Helper | Parameters | Description | Example |
 |--------|------------|-------------|---------|
-| `passages` | `["section"] [tagged="..."] [untagged="..."]` | The names of a section's passages, in the order that they are written. With no section, it lists this section's passages and the master section's. With `""`, it lists the master section's. The master passage, `@1`, `@last` and `@after` are not in the list. `tagged` lists only the passages with all these `@tag` tags, and `untagged` leaves out the passages with any of them | `{{#each (passages tagged="passenger")}}{{passage this}} {{/each}}` |
+| `passages` | `["section"] [tagged="..."] [untagged="..."]` | The names of a section's passages, in the order that they're written. With no section, it lists this section's passages and the master section's. With `""`, it lists the master section's. The master passage, `@1`, `@last` and `@after` aren't in the list. `tagged` lists only the passages with all these `@tag` tags, and `untagged` leaves out the passages with any of them | `{{#each (passages tagged="passenger")}}{{passage this}} {{/each}}` |
 | `sections` | `[tagged="..."] [untagged="..."]` | The names of the story's sections, but not the master section | `{{random (sections tagged="dream")}}` |
 | `tags` | `["name"]` | A passage's or section's `@tag` tags, or this section's tags | `{{#if (tags "a busker") contains "settled"}}` |
 
@@ -288,7 +288,7 @@ Example:
 {{section "next_room" text="Enter" set="visited=true, count+=1, room='hall'"}}
 ```
 
-`set` takes the same setters as a link, separated by commas, such as `[[Enter]](next_room, visited=true)`. See [Setting attributes](/attributes/#setting-attributes). Text in the setters goes in quotes. Use single quotes, so you do not have to escape the double quotes around `set`.
+`set` takes the same setters as a link, separated by commas, such as `[[Enter]](next_room, visited=true)`. See [Setting attributes](/attributes/#setting-attributes). Text in the setters goes in quotes. Use single quotes, so you don't have to escape the double quotes around `set`.
 
 ## Content helpers
 
@@ -320,11 +320,11 @@ For more, see [Videos](/images-and-files/#videos).
 
 | Helper | Parameters | Description | Example |
 |--------|------------|-------------|---------|
-| `{{youtube}}` | `"address or ID" [start=seconds] [title="name"]` | Shows a YouTube video. If the video cannot play in the page, such as in the editor's preview, Squiffy shows a picture. The picture opens the video on YouTube | `{{youtube "https://youtu.be/aqz-KE-bpKQ"}}` |
+| `{{youtube}}` | `"address or ID" [start=seconds] [title="name"]` | Shows a YouTube video. If the video can't play in the page, such as in the editor's preview, Squiffy shows a picture that opens it on YouTube | `{{youtube "https://youtu.be/aqz-KE-bpKQ"}}` |
 
 ## Class helpers
 
-These helpers change the classes on the element that contains the story, for your [CSS](/styling/#changing-the-look-for-a-scene). The classes from `@class` change with the section. These classes stay until a helper removes them. The Back button and saved games put them back as they were.
+These helpers change the classes on the element that contains the story, for your [CSS](/styling/#changing-the-look-for-a-scene). Unlike the classes from `@class`, which change with the section, these stay until a helper removes them. The Back button and saved games put them back as they were.
 
 | Helper | Parameters | Description | Example |
 |--------|------------|-------------|---------|
@@ -333,13 +333,13 @@ These helpers change the classes on the element that contains the story, for you
 | `{{toggleclass}}` | `"class" ...` | Adds classes, or removes them if the story has them | `{{toggleclass "big-text"}}` |
 | `hasclass` | `"class" ...` | True if the story has all these classes, from `@class` or `{{addclass}}` | `{{#if (hasclass "dark")}}` |
 
-Each helper takes one or more class names. Give them separately, or in one piece of text with spaces between them. So `{{addclass "dark" "rain"}}` and `{{addclass "dark rain"}}` are the same.
+Each helper takes one or more class names. Give them separately, or in one piece of text with spaces between them: `{{addclass "dark" "rain"}}` and `{{addclass "dark rain"}}` are the same.
 
 ## Header title helper
 
 | Helper | Parameters | Description | Example |
 |--------|------------|-------------|---------|
-| `{{headertitle}}` | `["title"]` | Shows a title at the left of the bar of buttons above the story. `""` hides the title. With no title, it shows the story's `@title` again, or no title if `headerTitle` in `squiffy.json` is not on | `{{headertitle "Chapter 2"}}` |
+| `{{headertitle}}` | `["title"]` | Shows a title at the left of the bar of buttons above the story. `""` hides the title. With no title, it shows the story's `@title` again, or no title if `headerTitle` in `squiffy.json` isn't on | `{{headertitle "Chapter 2"}}` |
 
 See [The title in the header](/buttons-panels-settings/#the-title-in-the-header).
 
@@ -348,7 +348,7 @@ See [The title in the header](/buttons-panels-settings/#the-title-in-the-header)
 These helpers change arrays that attributes keep. Use them for the player's items, the options that are left, or the game's state.
 
 <Aside type="note">
-The `"attribute"` parameter is the **name** of an attribute that contains an array, such as `"inventory"`. It must be in quotes. The helper reads and changes the array in that attribute. The helpers in [Joining, sorting and more](#joining-sorting-and-more) are different. They take the array itself, without quotes.
+The `"attribute"` parameter is the **name** of an attribute that contains an array, such as `"inventory"`. It must be in quotes. The helper reads and changes the array in that attribute. The helpers in [Joining, sorting and more](#joining-sorting-and-more) are different: they take the array itself, without quotes.
 </Aside>
 
 ### Creating and modifying arrays
@@ -368,11 +368,11 @@ The `"attribute"` parameter is the **name** of an attribute that contains an arr
 | `{{contains}}` | `"attribute" value` or `(array ...) value` | True if the array contains the value | `{{#if (contains "inventory" "key")}}...{{/if}}` |
 | `{{length}}` | `"attribute"` or `(array ...)` | The number of items in the array | `{{length "inventory"}}` |
 
-In a condition or calculation, you can also write `inventory contains "key"`, with the array itself, not its name in quotes. You can also write `inventory.length`. `contains` works on [objects](/attributes/#objects) too, and checks if the object has a value with that name: `hero contains "hp"`. `{{length}}` works on objects too, and counts their values: `(length "hero")`.
+In a condition or calculation, you can also write `inventory contains "key"`, with the array itself, not its name in quotes. You can also write `inventory.length`. `contains` works on [objects](/attributes/#objects) too, and checks whether the object has a value with that name: `hero contains "hp"`. `{{length}}` works on objects too, and counts their values: `(length "hero")`.
 
 ### Joining, sorting and more
 
-These helpers take the array itself, such as `inventory`, not its name in quotes. They do not change the attribute. They give a new array or value. So to sort an array and keep it sorted, set the attribute: `@set inventory = (sort inventory)`. Positions start at 0, as they do for `{{@index}}` and `inventory[0]`.
+These helpers take the array itself, such as `inventory`, not its name in quotes. They don't change the attribute. They give you a new array or value, so to sort an array and keep it sorted, set the attribute: `@set inventory = (sort inventory)`. Positions start at 0, as they do for `{{@index}}` and `inventory[0]`.
 
 | Helper | Parameters | Description | Example |
 |--------|------------|-------------|---------|
@@ -381,13 +381,13 @@ These helpers take the array itself, such as `inventory`, not its name in quotes
 | `{{shuffle}}` | `array` | The items in a random order | `@set deck = (shuffle deck)` |
 | `{{slice}}` | `array start`, or `array start end` | The items from position `start` up to `end`, without `end`, or to the end of the array. A negative position counts back from the end. Works on text too | `(slice inventory 0 3)` is the first three, `(slice inventory -2)` the last two |
 | `{{first}}`, `{{last}}` | `array` | The first or last item, or nothing if the array is empty | `{{last visited}}` |
-| `{{indexof}}` | `array value` | The position of the value in the array, or `-1` if it is not in the array. Works on text too | `{{#if (indexof queue name) = 0}}You're next.{{/if}}` |
+| `{{indexof}}` | `array value` | The position of the value in the array, or `-1` if it isn't in the array. Works on text too | `{{#if (indexof queue name) = 0}}You're next.{{/if}}` |
 | `{{count}}` | `array value` | How many times the value is in the array, or how many times some text is in other text | `You have {{count inventory "coin"}} coins.` |
 | `{{range}}` | `from to` | The whole numbers from one number to the other, counting up or down | `(range 1 5)` is 1, 2, 3, 4, 5 |
 
 To use an item at a position that an attribute gives, put the attribute in square brackets: `{{= inventory[choice]}}`.
 
-If each item needs a helper or a link, use `join` as a block, as you use `{{#each}}`. It shows its text for each item, with the separators between them. In the block, `{{this}}` is the item, and `{{@index}}`, `@first` and `@last` work as they do in `{{#each}}`. If the array is empty, Squiffy shows the `{{else}}` text:
+When each item needs a helper or a link, use `join` as a block, like `{{#each}}`. It shows its text for each item, with the separators between them. In the block, `{{this}}` is the item, and `{{@index}}`, `@first` and `@last` work as they do in `{{#each}}`. If the array is empty, Squiffy shows the `{{else}}` text:
 
 <Sample script="@set ways = [&quot;north&quot;, &quot;south&quot;, &quot;east&quot;]
 @set nothing = []
@@ -398,7 +398,7 @@ You have {{#join nothing}}{{this}}{{else}}nothing{{/join}}.
 [[go]]:
 You go {{to}}."></Sample>
 
-`{{#each}}` can go through any of these arrays. So with `range`, you can repeat something a number of times, even a number that the story works out while it runs. A calculation in a helper's values goes in its own brackets:
+`{{#each}}` can go through any of these arrays. So with `range`, you can repeat something a number of times, even a number that the story works out as it runs. A calculation in a helper's values goes in its own brackets:
 
 <Sample script="@set lives = 3
 @set bag = [&quot;rope&quot;, &quot;lamp&quot;, &quot;key&quot;]
@@ -535,7 +535,7 @@ I bought {{#label "item"}}milk{{/label}}.
 | Helper | Parameters | Description |
 |--------|------------|-------------|
 | `{{rotate}}` | `(array ...) [set="attribute"] [show="next"]` | Makes a link that goes through its options again and again |
-| `{{sequence}}` | `(array ...) [set="attribute"] [show="next"]` | Makes a link that goes through its options once. The last option is not a link |
+| `{{sequence}}` | `(array ...) [set="attribute"] [show="next"]` | Makes a link that goes through its options once. The last option isn't a link |
 
 Example:
 ```squiffy
@@ -573,7 +573,7 @@ You can also use the standard Handlebars block helpers:
 
 ## Helpers and directives
 
-`{{set}}`, `{{inc}}`, `{{dec}}` and `{{unset}}` run at their place in the text, so an `{{#if}}` around them controls if they run. The `@set`, `@inc`, `@dec` and `@unset` directives always run when Squiffy shows their section or passage. See [Conditional attribute changes](/attributes/#conditional-attribute-changes). This is also true for `{{music}}` and `{{sound}}` and the `@music` and `@sound` directives, and for `{{clear}}` and `@clear`.
+`{{set}}`, `{{inc}}`, `{{dec}}` and `{{unset}}` run at their place in the text, so an `{{#if}}` around them controls whether they run. The `@set`, `@inc`, `@dec` and `@unset` directives always run when Squiffy shows their section or passage. See [Conditional attribute changes](/attributes/#conditional-attribute-changes). It's the same for `{{music}}` and `{{sound}}` and the `@music` and `@sound` directives, and for `{{clear}}` and `@clear`.
 
 ## Creating custom helpers
 

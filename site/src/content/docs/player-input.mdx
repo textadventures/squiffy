@@ -16,21 +16,21 @@ To get text from the player, use HTML input elements. Squiffy keeps the value in
 [[Begin the adventure]]:
 Welcome, {{player_name}}! Your adventure begins now."></Sample>
 
-`data-attribute` gives the attribute that keeps the value. Then you can show it with `{{player_name}}` or `{{get "player_name"}}`.
+`data-attribute` says which attribute keeps the value, and you can then show it with `{{player_name}}` or `{{get "player_name"}}`.
 
 It can also be a value inside an [object](/attributes/#objects), as in `data-attribute="hero.name"`.
 
-Give each box a label, so that a player with a screen reader knows what it is for. Do one of these:
+Give each box a label, so that a player with a screen reader knows what it's for. Do one of these:
 - Put the box and the text before it in a `<label>`, as in `<label>Name: <input ...></label>`.
 - Give the box an `aria-label`, as in `aria-label="Your name"`.
 
-A `placeholder` is better than nothing, but it goes away when the player starts to type.
+A `placeholder` is better than nothing, but it disappears as soon as the player starts typing.
 
-Squiffy tells browsers and password managers, such as 1Password, not to offer to fill in the story's text boxes. Otherwise, they could think that a box for a name is part of a sign-up form. To let them fill in a box, give the box an [`autocomplete`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete) attribute of your own, such as `autocomplete="given-name"`.
+Squiffy asks browsers and password managers, such as 1Password, not to offer to fill in the story's text boxes. Otherwise, they might think that a box asking for a name is part of a sign-up form. To let them fill in a box, give the box an [`autocomplete`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete) attribute of your own, such as `autocomplete="given-name"`.
 
 ## Going on when Enter is pressed
 
-If you add `data-section` to a text box, Enter in the box goes to that section, as a link to it does. `data-passage` shows a passage instead. In both cases, Squiffy keeps what the player typed first, so the section or passage can use it.
+If you add `data-section` to a text box, pressing Enter in it goes to that section, just as clicking a link to it would. `data-passage` shows a passage instead. Either way, Squiffy keeps what the player typed first, so the section or passage can use it.
 
 <Sample script="What is your name?
 
@@ -39,7 +39,7 @@ If you add `data-section` to a text box, Enter in the box goes to that section, 
 [[begin]]:
 Welcome, {{player_name}}!"></Sample>
 
-As with a passage link, the player can use a text box with `data-passage` only once. If the passage has [`@repeat`](/basic-concepts/#passages-you-can-click-again), the player can try again:
+Like a passage link, a text box with `data-passage` can only be used once. If the passage has [`@repeat`](/basic-concepts/#passages-you-can-click-again), the player can try again:
 
 <Sample script="I'm thinking of a number between 1 and 10. &lt;input type=&quot;number&quot; data-attribute=&quot;guess&quot; data-passage=&quot;check&quot; aria-label=&quot;Your guess&quot;&gt;
 
@@ -47,11 +47,11 @@ As with a passage link, the player can use a text box with `data-passage` only o
 @repeat
 {{#if guess = &quot;7&quot;}}You got it!{{else}}It's not {{guess}}. Try again.{{/if}}"></Sample>
 
-Enter does nothing until every text box in the section is [filled in correctly](#input-validation). Enter in a `<textarea>` does not go anywhere, because Enter starts a new line in it.
+Enter doesn't do anything until every text box in the section is [filled in correctly](#input-validation). Pressing Enter in a `<textarea>` doesn't go anywhere, because it starts a new line there.
 
 ## Input Validation
 
-Squiffy supports HTML5's validation attributes. If a text box has these attributes, section and passage links do not work until all the boxes are valid.
+Squiffy supports HTML5's validation attributes. If a text box has these attributes, section and passage links don't work until all the boxes are valid.
 
 The validation attributes include:
 - `required`: the player must fill in the box
@@ -77,12 +77,12 @@ Age: {{age}}
 
 Email: {{email}}"></Sample>
 
-In this example, the player cannot click the Submit link, which is grey, until:
+In this example, the Submit link is grey, and the player can't click it until:
 - the name has at least 2 characters
 - the age is a number from 1 to 120
 - the email is a valid email address
 
-A box that is not valid has a red border. A box with a rule has a green border when the player fills it in correctly. The validation updates while the player types, and the links work when all the boxes are valid.
+A box that isn't valid has a red border. A box with a rule has a green border when the player fills it in correctly. The validation updates as the player types, and the links start working once all the boxes are valid.
 
 You can also use other HTML input elements:
 

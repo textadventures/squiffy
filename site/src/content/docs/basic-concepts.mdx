@@ -30,9 +30,9 @@ To make an interactive story, add links. Squiffy has two types of text block:
 - **Sections** are the main units of text.
 - **Passages** are smaller units inside sections.
 
-When the player goes to a new section, all the links before it stop working. So use a new section when the player does something that moves the story forward.
+When the player goes to a new section, all the links before it stop working, so use a new section when the player does something that moves the story forward.
 
-In a section, you can link to passages. After the player clicks a link to a passage, the links to the section's other passages continue to work.
+In a section, you can link to passages. After the player clicks a link to a passage, the links to the section's other passages still work.
 
 ## Sections
 
@@ -70,7 +70,7 @@ The cover opens up to reveal the pages all glued together, with an empty key-sha
 [paper]:
 &quot;Gone out for a walk. May be a while.&quot;"></Sample>
 
-The player can click passage links in any order. In the example above, the player can look at the book first, then look at the TV, then open the book. The passage links stop working only when the player clicks a link to a different section.
+The player can click passage links in any order. In the example above, the player can look at the book first, then look at the TV, then open the book. The passage links stop working only when the player clicks a link to another section.
 
 Each passage in a section must have a different name.
 
@@ -82,7 +82,7 @@ This is [how to use custom link text](passage1).
 
 ### Passages you can click again
 
-To let the player click a passage's links as many times as they want, put `@repeat` on a line by itself in the passage. Each click shows the passage again. Use it for things that the player can look at more than once. For example, a clue, or a character who says something different each time:
+To let the player click a passage's links as many times as they want, put `@repeat` on a line by itself in the passage. Each click shows the passage again. Use it for things that the player might want to look at more than once, such as a clue, or a character who says something different each time:
 
 <Sample script="A [guard] blocks the door.
 
@@ -91,13 +91,13 @@ To let the player click a passage's links as many times as they want, put `@repe
 @inc guard_talks
 {{#if guard_talks = 1}}&quot;Move along.&quot;{{else if guard_talks = 2}}&quot;I said, move along.&quot;{{else}}&quot;Fine. The password is *swordfish*.&quot;{{deactivate}}{{/if}}"></Sample>
 
-After the guard gives the password, there is nothing more to say. So `{{deactivate}}` turns off the links to the guard: see [Turning off passage links](#turning-off-passage-links).
+Once the guard has given the password, there's nothing more to say, so `{{deactivate}}` turns off the links to the guard: see [Turning off passage links](#turning-off-passage-links).
 
-Clicks on a passage with `@repeat` do not count for [`@1`, `@2`... and `@last`](#running-a-passage-after-some-clicks). Also, `@last` does not wait for the player to click a passage with `@repeat`.
+Clicks on a passage with `@repeat` don't count towards [`@1`, `@2`... and `@last`](#running-a-passage-after-some-clicks), and `@last` doesn't wait for the player to click them.
 
 ### Turning off passage links
 
-`{{deactivate "name"}}` turns off the links to a passage in this section, as if the player clicked them already. Use it when one choice stops a different choice. Here, when the player opens the box, they cannot smash it:
+`{{deactivate "name"}}` turns off the links to a passage in this section, as if the player had already clicked them. Use it when one choice rules out another. Here, once the player opens the box, they can't smash it any more:
 
 <Sample script="There's a locked box. You could [open it with the key], or [smash it].
 
@@ -107,13 +107,13 @@ Clicks on a passage with `@repeat` do not count for [`@1`, `@2`... and `@last`](
 [smash it]:
 {{deactivate &quot;open it with the key&quot;}}Splinters everywhere. Whatever was inside is broken."></Sample>
 
-You can give more than one passage, as in `{{deactivate "b" "c"}}`. In a passage, `{{deactivate}}` by itself turns off the links to that passage. It is a helper, so you can put it in `{{#if}}` to use it only sometimes.
+You can give more than one passage, as in `{{deactivate "b" "c"}}`. In a passage, `{{deactivate}}` by itself turns off the links to that passage. Since it's a helper, you can put it in `{{#if}}` to use it only sometimes.
 
-It turns off the links that are on the screen when the story shows the passage. If a link to the passage comes later, it is a new link, and the player can click it. When the player goes back with the Back button, the links work again.
+It turns off the links that are on the screen when the story shows the passage. A link to the passage that appears later is a new link, which the player can click. When the player goes back with the Back button, the links work again.
 
 ### Listing passages, and tagging them
 
-`(passages)` is a list of the passages in this section, in the order that you wrote them. So the story can choose from them, and you do not have to write their names again. To give a passage tags, put `@tag` on a line in the passage, with the tags separated by spaces. Then `(passages tagged="passenger")` lists only the passages with that tag. `untagged="asleep"` does not include the passages with that tag:
+`(passages)` is a list of the passages in this section, in the order that you wrote them, so the story can choose from them without you writing their names again. To give a passage tags, put `@tag` on a line in the passage, with the tags separated by spaces. Then `(passages tagged="passenger")` lists only the passages with that tag. `untagged="asleep"` leaves out the passages with that tag:
 
 <Sample script="The train pulls in. In the carriage there's {{#join (passages tagged=&quot;passenger&quot;) &quot;, &quot; &quot; and &quot;}}{{passage this}}{{/join}}.
 
@@ -132,12 +132,12 @@ The dog wags its tail.
 He snores gently."></Sample>
 
 - `(passages)` lists this section's passages, then the [master section's](#master-sections-and-passages), because the links in this section can go to both. `(passages "carriage")` lists the carriage section's passages, and `(passages "")` lists the master section's.
-- The list does not include the master passage and the [`@1`, `@last` and `@after`](#running-a-passage-after-some-clicks) passages, because you do not link to them.
+- The list doesn't include the master passage or the [`@1`, `@last` and `@after`](#running-a-passage-after-some-clicks) passages, because they aren't for linking to.
 - `tagged` and `untagged` can each have more than one tag, separated by spaces: `tagged="passenger awake"` lists the passages with both.
 - Sections can have tags too, with `@tag` in the section. `(sections)` lists the story's sections, with `tagged=` and `untagged=` as for passages.
 - `(tags "a man in a hat")` is a passage's or section's tags, as a list. So `{{#if (tags "a sleeping student") contains "asleep"}}` checks for one tag. `(tags)` by itself is this section's tags.
 
-These are lists, so they work with the [array helpers](/helpers-reference/#array-management-helpers), such as `{{#each}}`, `join`, `random`, `shuffle` and `length`. In JavaScript, they are `squiffy.story.passages()`, `squiffy.story.sections()` and `squiffy.story.tags()`: see [JavaScript](/javascript/).
+These are lists, so they work with the [array helpers](/helpers-reference/#array-management-helpers), such as `{{#each}}`, `join`, `random`, `shuffle` and `length`. In JavaScript, they're `squiffy.story.passages()`, `squiffy.story.sections()` and `squiffy.story.tags()`: see [JavaScript](/javascript/).
 
 ## Continue links
 
@@ -153,7 +153,7 @@ This is the second part.
 
 Very well. Here is the third part."></Sample>
 
-The `+++` syntax is a short way to write a link. In place of this:
+The `+++` syntax is a short way to write a link. Instead of writing this:
 
 ```squiffy
 This is the first part.
@@ -197,7 +197,7 @@ It's cold up here.
 [[south]]:
 It's warm down here."></Sample>
 
-You can also put the formatting inside the link text, if the link text is not the name of a section or passage. So you can format the text of a link that has its section or passage name in brackets, and the text of a `+++` link:
+You can also put the formatting inside the link text, if the link text isn't also the name of a section or passage. So you can format the text of a link that has its section or passage name in brackets, and the text of a `+++` link:
 
 <Sample script="The door is [**locked**](door). [[_Leave_]](outside)
 
@@ -212,14 +212,14 @@ You're back where you started.
 Fresh air at last."></Sample>
 
 <Aside type="caution">
-In a link such as `[[north]]`, the link text is also the section's name. Do not put formatting inside this type of link. Squiffy uses all the link text as the name, with the formatting. So `[[**north**]]` is a link to a section called "\*\*north\*\*", not "north". Write `**[[north]]**` or `[[**north**]](north)` instead.
+In a link such as `[[north]]`, the link text is also the section's name. Do not put formatting inside this type of link. Squiffy uses all the link text as the name, formatting and all. So `[[**north**]]` is a link to a section called "\*\*north\*\*", not "north". Write `**[[north]]**` or `[[**north**]](north)` instead.
 </Aside>
 
 ## Section dividers and next-section links
 
-Sometimes you must link to the next section from inside a block helper such as `{{#animate}}`. The `+++` syntax does not work there, because it splits the section before the closing `{{/animate}}`.
+Sometimes you need to link to the next section from inside a block helper such as `{{#animate}}`. The `+++` syntax doesn't work there, because it splits the section before the closing `{{/animate}}`.
 
-For these cases, use `---` to start a new section with no name. Use `[[text>]]` to make a link to the section that comes next.
+For these cases, use `---` to start a new section with no name, and `[[text>]]` to make a link to whichever section comes next.
 
 <Sample script="{{#animate &quot;fadeIn&quot;}}
 Welcome to the story!
@@ -255,7 +255,7 @@ The adventure starts here.
 And the story continues...
 ```
 
-You can also use the longer form, `[[link text]](>)`. Use it if you must set attributes:
+You can also use the longer form, `[[link text]](>)`. Use it if you prefer, or if you need to set attributes:
 
 ```squiffy
 [[Begin]](>, score=10)
@@ -263,7 +263,7 @@ You can also use the longer form, `[[link text]](>)`. Use it if you must set att
 
 ## Go to another section
 
-`{{goto "section name"}}` moves the story to a different section, with no click from the player. It is most useful inside `{{#if}}`. For example, use it to end the story when the player has no more health:
+`{{goto "section name"}}` moves the story to another section without the player clicking anything. It's most useful inside `{{#if}}`, for example to end the story when the player runs out of health:
 
 <Sample script="[[start]]:
 @set health = 1
@@ -281,7 +281,7 @@ Everything goes dark. THE END.
 @end
 You get away."></Sample>
 
-The story shows the section with the `{{goto}}` first, then it moves on. It shows all of the section, including the text after the `{{goto}}`. So put text that the player must not see when they move on in an `{{else}}`, as above.
+The story shows the section with the `{{goto}}` first, then it moves on. It shows all of the section, including the text after the `{{goto}}`. So put any text that the player shouldn't see when they move on in an `{{else}}`, as above.
 
 To move on after a delay, add `after=` with a number of milliseconds, or a time such as `"3s"`:
 
@@ -290,25 +290,25 @@ The lights go out.
 {{goto "darkness" after=3000}}
 ```
 
-If the player clicks a link before then, the story does not move on. The delay can be an expression, such as `after=delay * 1000`. See [Moving on after a delay](/dynamic-text/#moving-on-after-a-delay).
+If the player clicks a link before then, the story doesn't move on. The delay can be an expression, such as `after=delay * 1000`. See [Moving on after a delay](/dynamic-text/#moving-on-after-a-delay).
 
-`{{goto}}` goes only to sections. To show a passage's text, use [`{{embed}}`](#embed-text). The section name can come from an expression. So this goes to one of three sections at random:
+`{{goto}}` goes only to sections. To show a passage's text, use [`{{embed}}`](#embed-text). The section name can come from an expression, so this goes to one of three sections at random:
 
 ```squiffy
 {{goto (random (array "cave" "forest" "river"))}}
 ```
 
-When the player goes back, they go back to where they last clicked a link. They do not stop at the sections and passages that the story moved on from with `{{goto}}`.
+If the player goes back, they go back to where they last clicked a link, past any sections and passages that the story moved on from with `{{goto}}`.
 
 <Aside>
-A `{{goto}}` in the [master section](#master-sections-and-passages) runs in every section, including the section that it goes to. To stop that, use [`at`](/helpers-reference/#navigation-helpers): `{{#if health <= 0 and not (at "death")}}{{goto "death"}}{{/if}}`.
+A `{{goto}}` in the [master section](#master-sections-and-passages) runs in every section, including the section that it goes to. To leave that one out, use [`at`](/helpers-reference/#navigation-helpers): `{{#if health <= 0 and not (at "death")}}{{goto "death"}}{{/if}}`.
 </Aside>
 
 ## Running a passage after some clicks
 
-You can run a passage after the player makes a number of clicks in a section. For example, show some more text to tell the player that time passes. Or the passage can run some JavaScript to move the player to a different section.
+You can run a passage after the player makes a number of clicks in a section. For example, the passage can show some more text, to tell the player that time has passed, or run some JavaScript to move them to another section.
 
-To count clicks in the whole story, use the [`turns` attribute](/attributes/#counting-turns).
+To count clicks across the whole story instead, use the [`turns` attribute](/attributes/#counting-turns).
 
 In the example below, the story always shows "We're nearly here. The train is pulling into the platform." after the first passage click. After the second passage click, the story goes to the next section.
 
@@ -332,9 +332,9 @@ We're nearly here. The train is pulling into the platform.
 [[station]]:
 We have now arrived at the station."></Sample>
 
-You can also run a passage after the player clicks all the passages in the section.
+You can also run a passage after the player has clicked all the passages in the section.
 
-In the example below, the story shows "You have examined every item." after the player clicks all the passage links.
+In the example below, the story shows "You have examined every item." once the player has clicked all the passage links.
 
 <Sample script="Looking at the detective's desk you can see the following items to examine; a [photograph], a [file] and a [coffee mug].
 
@@ -352,7 +352,7 @@ You have examined every item."></Sample>
 
 ### Running a passage after every click
 
-`[@after]:` runs after each passage link that the player clicks in its section. Use it for something that happens on every click, such as time that passes. Then you do not have to write `[@1]:`, `[@2]:`, `[@3]:`... and count how many clicks there can be.
+`[@after]:` runs after each passage link that the player clicks in its section. Use it for something that happens on every click, such as time that passes. That way, you don't have to write `[@1]:`, `[@2]:`, `[@3]:`... and work out how many clicks there can be.
 
 <Sample script="The train rattles on. You watch the [girl singing], the [man reading a book] and the [old woman].
 
@@ -373,9 +373,9 @@ She eyes you suspiciously.
 The train is pulling into the station."></Sample>
 
 - It runs after the passage that the player clicked, and before `[@1]`, `[@2]`... and `[@last]`. So `[@last]` can still end the section with a [`{{goto}}`](#go-to-another-section).
-- It runs after passages with [`@repeat`](#passages-you-can-click-again) too, but they do not count for `[@1]`... and `[@last]`.
-- In the [master section](#master-sections-and-passages), it runs after every passage in the story. It runs after the section's own `[@after]`, if the section has one.
-- It does not run when the player goes to a section. For that, use the [master section](#master-sections-and-passages).
+- It runs after passages with [`@repeat`](#passages-you-can-click-again) too, although they don't count towards `[@1]`... and `[@last]`.
+- In the [master section](#master-sections-and-passages), it runs after every passage in the story, after the section's own `[@after]`, if it has one.
+- It doesn't run when the player goes to a section. For that, use the [master section](#master-sections-and-passages).
 
 ## Clear the screen
 
@@ -389,7 +389,7 @@ My first reaction to the explosion was...
 
 To make the old text fade or slide away first, add [`@leave`](/dynamic-text/#when-the-screen-is-cleared).
 
-`@clear` always clears the screen, even inside an `{{#if}}`, because directives always run. To clear it only some of the time, use `{{clear}}`. Here, the screen clears when the player gets off the train, but not when they change platforms:
+`@clear` always clears the screen, even inside an `{{#if}}`, as directives always run. To clear it only some of the time, use `{{clear}}`. Here, the screen clears when the player gets off the train, but not when they change platforms:
 
 ```squiffy
 [[platform]]:
@@ -404,7 +404,7 @@ I cross the bridge to the other side. [[Wait here]](platform)
 
 ## Endings
 
-If a section has no links to a different section, the story stops there. The editor warns about these "dead ends", in case you forgot to add a link. If the section is one of your story's endings, put `@end` on a line by itself. Then the editor does not warn:
+If a section has no links to another section, the story stops there. The editor warns about these "dead ends", in case you forgot to add a link. If the section is one of your story's endings, put `@end` on a line by itself, and the warning goes away:
 
 ```squiffy
 [[Fall into the river]]:
@@ -412,9 +412,9 @@ If a section has no links to a different section, the story stops there. The edi
 The current carries you away. THE END.
 ```
 
-An `@end` in one of a section's passages marks the whole section as an ending. `@end` does not change what the player sees.
+An `@end` in one of a section's passages marks the whole section as an ending. `@end` doesn't change what the player sees.
 
-If a section with `@end` links to a different section, the story does not stop there. So the editor warns about that too. Remove the `@end`, or the link. A link back to the story's start, to play again, is permitted. But [`{{restart}}`](#restarting-and-saving-from-the-story) also clears the attributes, and a link does not.
+If a section with `@end` links to another section, the story doesn't stop there, so the editor warns about that too. Remove the `@end`, or the link. A link back to the story's start, to play again, is fine. Unlike a link, though, [`{{restart}}`](#restarting-and-saving-from-the-story) also clears the attributes.
 
 ### Restarting and saving from the story
 
@@ -428,17 +428,17 @@ The current carries you away. THE END.
 {{restart text="Play again"}} or {{saves text="load a saved game"}}
 ```
 
-`{{restart}}` asks the player if they are sure, as the Restart button does. To restart immediately, add `confirm=false`: `{{restart text="Play again" confirm=false}}`.
+`{{restart}}` asks the player whether they're sure, as the Restart button does. To restart straight away, add `confirm=false`: `{{restart text="Play again" confirm=false}}`.
 
-`{{saves}}` opens the [Saved games](/buttons-panels-settings/#saved-games) dialog, where the player can save or load a game. It works even if you turned off the Save button. So you can let the player save only at the places that you choose.
+`{{saves}}` opens the [Saved games](/buttons-panels-settings/#saved-games) dialog, where the player can save or load a game. It works even if you've turned off the Save button, so you can let the player save only at the places that you choose.
 
 Your story can have [player settings](/buttons-panels-settings/#player-settings), such as text size or content warnings. Then `{{settings}}` is a link that opens the Settings dialog, as the Settings button does: `{{settings text="Choose your text size"}}`.
 
-Without `text`, the links say "Restart", "Saved games" and "Settings", or the [`restart`, `saves` and `settings` text](/buttons-panels-settings/#the-pages-text-in-another-language) in your `squiffy.json`. As with other links, the player can click them only while they are in their section.
+Without `text`, the links say "Restart", "Saved games" and "Settings", or the [`restart`, `saves` and `settings` text](/buttons-panels-settings/#the-pages-text-in-another-language) in your `squiffy.json`. Like other links, they only work while the player is still in their section.
 
 ## Embed text
 
-To embed text from a different section, or from a passage in the current section, use `{{embed "section or passage name"}}`.
+To embed text from another section, or from a passage in the current section, use `{{embed "section or passage name"}}`.
 
 <Sample script="[[section1]]:
 Here is some text from the next section: {{embed &quot;section2&quot;}}
@@ -469,9 +469,9 @@ A parameter's value can be text, a number, an attribute or an expression, such a
 Parameters belong to the embed:
 
 - While the story shows the embedded text, a parameter hides an attribute with the same name, but does not change it. After the embed, `{{who}}` is the story's `who` again.
-- If you set a parameter inside the embedded text, with `{{set}}`, `{{inc}}` and similar helpers, it changes only for the remainder of that embed. If you set a different attribute, the story's attribute changes, as usual.
-- Parameters are not saved. An embed inside the embedded text does not get them, unless you give them to it too.
-- If you do not give a parameter, it is the story's attribute with that name, if there is one.
+- If you set a parameter inside the embedded text, with `{{set}}`, `{{inc}}` and similar helpers, it changes only for the rest of that embed. Setting any other attribute changes the story's, as usual.
+- Parameters aren't saved, and an embed inside the embedded text doesn't get them unless you give them to it too.
+- A parameter that you don't give is the story's attribute with that name, if there is one.
 
 ### Wrapping text
 
@@ -490,13 +490,13 @@ The wrapped text is part of the section that you wrote it in, so its attributes 
 
 ### Links in embedded text
 
-Links to sections work in all places. A link to a passage looks for the passage in the player's section when they click it. This is not the section that the text came from. So in a section that you embed in other sections, link to sections, not to its own passages. Also, the story shows a passage's text after the embed is finished. So the passage cannot use the embed's parameters, but the link to it can.
+Links to sections work anywhere. A link to a passage looks for the passage in the player's section when they click it, which isn't the section that the text came from. So a section that you embed in other sections should link to sections, not to its own passages. Also, the story shows a passage's text after the embed is finished. So the passage can't use the embed's parameters, but the link to it can.
 
-If you only embed a section, the editor does not tell you that the player cannot get to it.
+If you only embed a section, and never link to it, the editor doesn't warn you that the player can't get to it.
 
 ## Track which sections and passages have been seen
 
-You can show different text if the player saw a section or passage. See [Tracking sections and passages](/attributes/#tracking-sections-and-passages).
+You can show different text depending on whether the player has seen a section or passage. See [Tracking sections and passages](/attributes/#tracking-sections-and-passages).
 
 ## Set the start section
 
@@ -524,7 +524,7 @@ The browser's tab shows the title. It can also show above the story: see [The ti
 
 A section or passage with an empty name is a "master". It runs for every section or passage in the game. A master passage in a named section runs only for the passages in that section.
 
-For example, this clears the screen before every section, and counts how many sections the player went to:
+For example, this clears the screen before every section, and counts how many sections the player has been to:
 
 ```squiffy
 [[]]:
@@ -534,4 +534,4 @@ For example, this clears the screen before every section, and counts how many se
 
 ## Next steps
 
-To remember what the player did, and show different text for it, see [Attributes](/attributes/). For the other things that a story can do, see the remainder of **Writing stories** in the sidebar. Or see the [Syntax cheat sheet](/syntax/), which has everything on one page.
+To remember what the player has done, and show different text depending on it, see [Attributes](/attributes/). For the other things that a story can do, see the rest of **Writing stories** in the sidebar, or the [Syntax cheat sheet](/syntax/), which has everything on one page.
