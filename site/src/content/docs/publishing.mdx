@@ -5,9 +5,9 @@ description: Turning your story into a web page, and sharing it
 
 import Screenshot from "@components/Screenshot.astro";
 
-Squiffy makes HTML, CSS and JavaScript files. You can upload them to any place that hosts web pages, such as [textadventures.co.uk](https://textadventures.co.uk/), [itch.io](https://itch.io/) or your own website. Players do not need to download or install anything.
+Squiffy makes HTML, CSS and JavaScript files. You can upload them anywhere that hosts web pages, such as [textadventures.co.uk](https://textadventures.co.uk/), [itch.io](https://itch.io/) or your own website. Players don't need to download or install anything.
 
-You do not need to share your `.squiffy` files. The HTML and JavaScript have everything that the game needs.
+You don't need to share your `.squiffy` files, because everything that the story needs is in the HTML and JavaScript.
 
 ## Publishing from the editor
 
@@ -15,42 +15,42 @@ To open the Share or publish dialog, click the **Share** button at the top of th
 
 <Screenshot name="publish" alt="The Share or publish dialog, with the story's title and description, and the ways to share it: a link, textadventures.co.uk, a zip for a website, one HTML file, or JavaScript only" />
 
-- **A link** makes a link that contains your whole story. You can send it to anyone, with no account and nothing to upload. It is for a small story, or a part of one. See [Sharing a link](#sharing-a-link).
+- **A link** makes a link that contains your whole story. You can send it to anyone, with no account and nothing to upload. It's best for a small story, or a sample of one. See [Sharing a link](#sharing-a-link).
 
 - **textadventures.co.uk** puts your story on textadventures.co.uk, or updates it there. See [Publishing to textadventures.co.uk](#publishing-to-textadventurescouk).
 
 - **Zip for a website** makes a ZIP file that contains `index.html`, `squiffy.css`, `story.js` and `squiffy.runtime.global.js`, with your story's images and other files. Upload these files to any web server.
 
-- **One HTML file** makes one HTML file that contains all the CSS, JavaScript and images. Use it to share the story easily, to upload to sites that accept only one file, or to share the story offline.
+- **One HTML file** puts everything in a single HTML file, with all the CSS, JavaScript and images inside it. It's easy to share, it works offline, and you can upload it to sites that only accept one file.
 
-- **JavaScript only** makes only the `story.js` file. Use it to [embed your story in your own page](/embedding/).
+- **JavaScript only** makes just the `story.js` file, which you can use to [embed your story in your own page](/embedding/).
 
-Choose one, then click **Publish**. For a link, click **Make the link**. The dialog opens on the option that you chose last time. The first time, it opens on **A link**.
+Choose one, then click **Publish**. For a link, click **Make the link**. The dialog opens on the option that you chose last time, or on **A link** the first time.
 
 The top of the dialog shows what your story's page will say about the story, with a link to change it: see [Story details](#story-details). If your story has errors or warnings, the dialog tells you, with a link to show them.
 
-**File > Download project (.zip)** is different. It downloads your story's own files, to keep as a backup or to edit in a different place.
+**File > Download project (.zip)** is different. It downloads your story's own files, to keep as a backup or to edit somewhere else.
 
 ## Publishing to textadventures.co.uk
 
-[textadventures.co.uk](https://textadventures.co.uk/) hosts games free, and lists them so players can find them. In the Share or publish dialog, **textadventures.co.uk** sends your story there:
+[textadventures.co.uk](https://textadventures.co.uk/) hosts games for free, and lists them so that players can find them. In the Share or publish dialog, **textadventures.co.uk** sends your story there:
 
 1. The editor uploads your story, as the files in **Zip for a website**.
 2. The editor gives you a link to continue on textadventures.co.uk. If your browser lets it, the editor opens the link for you.
 3. Log in to textadventures.co.uk, or make an account.
-4. The first time, fill in what players will see on your story's page. Its name, description, cover and language start as your [story details](#story-details). So it is a good idea to set those first.
+4. The first time, fill in what players will see on your story's page. Its name, description, cover and language start as your [story details](#story-details). So it's a good idea to set those first.
 
-After that, textadventures.co.uk knows the story, and shows one button to update it. The story's page, reviews and link do not change.
+After that, textadventures.co.uk knows the story, and shows one button to update it. The story's page, reviews and link stay the same.
 
 The editor tells you when your story is published, with a link to its page.
 
-Nothing is published until you finish on textadventures.co.uk. If you do not finish, textadventures.co.uk deletes the upload after an hour. A story can be a maximum of 50 MB.
+Nothing is published until you finish on textadventures.co.uk. If you don't finish, textadventures.co.uk deletes the upload after an hour. A story can be up to 50 MB.
 
-textadventures.co.uk identifies a story by the `id` in its [`squiffy.json`](/project-file/). If a story has no `id`, the editor gives it one first. Keep that file with your story. If a copy of the story has a different `id`, or no `id`, it is published as a new game.
+textadventures.co.uk identifies a story by the `id` in its [`squiffy.json`](/project-file/). If a story doesn't have an `id`, the editor gives it one first. Keep that file with your story, because a copy with a different `id`, or without one, is published as a new game.
 
 ## Sharing a link
 
-In the Share or publish dialog, **A link** makes your story into a web address. You copy the address and send it to anyone. When someone opens it, the story plays on squiffystories.com, Squiffy's own site for playing stories:
+In the Share or publish dialog, **A link** turns your story into a web address, which you can copy and send to anyone. When someone opens it, the story plays on squiffystories.com, Squiffy's own site for playing stories:
 
 <Screenshot name="publish-link" alt="The Share a link step of the Share or publish dialog, with the link to copy, an option to hide the Open in editor button, and how long the link is" />
 
@@ -58,42 +58,42 @@ In the Share or publish dialog, **A link** makes your story into a web address. 
 https://squiffystories.com/v7/#story=1bY9Na4QwEIbv-RVDepX4LSIqCz0Vtj31Jh6s...
 ```
 
-The story is in the link. You do not upload anything, so you do not need an account or a place to host the story. So a link is a quick way to show someone:
+The story is in the link itself. Nothing is uploaded, so you don't need an account or anywhere to host it. That makes a link a quick way to show someone:
 
 - a short story
-- a scene that you want an opinion about
+- a scene that you'd like an opinion on
 - an example of a problem that you want help with
 
-The player has a **Back** button, unless your story [turns it off](/buttons-panels-settings/#the-back-button). The player also has a **Restart** button, and **Open in editor**. **Open in editor** gives the player their own copy of the story, to read or change. Their copy is a new story, so nothing that they do changes your story or your link.
+The player has a **Back** button, unless your story [turns it off](/buttons-panels-settings/#the-back-button). The player also has a **Restart** button, and **Open in editor**. **Open in editor** gives them their own copy of the story, to read or change. Their copy is a new story, so nothing they do changes your story or your link.
 
-If you do not want players to see **Open in editor**, select **Hide the Open in editor button** under the link before you copy it. This only hides the button. The whole story is still in the link, so a person who knows how can still read it, or open it in the editor. If the story has an error, the link still shows the button, so you can open the story to see what is wrong.
+If you don't want players to see **Open in editor**, select **Hide the Open in editor button** under the link before you copy it. This only hides the button. The whole story is still in the link, so anyone who knows how can still read it, or open it in the editor. If the story has an error, the link still shows the button, so that you can open the story and see what's wrong.
 
-A link has space only for a small story:
+A link only has room for a small story:
 
 - **Its text**: the story's `.squiffy`, `.css` and `.js` files, and its `squiffy.json`.
-- **Small images**, of a maximum of 4 KB each. An image uses more of the link than the same amount of text. So there is space for some icons or small drawings, and SVG images use the least space.
-  - The dialog lists the files that it did not include.
-  - A bigger image, or a sound, still works if your story uses its web address, not a file.
-- **A maximum of 32,000 characters** in total, which is about 60 KB of story text. The dialog does not make a longer link.
+- **Small images**, of up to 4 KB each. An image takes up more of the link than the same amount of text, so there's room for a few icons or small drawings. SVG images take up the least.
+  - The dialog lists any files that it left out.
+  - A bigger image, or a sound, still works if your story uses its web address instead of a file.
+- **Up to 32,000 characters** in total, which is about 60 KB of story text. The dialog won't make a longer link.
 
 The dialog tells you how long the link is:
 
 - You can paste a link of up to 2,000 characters anywhere.
-- A longer link works in an email, or as a link on a web page. But some chat apps cut a long message short, and this breaks the link.
+- A longer link works in an email, or as a link on a web page, but some chat apps cut a long message short, which breaks the link.
 
-A link is different from a story that you publish in the other ways:
+A few things are different from a story that you publish in the other ways:
 
-- **The link is the story as it was when you made it.** If you change the story, make a new link. The old link continues to play the old version.
-- **The story does not save a player's progress.** When the player closes the page, the story starts again. There are no [saved games](/buttons-panels-settings/#saved-games).
-- **Every link looks the same** when you paste it into a chat or a social media post. Its preview cannot show the story's title or cover, because the site never sees which story it is.
-- **The link tells which version of Squiffy plays it**: the `v7`. So a story continues to work as it does now, when later versions of Squiffy change things.
-- **Links to other sites open in a new tab.** Also, the story's [JavaScript](/javascript/) cannot load a different page in its place, show a different site in a frame, or `fetch()` anything. So a person who opens a link can trust it to show a story, not a page that pretends to be a different site. Images, sounds and fonts from other sites still work, but a video embedded from a different site does not.
+- **The link is the story as it was when you made it.** If you change the story, make a new link. The old link still plays the old version.
+- **A player's progress isn't saved.** If they close the page, the story starts again next time, and there are no [saved games](/buttons-panels-settings/#saved-games).
+- **Every link looks the same** when you paste it into a chat or a social media post. Its preview can't show the story's title or cover, because the site never sees which story it is.
+- **The link says which version of Squiffy plays it**: that's the `v7`. So your story will still work as it does now, even when later versions of Squiffy change things.
+- **Links to other sites open in a new tab.** The story's [JavaScript](/javascript/) also can't load another page in its place, show another site in a frame, or `fetch()` anything. This means that anyone who opens a link can trust it to show a story, not a page that pretends to be another site. Images, sounds and fonts from other sites still work, but a video embedded from another site doesn't.
 
-For a story that is finished, or a story with pictures and sound, publish it [to textadventures.co.uk](#publishing-to-textadventurescouk) or [to a different place](#where-to-put-it).
+When a story is finished, or if it has pictures and sound, publish it [to textadventures.co.uk](#publishing-to-textadventurescouk) or [somewhere else](#where-to-put-it).
 
 ## Publishing from the command line
 
-The [command-line tool](/cli/) writes the same files. `--inline` makes one HTML file, and `--zip` makes a zip file. See [Output formats](/cli/#output-formats).
+The [command-line tool](/cli/) writes the same files. `--inline` makes a single HTML file, and `--zip` makes a zip file. See [Output formats](/cli/#output-formats).
 
 ## Story details
 
@@ -103,7 +103,7 @@ A published story's page says what the story is. This information is for:
 - the preview that a link to the story shows on social media and in chat apps
 - sites that list stories, such as [textadventures.co.uk](https://textadventures.co.uk/)
 
-The story's title is the main file's `@title`. To set the other details, use **Edit details** in the Publish dialog in the editor. Or set them in your story's [`squiffy.json`](/project-file/):
+The story's title is the main file's `@title`. To set the other details, use **Edit details** in the editor's Share or publish dialog, or set them in your story's [`squiffy.json`](/project-file/):
 
 <Screenshot name="story-details" alt="The Story details dialog, with the story's description, author, cover image, address and language" />
 
@@ -123,25 +123,25 @@ The story's title is the main file's `@title`. To set the other details, use **E
 
 - `description` is what the story is about, in one or two sentences.
 - `author` is who wrote it.
-- `cover` is an image for the story. Give its path from the main file's folder, as the story would refer to it. Squiffy publishes it with the story, even if the story does not show it. One HTML file does not include it, because there are no files next to it.
+- `cover` is an image for the story. Give its path from the main file's folder, as the story would refer to it. It's published with the story, even if the story doesn't show it. **One HTML file** leaves it out, because it has no other files beside it.
 - `url` is where you will publish the story, if it is on your own website, such as `https://example.com/the-cave/`.
-  - Link previews show the cover only if they get its full address, and this is how Squiffy knows it. This is true in Discord, Facebook, Bluesky and most other places.
-  - It is also the page's own address in previews (`og:url`).
-  - Do not set it for textadventures.co.uk, which makes its own page for your story.
+  - In Discord, Facebook, Bluesky and most other places, a link preview only shows the cover if it has the cover's full address. Squiffy uses `url` to work that out.
+  - It's also the page's own address in previews (`og:url`).
+  - You don't need it for textadventures.co.uk, which makes its own page for your story.
 - `language` is the language that the story is written in, as a [language tag](https://www.w3.org/International/articles/language-tags/). For example, `en` is English, `fr` is French, and `pt-BR` is Brazilian Portuguese.
   - Screen readers use it to pronounce the story's text. Browsers use it to offer translation and to hyphenate.
   - A new story starts in your browser's language. In VS Code, it starts in VS Code's language.
-  - If a story has no language, the editor offers your language.
+  - If a story doesn't have a language, the editor offers yours.
 
-The page also gives the story's `id` as its [IFID](https://babel.ifarchive.org/). An IFID is the number that identifies a piece of interactive fiction. Sites and tools that list stories use it to identify a story, whatever its name is. So do not change the `id` when you publish a new version.
+The page also gives the story's `id` as its [IFID](https://babel.ifarchive.org/). An IFID is a number that identifies a piece of interactive fiction. Sites and tools that list stories use it to tell which story it is, whatever it's called. So do not change the `id` when you publish a new version.
 
-All these details are optional. A story without a `squiffy.json` has only its title. In the editor, when you save the story's details, the editor adds a `squiffy.json`.
+All these details are optional. A story without a `squiffy.json` just has its title. The editor adds a `squiffy.json` when you save the story's details.
 
 ## Where to put it
 
-- **[textadventures.co.uk](https://textadventures.co.uk/)** lists games made with all systems. The editor can [publish directly to it](#publishing-to-textadventurescouk). To see what other people made, see the [catalogue of Squiffy games](https://textadventures.co.uk/games/platform/squiffy).
+- **[textadventures.co.uk](https://textadventures.co.uk/)** lists games made with any system, and the editor can [publish straight to it](#publishing-to-textadventurescouk). To see what other people have made, look at the [catalogue of Squiffy games](https://textadventures.co.uk/games/platform/squiffy).
 - **[itch.io](https://itch.io/)** can host HTML games that play in the browser: see [Publishing on itch.io](#publishing-on-itchio).
-- **Your own website**: upload the files from the zip, or the one HTML file.
+- **Your own website**: upload the files from the zip, or the single HTML file.
 
 ### Publishing on itch.io
 
@@ -152,7 +152,7 @@ All these details are optional. A story without a `squiffy.json` has only its ti
 5. Select **This file will be played in the browser**.
 6. Under **Embed options**, set the **Viewport dimensions**. Make it taller than itch.io's suggestion, such as 960 × 720, because the story scrolls inside a frame of this size.
 7. Select **Mobile friendly**, because a Squiffy story fits a phone's screen. If you want, also select **Fullscreen button**.
-8. Fill in the remainder of the page, such as the title, description and cover image.
+8. Fill in the rest of the page, such as the title, description and cover image.
 9. Save the page, and look at it before you make it public.
 
 From the command line, `npx @textadventures/squiffy-cli --zip` makes the same zip file, as `build/output.zip`.
@@ -165,10 +165,10 @@ To publish a new version:
 
 ## What players get
 
-- **Their progress is saved** in their browser. So they can close the page, then come back later and continue from the same place. If you publish a changed version of your story at the same address, a player who comes back continues from their saved game. So use **Restart** to see your changes.
-- **Saved games.** The Save button keeps as many saved games as the player wants. It can also save them to files and load them again. See [Saved games](/buttons-panels-settings/#saved-games).
-- **A Back button**, which undoes their choices one section or passage at a time. To remove it, see [The Back button](/buttons-panels-settings/#the-back-button).
-- **A Restart button**, and a button to change between light and dark (see [Light and dark mode](/styling/#light-and-dark-mode)).
+- **Their progress is saved** in their browser, so they can close the page and carry on from the same place later. That's still true if you publish a changed version of your story at the same address, so use **Restart** to see your own changes.
+- **Saved games.** The Save button keeps as many saved games as they like. It can also save them to files, and load them again. See [Saved games](/buttons-panels-settings/#saved-games).
+- **A Back button**, which undoes their choices one section or passage at a time. To leave it out, see [The Back button](/buttons-panels-settings/#the-back-button).
+- **A Restart button**, and a button to switch between light and dark (see [Light and dark mode](/styling/#light-and-dark-mode)).
 - **A mute button**, if the story has [music or sounds](/images-and-files/#music-and-sound).
 
 To change how your story looks, see [Customising styles](/styling/).

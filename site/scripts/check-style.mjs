@@ -8,8 +8,9 @@
 // Fails if, on a checked page:
 //   - a sentence in a numbered step is longer than 20 words (STE's limit for
 //     procedural writing)
-//   - any other sentence is longer than 25 words (STE's limit for descriptive
-//     writing)
+//   - any other sentence is longer than 35 words, or 25 in the agent skill
+//     (STE's limit for descriptive writing). On a docs page, 25 is what to aim
+//     for, not a limit: splitting every longer sentence made the pages choppy
 //   - a paragraph has more than 6 sentences
 //   - a word in AVOID_WORDS is used ("thus", "whilst" and so on)
 //
@@ -30,7 +31,7 @@
 
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const docsDir = join(__dirname, "..", "src", "content", "docs");
@@ -52,10 +53,11 @@ const LIGHT_SECTIONS = {
 };
 
 // The agent skill (every .md file in skillDir) follows the rules too, because
-// AI agents read it.
+// AI agents read it. Its sentences keep STE's own limit.
 
 const PROCEDURAL_LIMIT = 20;
-const DESCRIPTIVE_LIMIT = 25;
+const DESCRIPTIVE_LIMIT = 35;
+const SKILL_DESCRIPTIVE_LIMIT = 25;
 const PARAGRAPH_LIMIT = 6;
 // The longest quoted text that counts as one word. A quoted message or label
 // can be a sentence of its own.
@@ -191,7 +193,12 @@ function pageName(path) {
   return relative(docsDir, path).replaceAll("\\", "/");
 }
 
+function isSkill(path) {
+  return !relative(skillDir, resolve(path)).startsWith("..");
+}
+
 function checkPage(path) {
+  const descriptiveLimit = isSkill(path) ? SKILL_DESCRIPTIVE_LIMIT : DESCRIPTIVE_LIMIT;
   const page = pageName(path);
   const tutorial = TUTORIAL_PAGES.includes(page);
   const lightSections = LIGHT_SECTIONS[page] ?? [];
@@ -206,7 +213,7 @@ function checkPage(path) {
         problems.push(`line ${block.line}: "${match[0]}" is not house style - use "${instead}"`);
       }
     }
-    const limit = block.procedural ? PROCEDURAL_LIMIT : DESCRIPTIVE_LIMIT;
+    const limit = block.procedural ? PROCEDURAL_LIMIT : descriptiveLimit;
     for (const sentence of found) {
       const words = wordCount(sentence);
       stats.sentences++;
