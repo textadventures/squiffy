@@ -67,7 +67,7 @@ If you give Squiffy a `.squiffy` file that isn't the main file in `squiffy.json`
 npx @textadventures/squiffy-cli mygame.squiffy
 ```
 
-Squiffy writes the four files next to the `.squiffy` file, rather than to a `build` folder, and tells you that it has. So one folder can still hold several separate stories.
+Squiffy writes the four files next to the `.squiffy` file, rather than to a `build` folder, and tells you so. So one folder can still hold several separate stories.
 
 Each build replaces the files from the last build. If you changed one of them, the build undoes your change. To keep a changed `index.html`, use [`--scriptonly`](#script-only), which makes only `story.js`.
 
@@ -503,7 +503,7 @@ The files in the `build` folder are the story [as you publish it](/testing/#when
 
 To make *only* the `story.js` file, use `--scriptonly`. Squiffy then doesn't overwrite the other files, which is useful if you've changed `index.html` and only want to update the story.
 
-To change how the story looks, [use a stylesheet of your own](/styling/#where-to-put-your-styles) rather than editing `squiffy.css`, which is Squiffy's own styles, minified.
+Don't edit `squiffy.css`, which is Squiffy's own styles, minified. To change how the story looks, [use a stylesheet of your own](/styling/#where-to-put-your-styles).
 
 ```bash
 npx @textadventures/squiffy-cli --scriptonly
@@ -532,7 +532,7 @@ To put it somewhere else, add `--out` and a folder that's empty or doesn't exist
 
 ### Converting from Quest
 
-To convert a gamebook made in [Quest Viva](https://questviva.com) to Squiffy, use `--convert-quest`. This also works for a gamebook made in Quest 5, as Quest Viva was known before. Give the `.quest` file, or the `.aslx` file that Quest saves:
+To convert a gamebook made in [Quest Viva](https://questviva.com) to Squiffy, use `--convert-quest`. This also works for a gamebook made in Quest 5, the version before Quest Viva. Give the `.quest` file, or the `.aslx` file that Quest saves:
 
 ```bash
 npx @textadventures/squiffy-cli mygame.quest --convert-quest

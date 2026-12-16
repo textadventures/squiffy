@@ -28,7 +28,7 @@ Only indented lines at the start of a section or passage are JavaScript. An inde
 
 ## Running JavaScript after the text
 
-The JavaScript runs before Squiffy shows the text. To run some once the text is on the page, with its `{{...}}` worked out, give a function to `squiffy.ui.afterWrite`:
+The JavaScript runs before Squiffy shows the text. To run JavaScript once the text is on the page, with its `{{...}}` worked out, give a function to `squiffy.ui.afterWrite`:
 
 <Sample script="@set gold = 20
 
@@ -143,7 +143,7 @@ To add your own helpers, call `squiffy.registerHelper` in a `@ui` block:
 
 <Sample sandboxed script={shout}></Sample>
 
-`registerHelper` takes the helper's name and a function. Write the name in quotes, as here, because that's where the editor looks for it. Then it knows that a `{{name}}` with your helper's name is a helper. Without the quotes, it warns that the `{{name}}` is an attribute that the story never sets.
+`registerHelper` takes the helper's name and a function. Write the name in quotes, as here, because that's where the editor looks for it. Then the editor knows that a `{{name}}` with your helper's name is a helper. Without the quotes, the editor warns that the `{{name}}` is an attribute that the story never sets.
 
 Squiffy passes the arguments written after the helper's name to the function in order. Named `key=value` arguments are in `options.hash`, and `options` is always the last argument.
 

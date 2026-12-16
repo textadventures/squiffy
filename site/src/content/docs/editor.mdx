@@ -39,7 +39,7 @@ Nothing about you or your stories is sent.
 
 The editor saves as you work, a moment after you stop typing, and the toolbar shows whether everything is saved. To save straight away, press Ctrl+S (Cmd+S on Mac).
 
-A story kept in your browser is in the browser's storage, which the browser can clear, and other browsers and devices can't see it. To keep a copy, use **File > Download project (.zip)**. To put the copy back in your browser, use **Open file**.
+A story kept in your browser is in the browser's storage. The browser can clear it, and other browsers and devices can't see it. To keep a copy, use **File > Download project (.zip)**. To put the copy back in your browser, use **Open file**.
 
 The editor reminds you to download a copy, below the files. The reminder shows once you've changed a story on two different days, and again a week after your last download. The reminder has a **Download project** button.
 
@@ -68,7 +68,7 @@ When a new version of Squiffy is ready, a message offers to reload into it. Your
 
 You can split a story across several `.squiffy` files, each in its own tab. To move a tab, drag it, or press Ctrl+Shift+Left or Right (Cmd+Shift on Mac) while the tab has the focus.
 
-A new story has a [`squiffy.json` project file](/project-file/). This file makes every `.squiffy` file in it part of the story, so a story file that you add from the **+** menu in the files list is part of the story straight away. You can also add a [stylesheet](/styling/) or a [script](/javascript/) from this menu, and `squiffy.json` makes these part of the story too.
+A new story has a [`squiffy.json` project file](/project-file/). This file makes every `.squiffy` file in the story's folder part of the story, so a story file that you add from the **+** menu in the files list is part of the story straight away. You can also add a [stylesheet](/styling/) or a [script](/javascript/) from this menu, and `squiffy.json` makes these part of the story too.
 
 The main file, where the story starts, has a star.
 
@@ -116,7 +116,7 @@ The editor gives a warning for:
 - A section that the player can't get to, because nothing that they can get to from the start links to it. A section that's only shown inside other sections, with `{{embed}}` or `{{live ... section=...}}`, is fine.
 - A dead end, which is a section with no links to another section. If a dead end is one of your story's endings, the quick fix marks it with [`@end`](/basic-concepts/#endings).
 - [Music or sound on the story's first screen](/images-and-files/#music-and-sound). Browsers won't play it until the player has clicked something.
-- A `{{name}}` that's neither a helper nor an attribute that the story sets, because it shows nothing. It's usually a typo, such as `{{glod}}` for `{{gold}}`. The warning suggests the name that you might have meant.
+- A `{{name}}` that's neither a helper nor an attribute that the story sets. It shows nothing. It's usually a typo, such as `{{glod}}` for `{{gold}}`. The warning suggests the name that you might have meant.
 
 If one of these warnings is about something that you meant to do, its quick fix can [turn it off](/cli/#turning-off-a-warning) for the section. The quick fix adds a `{{!-- squiffy-ignore --}}` comment. For a `{{name}}`, a second quick fix turns off the warning everywhere. It adds the comment to the master section. If the story doesn't have a master section, it adds the warning to the `ignore` list in your [project file](/project-file/).
 
@@ -253,7 +253,7 @@ A link in Twine's format, such as `[[Go in->Cave]]`, gets a warning. Its quick f
 
 ## Opening Quest gamebooks
 
-**Open file** can also open a gamebook made in [Quest Viva](https://questviva.com), or in Quest 5, as Quest Viva was known before. You can open:
+**Open file** can also open a gamebook made in [Quest Viva](https://questviva.com), or in Quest 5, the version before Quest Viva. You can open:
 
 - a `.quest` file, which contains the images and sounds that the gamebook uses
 - the `.aslx` file that Quest saves

@@ -469,7 +469,7 @@ A parameter's value can be text, a number, an attribute or an expression, such a
 Parameters belong to the embed:
 
 - While the story shows the embedded text, a parameter hides an attribute with the same name, but does not change it. After the embed, `{{who}}` is the story's `who` again.
-- If you set a parameter inside the embedded text, with `{{set}}`, `{{inc}}` and similar helpers, it changes only for the rest of that embed. Setting any other attribute changes the story's, as usual.
+- If you set a parameter inside the embedded text, with `{{set}}`, `{{inc}}` and similar helpers, it changes only for the rest of that embed. Setting any other attribute changes the story's attribute, as usual.
 - Parameters aren't saved, and an embed inside the embedded text doesn't get them unless you give them to it too.
 - A parameter that you don't give is the story's attribute with that name, if there is one.
 
@@ -490,7 +490,7 @@ The wrapped text is part of the section that you wrote it in, so its attributes 
 
 ### Links in embedded text
 
-Links to sections work anywhere. A link to a passage looks for the passage in the player's section when they click it, which isn't the section that the text came from. So a section that you embed in other sections should link to sections, not to its own passages. Also, the story shows a passage's text after the embed is finished. So the passage can't use the embed's parameters, but the link to it can.
+Links to sections work anywhere. A link to a passage looks for the passage in the player's section when they click it. That isn't the section that the text came from. So a section that you embed in other sections should link to sections, not to its own passages. Also, the story shows a passage's text after the embed is finished. So the passage can't use the embed's parameters, but the link to it can.
 
 If you only embed a section, and never link to it, the editor doesn't warn you that the player can't get to it.
 

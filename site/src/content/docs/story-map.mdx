@@ -40,7 +40,7 @@ The editor saves the positions of the boxes in `squiffy.json`. So they're in the
 
 - A section without a name of its own, which starts with `+++` or `---`, is saved under what the map calls it, such as `+++Day Two`.
 - If you edit `squiffy.json` while the map's open, the map follows your changes. If you remove a position, the map lays out that box again.
-- A story from an earlier version of Squiffy might not have a `squiffy.json`, so the editor adds one. It leaves out any `.squiffy` files in the folder that aren't part of the story, so the story stays the same.
+- If a story from an earlier version of Squiffy doesn't have a `squiffy.json`, the editor adds one. It leaves out any `.squiffy` files in the folder that aren't part of the story, so the story stays the same.
 - The editor also saves the sizes of boxes that you made bigger.
 
 **Lay out again** forgets the positions of the boxes, but keeps their sizes.
@@ -155,7 +155,7 @@ The section's text opens in a panel on the right of the map, without the rest of
 
 Find and Replace only search the open section, and only count and replace what's in it.
 
-**Add** in the toolbar works here too. If you select some text, it becomes a link to a new section or passage with that name. With nothing selected, you type the new one's name on the map.
+**Add** in the toolbar works here too. If you select some text, it becomes a link to a new section or passage with that name. With nothing selected, you type the name of the new section or passage on the map.
 
 ## Testing with the map
 
@@ -173,4 +173,4 @@ Click the map, or tab to it, then use the arrow keys to move between sections an
 
 When you move to a section, a screen reader reads the links to it and from it.
 
-The boxes slide into place as the map makes room for new sections. If you've asked your system to reduce motion, they don't slide: the map waits until they've stopped, and shows them there.
+The boxes slide into place as the map makes room for new sections. If you've asked your system to reduce motion, they don't slide: the map works out their new positions first, then shows them there.
