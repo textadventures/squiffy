@@ -16,7 +16,7 @@
   "dependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/mdx": "^8.2.0",
-    "@astrojs/starlight": "^0.43.2",
+    "@astrojs/starlight": "^0.43.3",
     "@codemirror/lang-css": "^6.3.1",
     "@codemirror/lang-javascript": "^6.2.5",
     "@codemirror/language": "^6.13.1",
@@ -25,7 +25,7 @@
     "@textadventures/squiffy-codemirror": "^7.1.0",
     "@textadventures/squiffy-packager": "^7.1.0",
     "@textadventures/squiffy-player": "^7.1.0",
-    "astro": "^7.4.13",
+    "astro": "^7.5.1",
     "bootstrap": "^5.3.9",
     "codemirror": "^6.0.2",
     "debounce": "^4.0.0",
@@ -35,7 +35,7 @@
     "squiffy-compiler": "^7.1.0",
     "squiffy-runtime": "^7.1.0",
     "starlight-llms-txt": "^0.12.0",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3"
   }
 }

@@ -51,7 +51,7 @@
     "jsdom": "^31.3.0",
     "squiffy-compiler": "^7.1.0",
     "typescript": "^6.0.3",
-    "vite": "^8.4.2",
+    "vite": "^8.4.3",
     "vite-plugin-dts": "^5.1.2"
   },
   "dependencies": {
