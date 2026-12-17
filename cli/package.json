@@ -55,7 +55,7 @@
     "@types/serve-static": "^2.2.0",
     "@types/yargs": "^17.0.33",
     "fflate": "^0.8.4",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },
