@@ -195,9 +195,10 @@ async function createEnvironment(): Promise<Environment> {
     // global-jsdom does, apart from those Node already has
     const g = globalThis as any;
     // Node 26 has its own localStorage, which is undefined unless Node is given a file to keep it in,
-    // and sessionStorage. A story needs the window's, so Node's are taken away until it's closed.
+    // sessionStorage, and the Storage class they belong to. A story needs the window's, so Node's are
+    // taken away until it's closed.
     // Only their descriptors are used, as reading localStorage itself makes Node print a warning.
-    const nodeStorage = ["localStorage", "sessionStorage"].flatMap(key => {
+    const nodeStorage = ["localStorage", "sessionStorage", "Storage"].flatMap(key => {
         const descriptor = Object.getOwnPropertyDescriptor(g, key);
         if (!descriptor?.configurable) return [];
         delete g[key];

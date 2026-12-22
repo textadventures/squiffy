@@ -44,7 +44,7 @@ You walk off down the street.`;
 describe("playStory", () => {
     // Node 26 has its own, and its localStorage is undefined. This stands in for them on any version.
     test("gives a story's JavaScript the browser's storage, not Node's", async () => {
-        const keys = ["localStorage", "sessionStorage"];
+        const keys = ["localStorage", "sessionStorage", "Storage"];
         const original = keys.map(key => Object.getOwnPropertyDescriptor(globalThis, key));
         let reads = 0;
         const nodes = { get: () => { reads++; return undefined; }, set: () => {}, enumerable: false, configurable: true };
@@ -52,7 +52,8 @@ describe("playStory", () => {
         try {
             const result = await playStory(await load(`    localStorage.setItem("a", "1");
     sessionStorage.setItem("b", "2");
-    squiffy.set("kept", localStorage.getItem("a") + sessionStorage.getItem("b"));
+    Storage.prototype.both = function(other) { return this.getItem("a") + other.getItem("b"); };
+    squiffy.set("kept", localStorage.both(sessionStorage));
 
 Kept {{kept}}.`));
 
