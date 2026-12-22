@@ -132,6 +132,8 @@ export interface GraphSource {
     nodeNames: Map<SectionNode, string>;
     usages: GraphUsage[];
     start: string;
+    // The master section's passages that are panels, from squiffy.json
+    panels?: string[];
     resolve(usage: GraphUsage): GraphTarget | undefined;
 }
 
@@ -455,15 +457,25 @@ export function buildStoryGraph(source: GraphSource): StoryGraph {
         }
     };
     follow();
-    // Shown inside something that can be reached, though not reached itself
+    // What panels embed is shown too, but their links don't work, so nothing's reached from there
+    const inPanels = new Set<string>();
+    const panelQueue = (source.panels ?? []).map(name => passageId("", name)).filter(id => nodeById.has(id));
+    while (panelQueue.length) {
+        for (const edge of outgoing.get(panelQueue.pop()!) ?? []) {
+            if (edge.kind != "embed" || edge.to === undefined || inPanels.has(edge.to)) continue;
+            inPanels.add(edge.to);
+            panelQueue.push(edge.to);
+        }
+    }
+    // Shown inside something that can be reached, or a panel, though not reached itself
     for (const node of nodes) {
-        if (!node.reachable && shown.has(node.id)) node.embedded = true;
+        if (!node.reachable && (shown.has(node.id) || inPanels.has(node.id))) node.embedded = true;
     }
 
     // ---- Test sections ----
     // What @test sections lead to that the story doesn't is for testing too. It's found the same
     // way, and then isn't counted as reachable, as a player can't get there.
-    const inStory = new Set(shown);
+    const inStory = new Set([...shown, ...inPanels]);
     const reachable = new Set(nodes.filter(n => n.reachable));
     for (const name of tests) {
         nodeById.get(sectionId(name))!.test = "marked";

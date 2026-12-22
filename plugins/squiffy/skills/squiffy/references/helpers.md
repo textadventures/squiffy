@@ -98,7 +98,7 @@ With no arguments, `{{passages}}`, `{{sections}}` and `{{tags}}` still show an a
 
 | Helper | Parameters | Description |
 |---|---|---|
-| `embed` | `"name"`, then parameters | Show another section's text, or a passage in this section: `{{embed "say" who="Ann"}}`. Block form `{{#embed "box"}}...{{/embed}}` wraps text |
+| `embed` | `"name"`, then parameters | Show another section's text, or a passage in this section or the master section: `{{embed "say" who="Ann"}}`. Block form `{{#embed "box"}}...{{/embed}}` wraps text |
 | `content` | | In embedded text, the text the `{{#embed}}` wraps |
 | `array` | `item1 item2 ...` | Make an array: `(array "red" "green")` |
 

@@ -125,6 +125,26 @@ describe("story graph", () => {
         expect(nodeOf(graph, "section:shared").embedded).toBe(true);
     });
 
+    test("what a panel embeds is shown, but its links lead nowhere", async () => {
+        const files = {
+            "story.squiffy": "[[]]:\n\n[bag]:\n{{embed \"items\"}}\n\n[other]:\n{{embed \"unused\"}}\n\n[[a]]:\n@end\n\n[[items]]:\n[[lost]] {{embed \"key\"}}\n\n[key]:\nA key.\n\n[[lost]]:\n@end\n\n[[unused]]:\nText.",
+            "squiffy.json": JSON.stringify({ version: 1, main: "story.squiffy", panels: [{ passage: "bag", label: "Bag" }] }),
+        };
+        const graph = await graphOf(files);
+        expect(nodeOf(graph, "section:items")).toMatchObject({ reachable: false, embedded: true });
+        expect(nodeOf(graph, "passage:items/key").embedded).toBe(true);
+        const unreachable = (await service(files).getDiagnostics("story.squiffy")).filter(d => d.code == "squiffy/unreachable-section");
+        expect(unreachable.map(d => /"(.*)"/.exec(d.message)![1])).toEqual(["lost", "unused"]);
+    });
+
+    test("an embed in the master section finds a section before a passage beside it", async () => {
+        const graph = await one("[[]]:\n\n[bag]:\n{{embed \"bag\"}} {{embed \"key\"}}\n\n[key]:\nA key.\n\n[[a]]:\n@end\n\n[[bag]]:\nEmpty.");
+        expect(edgeSummary(graph.edges)).toEqual([
+            "passage:/bag -> section:bag (embed)",
+            "passage:/bag -> passage:/key (embed)",
+        ]);
+    });
+
     test("an embed with parameters, or one that wraps text, is an embed too (#450)", async () => {
         const graph = await one("[[a]]:\n{{embed \"say\" who=\"Ann\"}} {{#embed \"box\"}}Hi{{/embed}}\n\n[[say]]:\n{{who}}\n\n[[box]]:\n{{content}}");
         expect(edgeSummary(graph.edges)).toEqual([

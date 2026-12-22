@@ -1266,6 +1266,118 @@ Text from a passage.
     expect(output).toBe("Here is some text from a passage: Text from a passage.");
 });
 
+describe("Where an embed finds a passage", () => {
+    const start = async (script: string) => {
+        const { element, squiffyApi } = await initScript(script);
+        return { output: getSectionContent(element, "start"), squiffyApi };
+    };
+
+    test("Embedded text embeds passages of its own section, by name or from a parameter", async () => {
+        const { output } = await start(`
+[[start]]:
+{{embed "items" item="key"}}, {{embed "items" item="lamp"}}
+
+[[items]]:
+{{embed item}}
+
+[key]:
+a key {{embed "note"}}
+
+[lamp]:
+a lamp
+
+[note]:
+(rusty)
+`);
+        expect(output).toBe("a key (rusty), a lamp");
+    });
+
+    test("Its own section's passages come before the player's section's, which come before sections", async () => {
+        const { output } = await start(`
+[[start]]:
+{{embed "box"}} {{embed "a"}}
+
+[a]:
+start a
+
+[b]:
+start b
+
+[[box]]:
+{{embed "a"}}, {{embed "b"}}, {{embed "c"}}.
+
+[a]:
+box a
+
+[[b]]:
+section b
+
+[[c]]:
+section c
+`);
+        expect(output).toBe("box a, start b, section c. start a");
+    });
+
+    test("Wrapped text finds passages where it's written", async () => {
+        const { output } = await start(`
+[[start]]:
+{{#embed "box"}}{{embed "a"}}{{/embed}}
+
+[a]:
+start a
+
+[[box]]:
+({{content}} {{embed "a"}})
+
+[a]:
+box a
+`);
+        expect(output).toBe("(start a box a)");
+    });
+
+    test("The master section's passages can be embedded anywhere, but come last", async () => {
+        const { output, squiffyApi } = await start(`
+[[]]:
+
+[bar]:
+{{label}}: {{value}}
+
+[status]:
+{{embed "bar" label="HP" value=7}} {{embed "status"}}
+
+[[start]]:
+{{embed "bar" label="Gold" value=5}}
+
+[[status]]:
+Well.
+`);
+        expect(output).toBe("Gold: 5");
+        expect(squiffyApi.renderPassage("status")).toBe("<p>HP: 7 Well.</p>");
+    });
+
+    test("A panel can list items that are passages in another section", async () => {
+        const { squiffyApi } = await start(`
+[[]]:
+
+[inventory]:
+{{#each (array "iron key" "red candles")}}{{embed "items" item=this}}; {{/each}}
+
+[[start]]:
+Hello.
+
+[[items]]:
+{{embed item}}
+
+[iron key]:
+{{#if (seen "basement")}}basement key{{else}}iron key{{/if}}
+
+[red candles]:
+red candles
+`);
+        expect(squiffyApi.renderPassage("inventory")).toBe("<p>iron key; red candles; </p>");
+    });
+});
+
 describe("Embed with parameters and wrapped text (#450)", () => {
     test("Parameters are shown in the embedded text", async () => {
         const script = `

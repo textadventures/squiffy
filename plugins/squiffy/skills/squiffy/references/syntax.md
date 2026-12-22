@@ -71,7 +71,9 @@ One per line, at the start of a section or passage, before its text. Those that 
 
 ## Endings and dead ends
 
-A section with no links to another section is where the story stops. If it is meant to be an ending, put `@end` in it, and perhaps `{{restart text="Play again"}}`. Otherwise it is a dead end, which `--check` and `--random` report. Do not put `@end` in a section that links on to another section, because `--check` warns about that too. A link back to the start is fine. A section that is only used by `{{embed}}` is not reported as unreachable.
+A section with no links to another section is where the story stops. If it is meant to be an ending, put `@end` in it, and perhaps `{{restart text="Play again"}}`. Otherwise it is a dead end, which `--check` and `--random` report. Do not put `@end` in a section that links on to another section, because `--check` warns about that too. A link back to the start is fine.
+
+A section that is only used by `{{embed}}`, in the story or in a panel, is not reported as unreachable. But if the embed gets the name from an attribute, it is reported.
 
 ## JavaScript
 
@@ -89,8 +91,10 @@ In JavaScript: `squiffy.story.go("section")`.
 
 ## Embedding text
 
-`{{embed "name"}}` shows another section's text, or a passage in this section.
+`{{embed "name"}}` shows another section's text, or a passage in this section or the master section.
 
+- Embedded text can embed the passages of its own section. So to show a passage of another section, embed that section with a parameter: `{{embed "items" item="key"}}`, where `[[items]]:` has `{{embed item}}` and a passage `[key]:`.
+- The embed looks first for a passage in the section that the embedded text came from, then for a passage in the player's section. After those, it looks for a section, then for a passage in the master section.
 - Parameters: `{{embed "say" who="Ann" line="Hello!"}}`, read in the embedded text as `{{who}}`. A parameter hides an attribute of the same name during the embed only; it is not saved. Values can be expressions: `asks=gold - 7`, `items=["lamp", "key"]`.
 - Wrapping: `{{#embed "speech" who="Guard"}}Halt!{{/embed}}`, shown in the embedded text with `{{content}}`.
 - A passage link inside embedded text looks for the passage in the section the player is in, so embedded sections should link to sections.
