@@ -1,5 +1,13 @@
 # Changelog
 
+## [7.1.1](https://github.com/textadventures/squiffy/compare/v7.1.0...v7.1.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **cli:** let stories use localStorage in --play on Node 26 ([#846](https://github.com/textadventures/squiffy/issues/846)) ([e577ab0](https://github.com/textadventures/squiffy/commit/e577ab094e463d154ff10f5b63acde1dd49424d4))
+* embedded text can embed its own section's passages, and the master section's ([#844](https://github.com/textadventures/squiffy/issues/844)) ([4cfc45c](https://github.com/textadventures/squiffy/commit/4cfc45ca0687e9543b4378ca4fd407d36dc69339))
+
 ## [7.1.0](https://github.com/textadventures/squiffy/compare/v7.0.0...v7.1.0) (2026-12-14)
 
 
