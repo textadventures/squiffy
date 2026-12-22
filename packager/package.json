@@ -1,6 +1,6 @@
 {
   "name": "@textadventures/squiffy-packager",
-  "version": "7.1.0",
+  "version": "7.1.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/textadventures/squiffy.git",
@@ -30,8 +30,8 @@
   "description": "",
   "dependencies": {
     "fflate": "^0.8.4",
-    "squiffy-compiler": "^7.1.0",
-    "squiffy-runtime": "^7.1.0"
+    "squiffy-compiler": "^7.1.1",
+    "squiffy-runtime": "^7.1.1"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
