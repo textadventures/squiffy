@@ -902,7 +902,10 @@ export class TextProcessor {
         }
         const master = sections[""]?.passages;
         if (hasOwn(master, name)) {
-            return { text: master![name].text || "" };
+            const text = master![name].text || "";
+            // Not one that's being shown already: a panel [hint] with {{embed "hint"}}, to show the
+            // player's section's own [hint], shows nothing in a section without one
+            if (!this.processing.includes(text)) return { text };
         }
         return undefined;
     }

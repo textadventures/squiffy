@@ -93,7 +93,7 @@ export interface GraphEdge {
     // Its target is a Handlebars expression, so it can't be followed
     dynamic?: boolean;
     // For {{goto name}}, the attribute that says where it goes: there's an edge to each section
-    // the story sets that attribute to
+    // the story sets that attribute to. For {{embed name}}, there's one to each passage beside it.
     via?: string;
     // The link, embed or script in the source
     location: Location;
@@ -253,6 +253,24 @@ export function buildStoryGraph(source: GraphSource): StoryGraph {
                             from, file: section.file, attribute,
                             range: { start: { line, character: match.index }, end: { line, character: match.index + match[0].length } },
                         });
+                    }
+                    // {{embed item}}, or with an expression: it can show any passage beside it, such
+                    // as each item's in a section of items. It can show other sections too, but
+                    // which ones can't be known.
+                    for (const match of statement.text.matchAll(/\{\{~?\s*#?embed\s+([^\s"'}~]+)/g)) {
+                        const via = match[1] != "this" && /^[A-Za-z_][\w.]*$/.test(match[1]) ? match[1] : undefined;
+                        const line = statement.range.start.line;
+                        for (const [passageName, passage] of section.passages) {
+                            // Not itself, or one that runs on its own, such as @last
+                            if (passage == container || passageName == "" || passageName.startsWith("@")) continue;
+                            edges.push({
+                                from, to: passageId(name, passageName), kind: "embed", conditional: true, ...(via ? { via } : {}),
+                                location: {
+                                    file: section.file,
+                                    range: { start: { line, character: match.index }, end: { line, character: match.index + match[0].length } },
+                                },
+                            });
+                        }
                     }
                     // {{live "x" section="name"}} and passage="name" show that section's or
                     // passage's text, and so its links, as {{embed}} does

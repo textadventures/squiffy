@@ -137,6 +137,22 @@ describe("story graph", () => {
         expect(unreachable.map(d => /"(.*)"/.exec(d.message)![1])).toEqual(["lost", "unused"]);
     });
 
+    test("an embed that gets its name from an attribute can show any passage beside it", async () => {
+        const main = "[[a]]:\n{{embed \"items\" item=\"door\"}}\n\n[[items]]:\n{{embed item}}\n\n[door]:\n[[out]]\n\n[key]:\nA key.\n\n[[out]]:\n@end";
+        const graph = await one(main);
+        expect(edgeSummary(graph.edges)).toEqual([
+            "section:a -> section:items (embed)",
+            "section:items -> passage:items/door (embed, conditional)",
+            "section:items -> passage:items/key (embed, conditional)",
+            "passage:items/door -> section:out (section-link)",
+        ]);
+        expect(graph.edges[1].via).toBe("item");
+        expect(nodeOf(graph, "passage:items/door").embedded).toBe(true);
+        expect(nodeOf(graph, "section:out").reachable).toBe(true);
+        expect(deadEnds(graph)).toEqual([]);
+        expect(await service({ "story.squiffy": main }).getDiagnostics("story.squiffy")).toEqual([]);
+    });
+
     test("an embed in the master section finds a section before a passage beside it", async () => {
         const graph = await one("[[]]:\n\n[bag]:\n{{embed \"bag\"}} {{embed \"key\"}}\n\n[key]:\nA key.\n\n[[a]]:\n@end\n\n[[bag]]:\nEmpty.");
         expect(edgeSummary(graph.edges)).toEqual([

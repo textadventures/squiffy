@@ -1355,6 +1355,25 @@ Well.
         expect(squiffyApi.renderPassage("status")).toBe("<p>HP: 7 Well.</p>");
     });
 
+    test("A master section passage doesn't embed itself", async () => {
+        const script = (passages: string) => `
+[[]]:
+
+[hint]:
+Hint: {{embed "hint"}}{{embed "other"}}
+
+[other]:
+{{embed "hint"}}
+
+[[start]]:
+Hello.
+${passages}`;
+        const without = await start(script(""));
+        expect(without.squiffyApi.renderPassage("hint")).toBe("<p>Hint: </p>");
+        const withHint = await start(script("\n[hint]:\nLook up.\n"));
+        expect(withHint.squiffyApi.renderPassage("hint")).toBe("<p>Hint: Look up.Look up.</p>");
+    });
+
     test("A panel can list items that are passages in another section", async () => {
         const { squiffyApi } = await start(`
 [[]]:
