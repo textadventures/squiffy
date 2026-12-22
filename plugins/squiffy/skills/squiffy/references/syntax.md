@@ -94,6 +94,7 @@ In JavaScript: `squiffy.story.go("section")`.
 `{{embed "name"}}` shows another section's text, or a passage in this section or the master section.
 
 - Embedded text can embed the passages of its own section. So to show a passage of another section, embed that section with a parameter: `{{embed "items" item="key"}}`, where `[[items]]:` has `{{embed item}}` and a passage `[key]:`.
+- To build the name, put it in brackets: `{{embed ("item " + this)}}`. Without the brackets, it is an error.
 - The embed looks first for a passage in the section that the embedded text came from, then for a passage in the player's section. After those, it looks for a section, then for a passage in the master section.
 - Parameters: `{{embed "say" who="Ann" line="Hello!"}}`, read in the embedded text as `{{who}}`. A parameter hides an attribute of the same name during the embed only; it is not saved. Values can be expressions: `asks=gold - 7`, `items=["lamp", "key"]`.
 - Wrapping: `{{#embed "speech" who="Guard"}}Halt!{{/embed}}`, shown in the embedded text with `{{content}}`.

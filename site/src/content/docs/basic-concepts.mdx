@@ -469,6 +469,19 @@ a brass lamp"></Sample>
 
 Here, `item` is a [parameter](#parameters), which says which passage to show.
 
+You can also put the name together from some text and an attribute. Put brackets around it, as in `{{embed ("item " + name)}}`:
+
+<Sample script="[[start]]:
+{{#each (array &quot;key&quot; &quot;lamp&quot;)}}
+- {{embed (&quot;item &quot; + this)}}
+{{/each}}
+
+[[item key]]:
+a rusty key
+
+[[item lamp]]:
+a brass lamp"></Sample>
+
 If more than one section or passage has the name, the embed shows the first of these that it finds:
 
 1. a passage in the section that the embedded text came from
