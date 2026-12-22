@@ -93,7 +93,7 @@ export interface GraphEdge {
     // Its target is a Handlebars expression, so it can't be followed
     dynamic?: boolean;
     // For {{goto name}}, the attribute that says where it goes: there's an edge to each section
-    // the story sets that attribute to
+    // the story sets that attribute to. For {{embed name}}, there's one to each passage beside it.
     via?: string;
     // The link, embed or script in the source
     location: Location;
@@ -132,6 +132,8 @@ export interface GraphSource {
     nodeNames: Map<SectionNode, string>;
     usages: GraphUsage[];
     start: string;
+    // The master section's passages that are panels, from squiffy.json
+    panels?: string[];
     resolve(usage: GraphUsage): GraphTarget | undefined;
 }
 
@@ -251,6 +253,24 @@ export function buildStoryGraph(source: GraphSource): StoryGraph {
                             from, file: section.file, attribute,
                             range: { start: { line, character: match.index }, end: { line, character: match.index + match[0].length } },
                         });
+                    }
+                    // {{embed item}}, or with an expression: it can show any passage beside it, such
+                    // as each item's in a section of items. It can show other sections too, but
+                    // which ones can't be known.
+                    for (const match of statement.text.matchAll(/\{\{~?\s*#?embed\s+([^\s"'}~]+)/g)) {
+                        const via = match[1] != "this" && /^[A-Za-z_][\w.]*$/.test(match[1]) ? match[1] : undefined;
+                        const line = statement.range.start.line;
+                        for (const [passageName, passage] of section.passages) {
+                            // Not itself, or one that runs on its own, such as @last
+                            if (passage == container || passageName == "" || passageName.startsWith("@")) continue;
+                            edges.push({
+                                from, to: passageId(name, passageName), kind: "embed", conditional: true, ...(via ? { via } : {}),
+                                location: {
+                                    file: section.file,
+                                    range: { start: { line, character: match.index }, end: { line, character: match.index + match[0].length } },
+                                },
+                            });
+                        }
                     }
                     // {{live "x" section="name"}} and passage="name" show that section's or
                     // passage's text, and so its links, as {{embed}} does
@@ -455,15 +475,25 @@ export function buildStoryGraph(source: GraphSource): StoryGraph {
         }
     };
     follow();
-    // Shown inside something that can be reached, though not reached itself
+    // What panels embed is shown too, but their links don't work, so nothing's reached from there
+    const inPanels = new Set<string>();
+    const panelQueue = (source.panels ?? []).map(name => passageId("", name)).filter(id => nodeById.has(id));
+    while (panelQueue.length) {
+        for (const edge of outgoing.get(panelQueue.pop()!) ?? []) {
+            if (edge.kind != "embed" || edge.to === undefined || inPanels.has(edge.to)) continue;
+            inPanels.add(edge.to);
+            panelQueue.push(edge.to);
+        }
+    }
+    // Shown inside something that can be reached, or a panel, though not reached itself
     for (const node of nodes) {
-        if (!node.reachable && shown.has(node.id)) node.embedded = true;
+        if (!node.reachable && (shown.has(node.id) || inPanels.has(node.id))) node.embedded = true;
     }
 
     // ---- Test sections ----
     // What @test sections lead to that the story doesn't is for testing too. It's found the same
     // way, and then isn't counted as reachable, as a player can't get there.
-    const inStory = new Set(shown);
+    const inStory = new Set([...shown, ...inPanels]);
     const reachable = new Set(nodes.filter(n => n.reachable));
     for (const name of tests) {
         nodeById.get(sectionId(name))!.test = "marked";

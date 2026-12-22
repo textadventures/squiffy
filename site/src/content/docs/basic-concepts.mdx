@@ -451,6 +451,44 @@ Text from passage.
 [[section2]]:
 Text from next section."></Sample>
 
+You can also embed a passage from the [master section](#master-sections-and-passages) anywhere in your story.
+
+To embed a passage that belongs to a different section, embed that section and let it show the passage. Embedded text can embed the passages of its own section. So you can keep a set of passages together, such as a description of each item:
+
+<Sample script="[[start]]:
+You're carrying {{embed &quot;items&quot; item=&quot;key&quot;}} and {{embed &quot;items&quot; item=&quot;lamp&quot;}}.
+
+[[items]]:
+{{embed item}}
+
+[key]:
+a rusty key
+
+[lamp]:
+a brass lamp"></Sample>
+
+Here, `item` is a [parameter](#parameters), which says which passage to show.
+
+You can also put the name together from some text and an attribute. Put brackets around it, as in `{{embed ("item " + name)}}`:
+
+<Sample script="[[start]]:
+{{#each (array &quot;key&quot; &quot;lamp&quot;)}}
+- {{embed (&quot;item &quot; + this)}}
+{{/each}}
+
+[[item key]]:
+a rusty key
+
+[[item lamp]]:
+a brass lamp"></Sample>
+
+If more than one section or passage has the name, the embed shows the first of these that it finds:
+
+1. a passage in the section that the embedded text came from
+2. a passage in the player's section
+3. a section
+4. a passage in the master section
+
 ### Parameters
 
 An embed can give values to the text that it shows. So you can use one section many times, with different words. Give each value a name: `{{embed "say" who="Ann" line="Hello!"}}`. The embedded text uses them as attributes, as `{{who}}` and `{{line}}`, and in conditions and calculations.
@@ -492,7 +530,7 @@ The wrapped text is part of the section that you wrote it in, so its attributes 
 
 Links to sections work anywhere. A link to a passage looks for the passage in the player's section when they click it. That isn't the section that the text came from. So a section that you embed in other sections should link to sections, not to its own passages. Also, the story shows a passage's text after the embed is finished. So the passage can't use the embed's parameters, but the link to it can.
 
-If you only embed a section, and never link to it, the editor doesn't warn you that the player can't get to it.
+If you only embed a section, in your story or in a [panel](/buttons-panels-settings/#panels), and never link to it, the editor doesn't warn you that the player can't get to it. But if the embed gets the section's name from an attribute, as in `{{embed item}}`, the editor can't tell, so it does warn you.
 
 ## Track which sections and passages have been seen
 

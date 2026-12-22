@@ -109,7 +109,7 @@ Anything in `{{double curly brackets}}` is worked out as Squiffy shows the text.
 | `(seen "cave")`, `(visits "cave")`, `(at "cave")` | Whether the player has seen a section or passage, how many times, and whether they're there now | [Tracking sections and passages](/attributes/#tracking-sections-and-passages) |
 | `turns` | The number of links that the player has clicked in the whole story | [Counting turns](/attributes/#counting-turns) |
 | `previous_section`, `previous` | The section that the player was in before this one, and the section or passage that the player saw before this one | [Where the player came from](/attributes/#where-the-player-came-from) |
-| `{{embed "map"}}` | Shows the text of another section, or a passage in this one | [Embed text](/basic-concepts/#embed-text) |
+| `{{embed "map"}}` | Shows the text of another section, or a passage in this one or the master section | [Embed text](/basic-concepts/#embed-text) |
 | `{{embed "say" who="Ann"}}`, `{{#embed "box"}}...{{/embed}}` | Embeds text with parameters, or puts the embedded text around some other text. The embedded text shows the other text with `{{content}}` | [Parameters](/basic-concepts/#parameters), [Wrapping text](/basic-concepts/#wrapping-text) |
 | `{{goto "cave"}}`, `{{goto "cave" after=3000}}` | Goes to another section without a click, straight away or after a delay. The delay is in milliseconds, a time such as `"3s"`, or an expression | [Go to another section](/basic-concepts/#go-to-another-section) |
 | `{{#every 1000}}...{{/every}}`, `{{stop}}` | Shows some text again and again while the player is in the section, until a `{{stop}}` | [Repeating text](/dynamic-text/#repeating-text) |

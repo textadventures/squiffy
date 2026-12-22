@@ -26,8 +26,10 @@ export const HELPERS_WITHOUT_VALUES: ReadonlySet<string> = new Set([
     "stop", "stopmusic", "stopsounds",
 ]);
 
-// An embed being shown (#450): its parameters, and the text it wraps, if any
+// An embed being shown (#450): the section its text is from, unless that's the player's section
+// or the master section, its parameters, and the text it wraps, if any
 interface EmbedScope {
+    section?: string;
     params: Record<string, unknown>;
     content?: () => string;
 }
@@ -157,8 +159,8 @@ export class TextProcessor {
         this.handlebars.registerHelper("embed", function (this: unknown, ...args: any[]) {
             const options = args.pop();
             const name = unwrapValue(args[0]);
-            const text = processor.embeddedText(name);
-            if (text === undefined) return;
+            const embedded = processor.findEmbedded(name);
+            if (!embedded) return;
 
             const params: Record<string, unknown> = Object.create(null);
             for (const [key, value] of Object.entries(options.hash ?? {})) params[key] = unwrapValue(value);
@@ -178,9 +180,9 @@ export class TextProcessor {
                 }
                 : undefined;
 
-            processor.scopes = [...callerScopes, { params, content }];
+            processor.scopes = [...callerScopes, { section: embedded.section, params, content }];
             try {
-                return new Handlebars.SafeString(processor.process(text, true));
+                return new Handlebars.SafeString(processor.process(embedded.text, true));
             } finally {
                 processor.scopes = callerScopes;
             }
@@ -878,16 +880,32 @@ export class TextProcessor {
     // and the story's attributes, but not the parameters of the embed it's inside.
     private scopes: EmbedScope[] = [];
 
-    // The text {{embed "name"}} shows: a passage in the current section, or a section
-    private embeddedText(name: unknown): string | undefined {
+    // What {{embed "name"}} shows, and the section it's from (see EmbedScope): a passage beside the embed, in the
+    // section whose text is being embedded; or a passage in the player's section; or a section; or
+    // a passage in the master section. The master section's come last even for an embed that's in
+    // it, so a panel can embed a section with the same name as the panel's own passage.
+    private findEmbedded(name: unknown): { section?: string; text: string } | undefined {
         if (typeof name != "string") return undefined;
-        const currentSection = this.getCurrentSection();
-        if (currentSection.passages && Object.prototype.hasOwnProperty.call(currentSection.passages, name)) {
-            return currentSection.passages[name].text || "";
+        const hasOwn = (object: object | undefined, key: string) => !!object && Object.prototype.hasOwnProperty.call(object, key);
+        const { sections } = this.getStory();
+
+        const from = this.scopes[this.scopes.length - 1]?.section;
+        if (from !== undefined && hasOwn(sections[from]?.passages, name)) {
+            return { section: from, text: sections[from].passages![name].text || "" };
         }
-        const story = this.getStory();
-        if (Object.prototype.hasOwnProperty.call(story.sections, name)) {
-            return story.sections[name].text || "";
+        const current = this.getCurrentSection();
+        if (hasOwn(current?.passages, name)) {
+            return { text: current.passages![name].text || "" };
+        }
+        if (hasOwn(sections, name)) {
+            return { section: name, text: sections[name].text || "" };
+        }
+        const master = sections[""]?.passages;
+        if (hasOwn(master, name)) {
+            const text = master![name].text || "";
+            // Not one that's being shown already: a panel [hint] with {{embed "hint"}}, to show the
+            // player's section's own [hint], shows nothing in a section without one
+            if (!this.processing.includes(text)) return { text };
         }
         return undefined;
     }

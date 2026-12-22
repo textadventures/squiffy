@@ -743,6 +743,7 @@ export function createLanguageService(options: LanguageServiceOptions): Language
                 nodeNames: index.nodeNames,
                 usages: index.usages,
                 start: index.analysis.start,
+                panels: index.project.projectFile?.panels?.map(panel => panel.passage),
                 resolve: (usage: GraphUsage) => resolveUsage(index, usage as Usage),
             };
             const graph = buildStoryGraph(source);
@@ -769,7 +770,10 @@ export function createLanguageService(options: LanguageServiceOptions): Language
         if (usage.embed || usage.seen) {
             const name = (usage.embed ?? usage.seen)!.name;
             const passages = passagesOf(index, usage.sectionNode);
-            if (sectionName !== undefined && passages?.has(name)) return { kind: "passage", section: sectionName, name };
+            // Like the runtime, an embed in the master section finds a section before a passage
+            // beside it, so a panel can embed a section with the same name as its passage
+            const sectionFirst = usage.embed && sectionName === "" && index.sections.has(name);
+            if (sectionName !== undefined && passages?.has(name) && !sectionFirst) return { kind: "passage", section: sectionName, name };
             if (index.sections.has(name)) return { kind: "section", name };
             // Like the runtime, the master section's passages can be embedded from any section
             if (index.sections.get("")?.passages.has(name)) return { kind: "passage", section: "", name };
