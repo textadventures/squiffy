@@ -42,6 +42,34 @@ There's a sign on the door.
 You walk off down the street.`;
 
 describe("playStory", () => {
+    // Node 26 has its own, and its localStorage is undefined. This stands in for them on any version.
+    test("gives a story's JavaScript the browser's storage, not Node's", async () => {
+        const keys = ["localStorage", "sessionStorage"];
+        const original = keys.map(key => Object.getOwnPropertyDescriptor(globalThis, key));
+        let reads = 0;
+        const nodes = { get: () => { reads++; return undefined; }, set: () => {}, enumerable: false, configurable: true };
+        for (const key of keys) Object.defineProperty(globalThis, key, nodes);
+        try {
+            const result = await playStory(await load(`    localStorage.setItem("a", "1");
+    sessionStorage.setItem("b", "2");
+    squiffy.set("kept", localStorage.getItem("a") + sessionStorage.getItem("b"));
+
+Kept {{kept}}.`));
+
+            expect(result.steps[0].errors).toEqual([]);
+            expect(result.steps[0].text).toBe("Kept 12.");
+            // Node's are put back afterwards, and were never read, which would print a warning
+            for (const key of keys) expect(Object.getOwnPropertyDescriptor(globalThis, key)).toEqual(nodes);
+            expect(reads).toBe(0);
+        }
+        finally {
+            keys.forEach((key, i) => {
+                delete (globalThis as any)[key];
+                if (original[i]) Object.defineProperty(globalThis, key, original[i]);
+            });
+        }
+    });
+
     test("shows the text, the links to click and where they go", async () => {
         const result = await playStory(await load(SHOP));
 
