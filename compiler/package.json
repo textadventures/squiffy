@@ -21,8 +21,8 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "glob": "^15.0.0",
-    "shiki": "^4.6.1",
+    "glob": "^15.0.9",
+    "shiki": "^4.7.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },

@@ -41,7 +41,7 @@
   "dependencies": {
     "@textadventures/squiffy-packager": "^7.1.1",
     "finalhandler": "^2.1.0",
-    "glob": "^15.0.0",
+    "glob": "^15.0.9",
     "jsdom": "^31.3.0",
     "serve-static": "^2.2.0",
     "squiffy-compiler": "^7.1.1",
