@@ -30,7 +30,7 @@
     "codemirror": "^6.0.2",
     "debounce": "^4.0.0",
     "fflate": "^0.8.4",
-    "sass": "^1.109.0",
+    "sass": "^2.2.0",
     "shiki": "^4.6.1",
     "squiffy-compiler": "^7.1.1",
     "squiffy-runtime": "^7.1.1",
