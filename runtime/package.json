@@ -51,13 +51,13 @@
     "jsdom": "^31.3.0",
     "squiffy-compiler": "^7.1.1",
     "typescript": "^6.0.3",
-    "vite": "^8.4.3",
+    "vite": "^8.4.5",
     "vite-plugin-dts": "^5.1.2"
   },
   "dependencies": {
-    "animejs": "^5.0.1",
+    "animejs": "^5.1.0",
     "handlebars": "^4.7.10",
-    "marked": "^18.4.1"
+    "marked": "^18.4.2"
   },
   "publishConfig": {
     "timeout": 60000
