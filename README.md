@@ -110,6 +110,10 @@ npm run lint      # lint all packages
 
 Releases are made by [release-please](https://github.com/googleapis/release-please), from [Conventional Commits](https://www.conventionalcommits.org/) PR titles (`fix:`, `feat:`, `docs:`, `chore:` etc.). See `CLAUDE.md` for the details.
 
+## How we use AI
+
+Much of the work in this repo is done with [Claude Code](https://claude.com/claude-code), directed by the maintainer, who reviews changes before they're merged and is responsible for them. Commits and pull requests that Claude worked on say so. Older ones may not, as we used to leave that out.
+
 ## License
 
 MIT
